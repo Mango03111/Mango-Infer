@@ -1,2 +1,2 @@
 # Mango-Infer
-Inference
+Inference framwork based on vllm
