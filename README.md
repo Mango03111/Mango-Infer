@@ -15,3 +15,13 @@ run the package directly from the repository:
 ```bash
 python -m mango.entrypoints.cli --help
 ```
+
+Run the Phase 0 checks with:
+
+```bash
+PYTHONPATH=. python -m pytest
+PYTHONPATH=. python -m compileall -q mango tests
+```
+
+Development conventions are documented in
+[`docs/development/README.md`](docs/development/README.md).
