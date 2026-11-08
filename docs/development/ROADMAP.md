@@ -1,6 +1,6 @@
 # Mango-Infer 开发路线与进度
 
-本文档是当前阶段的执行计划。目标是先完成一个可运行、可测试、可复现的单卡推理闭环，将高性能计算路径与 Engine 控制路径整合起来。后续开发按照分支和 PR 推进，不直接向 `master` 提交功能代码。
+本文档是当前阶段的执行计划。目标是先完成一个可运行、可测试、可复现的单卡推理闭环，将高性能计算路径与 Engine 控制路径整合起来。阶段 1 直接在 `master` 上完成并提交；后续功能阶段按照独立分支和 PR 推进。
 
 ## 当前目标
 
@@ -44,7 +44,7 @@ CLI
 
 ## 分支和 PR 流程
 
-每个阶段单独创建分支，阶段内部保留多个功能 commit。阶段完成后创建 PR，检查通过后使用 merge commit 合入 `master`，不使用 squash。
+阶段 1 直接在 `master` 上完成并提交，不创建分支和 PR。后续每个功能阶段单独创建分支，阶段内部保留多个功能 commit，完成后创建 PR；检查通过后使用 merge commit 合入 `master`，不使用 squash。
 
 ```text
 master
@@ -54,7 +54,7 @@ master
                     └── merge commit → master
 ```
 
-每个阶段开始前执行：
+后续功能阶段开始前执行：
 
 ```bash
 git checkout master
@@ -91,9 +91,9 @@ git diff --check
 
 ### 阶段 1：仓库术语清理
 
-分支：`chore/repository-terminology-cleanup`
+分支：`master`（直接提交）
 
-PR：`docs: normalize repository architecture terminology`
+PR：不创建 PR
 
 计划 commit：
 
@@ -112,7 +112,7 @@ PR：`docs: normalize repository architecture terminology`
 - 文档链接有效；
 - 测试、编译和格式检查通过。
 
-状态：**待开始**
+状态：**已完成**
 
 ### 阶段 2：单卡模型运行时
 
@@ -210,7 +210,7 @@ PR：`feat: integrate inference runtime and execution layers`
 | 阶段 | 分支 | PR | 状态 | 完成日期 | 备注 |
 |---|---|---|---|---|---|
 | 阶段 0 | 已完成 | 已合入 | 已完成 | 2026-11-07 | 基础接口和测试完成 |
-| 阶段 1 | `chore/repository-terminology-cleanup` | 待创建 | 待开始 | — | 清理仓库术语 |
+| 阶段 1 | `master` | 不创建 | 已完成 | 2026-11-08 | 术语清理直接提交 |
 | 阶段 2 | `feature/single-gpu-runtime` | 待创建 | 待开始 | — | 单卡模型运行时 |
 | 阶段 3 | `feature/engine-control-plane` | 待创建 | 待开始 | — | Engine 和 Worker 执行 |
 | 阶段 4 | `feature/runtime-integration` | 待创建 | 待开始 | — | 统一运行链路 |

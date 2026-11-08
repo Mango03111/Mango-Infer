@@ -11,7 +11,7 @@ Mango-Infer 是面向数据中心大模型推理的研究型框架，目标是�
 - FlashAttention、FlashInfer、CUDA Graph、torch.compile 和量化后端；
 - 可复现实验、链路模拟和真实硬件测量。
 
-仓库采用单一主线架构。`dzyy-vllm` 的 V0～V6 作为参考和验证来源，Mango-Infer 不继续复制多个冻结版本目录，而是通过稳定接口逐步演进。
+仓库采用单一主线架构，通过稳定接口逐步演进，不复制多个冻结版本目录。
 
 ## 2. 设计原则
 
@@ -209,52 +209,32 @@ observability ← 各层事件和指标
 
 `kv` 不直接依赖 `optical_switch`；`transport` 通过接口访问 `network`；`pd` 只产生调度计划和传输请求。
 
-## 5. V4/V5/V6 复用策略
+## 5. 能力演进策略
 
-### 5.1 V4 作为系统底座
+### 5.1 控制与执行分层
 
-吸收 V4 的：
+系统控制层采用 Engine、EngineCore、Executor、Worker 的分层结构，负责请求生命周期、调度、设备执行和错误处理。各层通过稳定接口连接，不让具体算子或通信实现侵入请求管理。
 
-- Engine / Client / EngineCore / Executor / Worker 分层；
-- TP、PP、DP 的设备和通信抽象；
-- 多进程控制面；
-- driver 侧 KV 账本与 compute 侧 GPU KV pool 分离。
+### 5.2 单卡计算路径
 
-不直接继承 V4 的具体文件布局，而是将并行和执行接口重组为 Mango-Infer 的稳定 API。
-
-### 5.2 V3 作为单卡执行基线
-
-吸收 V3 的：
+单卡计算路径优先实现：
 
 - Paged KV Cache；
 - Continuous Batching；
 - FlashAttention/FlashInfer；
 - CUDA Graph；
-- torch.compile；
-- ZOS 的异步执行思想。
+- `torch.compile`；
+- 异步执行和计算调度。
 
-V3 的单卡 dense Qwen3 路径作为第一阶段 correctness 和性能基线。
+单卡 dense Qwen3 路径作为正确性和性能基线。
 
-### 5.3 V5 作为后续 MoE 插件
+### 5.3 并行与扩展能力
 
-吸收 V5 的：
+TP、PP、DP 和 EP 通过 `distributed/` 下的独立接口逐步接入。并行实现不改变请求、KV 管理和传输接口。
 
-- Router 和 Top-k expert 选择；
-- Expert dispatch/combine；
-- 专家权重加载；
-- Expert Parallel（EP）。
+### 5.4 量化后端
 
-EP 不应侵入 `pd` 和 `transport` 的基础接口，后续通过 `distributed/ep.py` 接入。
-
-### 5.4 V6 作为量化插件
-
-吸收 V6 的：
-
-- FP8 Linear；
-- NVFP4 Linear；
-- 量化权重转换和质量评估。
-
-量化只替换计算后端，不改变请求、KV 和传输协议。
+FP8、NVFP4 等低精度实现作为可插拔计算后端接入。量化只替换计算路径，不改变请求、KV 和传输协议。
 
 ## 6. PD 与 KV Cache 设计
 
@@ -348,7 +328,7 @@ LocalKVTransport
 
 - Qwen3-0.6B；
 - `tp=1, pp=1, dp=1`；
-- V3 风格 KV Cache 和 FlashAttention；
+- Paged KV Cache 和 FlashAttention；
 - 正确性、TTFT、TPOT、吞吐基线。
 
 ### Phase 2：PD 分离
@@ -366,7 +346,7 @@ LocalKVTransport
 
 ### Phase 4：多卡并行
 
-- V4 风格 TP、PP、DP；
+- TP、PP、DP；
 - PD worker placement；
 - 每个副本的 KV namespace 和跨副本迁移。
 
@@ -394,7 +374,7 @@ LocalKVTransport
 - 不先实现 OpenAI 完整服务协议；
 - 不先接真实光交换硬件；
 - 不先整合 MoE 和 NVFP4；
-- 不把 V0～V4 复制为多个产品版本；
+- 不把多个冻结版本复制为产品目录；
 - 不把传输后端逻辑写入 Scheduler 或 KVManager；
 - 不以单个 kernel benchmark 代替端到端评估。
 
@@ -422,8 +402,8 @@ LocalKVTransport
 
 ```text
 单卡 Qwen3-0.6B
-  → V4 风格 Engine/Core/Worker
-  → V3 风格 Paged KV Cache
+  → Engine/Core/Worker
+  → Paged KV Cache
   → Prefill / Decode 分离接口
   → LocalKVTransport
   → 可重复 benchmark
