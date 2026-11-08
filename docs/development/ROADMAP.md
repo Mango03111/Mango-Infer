@@ -118,7 +118,7 @@ PR：不创建 PR
 
 分支：`feature/single-gpu-runtime`
 
-PR：`feat: add single GPU inference runtime`
+PR：[#1 — feat: add single GPU inference runtime](https://github.com/Mango03111/Mango-Infer/pull/1)
 
 计划 commit：
 
@@ -145,7 +145,7 @@ PR：`feat: add single GPU inference runtime`
 - eager 和优化路径输出满足正确性要求；
 - 记录 TTFT、TPOT、端到端延迟和吞吐。
 
-状态：**待 PR**
+开发状态：**基础组件已提交，完整运行时验收尚未完成**。合入状态以 [PR #1](https://github.com/Mango03111/Mango-Infer/pull/1) 为准。
 
 ### 阶段 3：Engine 控制与 Worker 执行
 
@@ -211,7 +211,7 @@ PR：`feat: integrate inference runtime and execution layers`
 |---|---|---|---|---|---|
 | 阶段 0 | 已完成 | 已合入 | 已完成 | 2026-11-07 | 基础接口和测试完成 |
 | 阶段 1 | `master` | 不创建 | 已完成 | 2026-11-08 | 术语清理直接提交 |
-| 阶段 2 | `feature/single-gpu-runtime` | 待创建 | 进行中 | 2026-11-08 | 四个 commit 已完成，待 GPU smoke test 和 PR |
+| 阶段 2 | `feature/single-gpu-runtime` | [#1](https://github.com/Mango03111/Mango-Infer/pull/1) | 基础组件已提交，待完整验收 | — | 模型生成和 CUDA attention smoke test 通过；执行循环集成与性能验证待完成 |
 | 阶段 3 | `feature/engine-control-plane` | 待创建 | 待开始 | — | Engine 和 Worker 执行 |
 | 阶段 4 | `feature/runtime-integration` | 待创建 | 待开始 | — | 统一运行链路 |
 
@@ -244,4 +244,20 @@ PR：`feat: integrate inference runtime and execution layers`
 - 单卡生成：成功生成 8 个 token；
 - CUDA attention：输出形状 `[1, 4, 2, 16]`，设备为 `cuda:0`（映射到物理 GPU 2）。
 
-当前阶段状态：**待创建 PR**。
+### 提交与 PR
+
+- `3ed0c7e`：模型配置与 tokenizer；
+- `ca71428`：dense ModelRunner；
+- `16e11a3`：paged KV 存储和连续 batching 队列；
+- `6acd749`：Attention 后端、编译和 CUDA Graph 辅助组件；
+- [PR #1](https://github.com/Mango03111/Mango-Infer/pull/1)：目标分支为 `master`，合并方式为 merge commit，保留功能提交。
+
+### 尚未完成的验收项
+
+当前 ModelRunner 使用 Transformers 的缓存和生成路径。Paged KV 存储、连续 batching、Attention、编译和 CUDA Graph 辅助组件尚未接入统一模型执行循环。上面的 CUDA attention smoke test 只验证独立组件，不代表模型已使用该优化路径。
+
+以下工作仍待完成，不应将本阶段标记为全部完成：
+
+- 通过统一执行循环使用实际 paged KV pool 和连续 batching；
+- 验证模型 eager、编译和 CUDA Graph 路径的输出一致性；
+- 测量并记录 TTFT、TPOT、端到端延迟和吞吐。
