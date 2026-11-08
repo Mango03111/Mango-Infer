@@ -211,7 +211,7 @@ PR：`feat: integrate inference runtime and execution layers`
 |---|---|---|---|---|---|
 | 阶段 0 | 已完成 | 已合入 | 已完成 | 2026-11-07 | 基础接口和测试完成 |
 | 阶段 1 | `master` | 不创建 | 已完成 | 2026-11-08 | 术语清理直接提交 |
-| 阶段 2 | `feature/single-gpu-runtime` | 待创建 | 进行中 | 2026-11-08 | 已完成模型配置和 tokenizer 加载 |
+| 阶段 2 | `feature/single-gpu-runtime` | 待创建 | 进行中 | 2026-11-08 | 已完成模型配置、tokenizer 和 ModelRunner |
 | 阶段 3 | `feature/engine-control-plane` | 待创建 | 待开始 | — | Engine 和 Worker 执行 |
 | 阶段 4 | `feature/runtime-integration` | 待创建 | 待开始 | — | 统一运行链路 |
 
