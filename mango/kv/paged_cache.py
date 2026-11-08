@@ -1,0 +1,106 @@
+"""Tensor-backed paged KV cache."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import torch
+
+from mango.kv.cache_manager import KVManager
+from mango.kv.kv_layout import KVLayout
+
+
+class PagedKVCache:
+    """Stores key/value tensors in fixed-size logical blocks."""
+
+    def __init__(
+        self,
+        layout: KVLayout,
+        num_blocks: int,
+        *,
+        device: str | torch.device = "cpu",
+        dtype: torch.dtype = torch.float16,
+    ) -> None:
+        if num_blocks <= 0:
+            raise ValueError("num_blocks must be positive")
+        self.layout = layout
+        self.device = torch.device(device)
+        self.dtype = dtype
+        self.manager = KVManager(num_blocks=num_blocks, block_size=layout.block_size)
+        shape = (
+            layout.num_layers,
+            num_blocks,
+            layout.block_size,
+            layout.num_kv_heads,
+            layout.head_size,
+        )
+        self.key_cache = torch.empty(shape, device=self.device, dtype=dtype)
+        self.value_cache = torch.empty_like(self.key_cache)
+
+    def allocate(self, request_id: str, num_tokens: int) -> tuple[int, ...]:
+        if num_tokens <= 0:
+            raise ValueError("num_tokens must be positive")
+        count = (num_tokens + self.layout.block_size - 1) // self.layout.block_size
+        return tuple(block.block_id for block in self.manager.allocate(request_id, count))
+
+    def write(
+        self,
+        layer: int,
+        block_ids: Sequence[int],
+        keys: torch.Tensor,
+        values: torch.Tensor,
+        *,
+        token_offset: int = 0,
+    ) -> None:
+        self._validate_layer(layer)
+        if keys.shape != values.shape:
+            raise ValueError("keys and values must have the same shape")
+        expected = (keys.shape[0], self.layout.num_kv_heads, self.layout.head_size)
+        if tuple(keys.shape) != expected:
+            raise ValueError(f"expected KV shape [tokens, kv_heads, head_size], got {tuple(keys.shape)}")
+        if token_offset < 0:
+            raise ValueError("token_offset must be non-negative")
+        capacity = len(block_ids) * self.layout.block_size
+        if token_offset + keys.shape[0] > capacity:
+            raise ValueError("KV write exceeds supplied block capacity")
+        for index in range(keys.shape[0]):
+            logical = token_offset + index
+            block_index, offset = divmod(logical, self.layout.block_size)
+            block_id = block_ids[block_index]
+            self.key_cache[layer, block_id, offset].copy_(keys[index].to(self.device, self.dtype))
+            self.value_cache[layer, block_id, offset].copy_(values[index].to(self.device, self.dtype))
+
+    def read(
+        self,
+        layer: int,
+        block_ids: Sequence[int],
+        num_tokens: int,
+        *,
+        token_offset: int = 0,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        self._validate_layer(layer)
+        if num_tokens < 0 or token_offset < 0:
+            raise ValueError("num_tokens and token_offset must be non-negative")
+        capacity = len(block_ids) * self.layout.block_size
+        if token_offset + num_tokens > capacity:
+            raise ValueError("KV read exceeds supplied block capacity")
+        keys = torch.empty(
+            (num_tokens, self.layout.num_kv_heads, self.layout.head_size),
+            device=self.device,
+            dtype=self.dtype,
+        )
+        values = torch.empty_like(keys)
+        for index in range(num_tokens):
+            logical = token_offset + index
+            block_index, offset = divmod(logical, self.layout.block_size)
+            block_id = block_ids[block_index]
+            keys[index].copy_(self.key_cache[layer, block_id, offset])
+            values[index].copy_(self.value_cache[layer, block_id, offset])
+        return keys, values
+
+    def release(self, request_id: str) -> None:
+        self.manager.release(request_id)
+
+    def _validate_layer(self, layer: int) -> None:
+        if not 0 <= layer < self.layout.num_layers:
+            raise IndexError(f"layer must be in [0, {self.layout.num_layers})")
