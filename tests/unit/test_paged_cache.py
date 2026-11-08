@@ -15,3 +15,18 @@ def test_paged_cache_round_trips_keys_and_values() -> None:
     assert torch.equal(loaded_values, values)
     cache.release("req-1")
     assert cache.manager.free_blocks == 2
+
+
+def test_paged_cache_grows_atomically_and_rejects_released_blocks():
+    import pytest
+
+    cache = PagedKVCache(KVLayout(1, 1, 2, block_size=2), 2)
+    first = cache.allocate("one", 1)
+    assert cache.reserve("one", 3)[0] == first[0]
+    with pytest.raises(MemoryError):
+        cache.reserve("two", 1)
+    assert cache.manager.free_blocks == 0
+    cache.release("one")
+    with pytest.raises(ValueError, match="not allocated"):
+        cache.read(0, first, 1)
+    assert cache.manager.free_blocks == 2

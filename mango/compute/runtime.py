@@ -1,0 +1,420 @@
+"""Single-device request loop with paged KV and continuous batching."""
+
+from __future__ import annotations
+
+import math
+import time
+from collections import deque
+from dataclasses import dataclass, field
+
+import torch
+
+from mango.compute.model_runner import ModelRunner
+from mango.compute.native_model import NativeQwen3
+from mango.kv import KVLayout, PagedKVCache
+
+
+@dataclass(frozen=True)
+class RuntimeConfig:
+    context_length: int = 2048
+    block_size: int = 256
+    num_blocks: int = 32
+    max_batch_size: int = 8
+    token_budget: int = 512
+    attention_backend: str = "sdpa"
+    fast_ops: bool = False
+    compile_prefill: bool = False
+    cuda_graph: bool = False
+    async_decode: bool = False
+
+    def __post_init__(self):
+        for name in (
+            "context_length",
+            "block_size",
+            "num_blocks",
+            "max_batch_size",
+            "token_budget",
+        ):
+            if getattr(self, name) <= 0:
+                raise ValueError(f"{name} must be positive")
+        if self.attention_backend not in ("sdpa", "flash"):
+            raise ValueError("attention_backend must be sdpa or flash")
+        if self.cuda_graph and self.attention_backend != "flash":
+            raise ValueError("CUDA Graph requires paged FlashAttention")
+        if self.attention_backend == "flash" and self.block_size % 256:
+            raise ValueError("paged FlashAttention requires block_size divisible by 256")
+
+
+@dataclass
+class RuntimeRequest:
+    request_id: str
+    prompt_ids: tuple[int, ...]
+    max_new_tokens: int
+    temperature: float = 0.0
+    ignore_eos: bool = False
+    generated_ids: list[int] = field(default_factory=list)
+    cached_tokens: int = 0
+    submitted_at: float = field(default_factory=time.perf_counter)
+    first_token_at: float | None = None
+    finished_at: float | None = None
+    finish_reason: str | None = None
+    error: str | None = None
+
+    @property
+    def finished(self):
+        return self.finish_reason is not None
+
+
+@dataclass
+class _Ticket:
+    requests: list[RuntimeRequest]
+    gpu_ids: torch.Tensor
+    cpu_ids: torch.Tensor
+    ready: torch.cuda.Event
+
+
+class SingleGPURuntime:
+    """Owns scheduling and KV lifetime; does not use model.generate().
+
+    Admission reserves a worst-case page budget, while physical blocks grow on
+    demand. This avoids deadlock without eviction or recomputation in this stage.
+    """
+
+    def __init__(self, runner: ModelRunner, config: RuntimeConfig | None = None):
+        config = config or RuntimeConfig()
+        runner._require_loaded()
+        self.runner = runner
+        self.config = config
+        self.device = runner.device
+        self._closed = False
+        if config.context_length > runner.config.max_position_embeddings:
+            raise ValueError("context_length exceeds model maximum")
+        if (
+            config.cuda_graph or config.async_decode or config.fast_ops
+        ) and self.device.type != "cuda":
+            raise ValueError("graph, async decode and fast ops require CUDA")
+        if config.attention_backend == "flash":
+            if self.device.type != "cuda":
+                raise ValueError("FlashAttention requires CUDA")
+            import flash_attn  # noqa: F401
+
+            if next(runner.model.parameters()).dtype not in (torch.float16, torch.bfloat16):
+                raise ValueError("FlashAttention requires float16 or bfloat16")
+        if config.fast_ops:
+            import flashinfer  # noqa: F401
+        layout = KVLayout(
+            runner.config.num_hidden_layers,
+            runner.config.num_key_value_heads,
+            runner.config.head_dim,
+            config.block_size,
+            str(next(runner.model.parameters()).dtype).removeprefix("torch."),
+        )
+        self.pool = PagedKVCache(
+            layout,
+            config.num_blocks,
+            device=self.device,
+            dtype=next(runner.model.parameters()).dtype,
+        )
+        self.model = NativeQwen3(
+            runner.model,
+            self.pool,
+            backend=config.attention_backend,
+            fast_ops=config.fast_ops,
+            context_length=config.context_length,
+        )
+        self.prefill_forward = self.model
+        if config.compile_prefill:
+            if config.attention_backend != "flash":
+                raise ValueError("compiled prefill requires paged FlashAttention")
+            self.prefill_forward = torch.compile(
+                self.model, dynamic=True, fullgraph=True, options={"triton.cudagraphs": False}
+            )
+        self.requests: dict[str, RuntimeRequest] = {}
+        self.waiting: deque[RuntimeRequest] = deque()
+        self.active: list[RuntimeRequest] = []
+        self._reserved = 0
+        self._graphs = {}
+        self._pending: _Ticket | None = None
+        self._copy_stream = torch.cuda.Stream(device=self.device) if config.async_decode else None
+        self.stats = {
+            "prefill_tokens": 0,
+            "decode_tokens": 0,
+            "graph_replays": 0,
+            "graph_captures": 0,
+            "lookahead_steps": 0,
+            "max_active": 0,
+            "compiled_prefills": 0,
+            "scheduled_steps": 0,
+        }
+        eos = getattr(runner.model.generation_config, "eos_token_id", None)
+        self.eos = set(eos if isinstance(eos, list) else [eos]) - {None}
+
+    def _pages(self, request):
+        return math.ceil(
+            (len(request.prompt_ids) + request.max_new_tokens) / self.config.block_size
+        )
+
+    def add_request(
+        self, token_ids, *, max_new_tokens=32, temperature=0.0, ignore_eos=False, request_id=None
+    ):
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        ids = tuple(token_ids)
+        if not ids or max_new_tokens <= 0 or not math.isfinite(temperature) or temperature < 0:
+            raise ValueError(
+                "non-empty prompt, positive output length and finite temperature required"
+            )
+        if any(not isinstance(i, int) or i < 0 or i >= self.runner.config.vocab_size for i in ids):
+            raise ValueError("prompt token is outside model vocabulary")
+        if len(ids) + max_new_tokens > self.config.context_length:
+            raise ValueError("prompt and output exceed context_length")
+        name = request_id or f"runtime-{len(self.requests) + 1}"
+        if name in self.requests:
+            raise ValueError("duplicate request_id")
+        request = RuntimeRequest(name, ids, max_new_tokens, temperature, ignore_eos)
+        if self._pages(request) > self.config.num_blocks:
+            raise ValueError("request exceeds total KV page capacity")
+        self.requests[name] = request
+        self.waiting.append(request)
+        return request
+
+    def has_unfinished(self):
+        return bool(self.waiting or self.active or self._pending)
+
+    def _admit(self):
+        while self.waiting and len(self.active) < self.config.max_batch_size:
+            req = self.waiting[0]
+            if self._reserved + self._pages(req) > self.config.num_blocks:
+                break
+            self.waiting.popleft()
+            self._reserved += self._pages(req)
+            self.active.append(req)
+        self.stats["max_active"] = max(self.stats["max_active"], len(self.active))
+
+    def _retire(self, req, reason):
+        req.finish_reason = reason
+        req.finished_at = time.perf_counter()
+        self.pool.release(req.request_id)
+        if req in self.active:
+            self.active.remove(req)
+            self._reserved -= self._pages(req)
+
+    def cancel(self, request_id):
+        req = self.requests[request_id]
+        if req.finished:
+            return
+        if self._pending:
+            self._pending.ready.synchronize()
+        if req in self.waiting:
+            self.waiting.remove(req)
+        self._retire(req, "cancelled")
+
+    def _metadata(self, seqs, counts, gpu_ids=None):
+        ids, positions, slots, tables, lengths, cu = [], [], [], [], [], [0]
+        width = math.ceil(self.config.context_length / self.config.block_size)
+        for req, count in zip(seqs, counts):
+            end = req.cached_tokens + count
+            blocks = self.pool.reserve(req.request_id, end)
+            tables.append(list(blocks) + [0] * (width - len(blocks)))
+            positions.extend(range(req.cached_tokens, end))
+            slots.extend(
+                blocks[p // self.config.block_size] * self.config.block_size
+                + p % self.config.block_size
+                for p in range(req.cached_tokens, end)
+            )
+            if req.cached_tokens < len(req.prompt_ids):
+                ids.extend(req.prompt_ids[req.cached_tokens : end])
+            else:
+                ids.append(req.generated_ids[-1] if gpu_ids is None else 0)
+            lengths.append(end)
+            cu.append(cu[-1] + count)
+        tensors = tuple(
+            torch.tensor(value, dtype=dtype, device=self.device)
+            for value, dtype in (
+                (ids, torch.long),
+                (positions, torch.long),
+                (slots, torch.long),
+                (tables, torch.int32),
+                (lengths, torch.int32),
+                (cu, torch.int32),
+            )
+        )
+        if gpu_ids is not None:
+            tensors[0].copy_(gpu_ids)
+        return tensors, max(counts), max(lengths)
+
+    def _sample(self, logits, seqs):
+        if all(req.temperature == 0 for req in seqs):
+            return logits.argmax(-1)
+        rows = []
+        for row, req in zip(logits, seqs):
+            rows.append(
+                row.argmax()
+                if req.temperature == 0
+                else torch.multinomial(torch.softmax(row.float() / req.temperature, -1), 1)[0]
+            )
+        return torch.stack(rows)
+
+    def _decode_graph(self, tensors, max_key):
+        batch = tensors[0].numel()
+        if batch not in self._graphs:
+            static = tuple(t.clone() for t in tensors)
+
+            def forward():
+                hidden = self.model(*static, False, 1, self.config.context_length)
+                return self.model.logits(hidden)
+
+            stream = torch.cuda.Stream(device=self.device)
+            stream.wait_stream(torch.cuda.current_stream(self.device))
+            with torch.cuda.stream(stream):
+                for _ in range(2):
+                    forward()
+            torch.cuda.current_stream(self.device).wait_stream(stream)
+            graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(graph, stream=stream):
+                output = forward()
+            self._graphs[batch] = (graph, static, output)
+            self.stats["graph_captures"] += 1
+        graph, static, output = self._graphs[batch]
+        for dst, src in zip(static, tensors):
+            dst.copy_(src)
+        graph.replay()
+        self.stats["graph_replays"] += 1
+        return output
+
+    def _execute(self, seqs, counts, *, prefill, gpu_ids=None):
+        tensors, max_query, max_key = self._metadata(seqs, counts, gpu_ids)
+        if not prefill and self.config.cuda_graph:
+            logits = self._decode_graph(tensors, max_key)
+        else:
+            forward = self.prefill_forward if prefill else self.model
+            hidden = forward(*tensors, prefill, max_query, max_key)
+            last = tensors[-1][1:].long() - 1
+            logits = self.model.logits(hidden[last])
+        for req, count in zip(seqs, counts):
+            req.cached_tokens += count
+        self.stats["prefill_tokens" if prefill else "decode_tokens"] += sum(counts)
+        if prefill and self.config.compile_prefill:
+            self.stats["compiled_prefills"] += 1
+        return self._sample(logits, seqs)
+
+    def _consume(self, seqs, tokens):
+        emitted = []
+        for req, token in zip(seqs, tokens):
+            if req.finished or req.cached_tokens < len(req.prompt_ids):
+                continue
+            if req.first_token_at is None:
+                req.first_token_at = time.perf_counter()
+            req.generated_ids.append(int(token))
+            emitted.append((req.request_id, int(token)))
+            if not req.ignore_eos and token in self.eos:
+                self._retire(req, "eos")
+            elif len(req.generated_ids) >= req.max_new_tokens:
+                self._retire(req, "length")
+        return emitted
+
+    def _submit_decode(self, seqs, gpu_ids=None):
+        tokens = self._execute(seqs, [1] * len(seqs), prefill=False, gpu_ids=gpu_ids).clone()
+        cpu = torch.empty(len(seqs), dtype=torch.long, pin_memory=True)
+        self._copy_stream.wait_stream(torch.cuda.current_stream(self.device))
+        with torch.cuda.stream(self._copy_stream):
+            cpu.copy_(tokens, non_blocking=True)
+            event = torch.cuda.Event()
+            event.record()
+        tokens.record_stream(self._copy_stream)
+        return _Ticket(list(seqs), tokens, cpu, event)
+
+    @torch.inference_mode()
+    def step(self):
+        if self._closed:
+            raise RuntimeError("runtime is closed")
+        try:
+            self.stats["scheduled_steps"] += 1
+            if self._pending:
+                previous = self._pending
+                # Only launch ahead when membership is stable and one further
+                # token is within every request's length limit. EOS is fenced
+                # before retiring pages that an ahead kernel might still use.
+                can_ahead = (
+                    not self.waiting
+                    and previous.requests == self.active
+                    and len(self.active) <= self.config.token_budget
+                    and all(
+                        not r.finished and len(r.generated_ids) + 2 <= r.max_new_tokens
+                        for r in previous.requests
+                    )
+                )
+                ahead = (
+                    self._submit_decode(previous.requests, previous.gpu_ids) if can_ahead else None
+                )
+                if ahead:
+                    self.stats["lookahead_steps"] += 1
+                previous.ready.synchronize()
+                ids = previous.cpu_ids.tolist()
+                terminal = any(
+                    not r.finished
+                    and (
+                        t in self.eos
+                        and not r.ignore_eos
+                        or len(r.generated_ids) + 1 >= r.max_new_tokens
+                    )
+                    for r, t in zip(previous.requests, ids)
+                )
+                if terminal and ahead:
+                    ahead.ready.synchronize()
+                emitted = self._consume(previous.requests, ids)
+                self._pending = ahead
+                return emitted
+            self._admit()
+            budget = self.config.token_budget
+            emitted = []
+            decodes = [r for r in self.active if r.cached_tokens >= len(r.prompt_ids)][:budget]
+            if decodes:
+                budget -= len(decodes)
+                if (
+                    self.config.async_decode
+                    and not self.waiting
+                    and all(r.temperature == 0 for r in self.active)
+                    and decodes == self.active
+                ):
+                    self._pending = self._submit_decode(decodes)
+                    return []
+                samples = self._execute(decodes, [1] * len(decodes), prefill=False)
+                emitted.extend(self._consume(decodes, samples.tolist()))
+            prefills, counts = [], []
+            for req in self.active:
+                need = len(req.prompt_ids) - req.cached_tokens
+                if need > 0 and budget > 0:
+                    count = min(need, budget)
+                    prefills.append(req)
+                    counts.append(count)
+                    budget -= count
+            if prefills:
+                samples = self._execute(prefills, counts, prefill=True)
+                emitted.extend(self._consume(prefills, samples.tolist()))
+            return emitted
+        except Exception as exc:
+            if self.device.type == "cuda":
+                torch.cuda.synchronize(self.device)
+            for req in list(self.active) + list(self.waiting):
+                req.error = str(exc)
+                self._retire(req, "failed")
+            self.waiting.clear()
+            self._pending = None
+            raise
+
+    def run(self):
+        while self.has_unfinished():
+            self.step()
+        return list(self.requests.values())
+
+    def close(self):
+        if self._pending:
+            self._pending.ready.synchronize()
+            self._pending = None
+        for req in list(self.active) + list(self.waiting):
+            self._retire(req, "cancelled")
+        self.waiting.clear()
+        self._graphs.clear()
+        self.prefill_forward = None
+        self._closed = True

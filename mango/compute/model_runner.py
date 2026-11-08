@@ -44,7 +44,7 @@ class ModelRunner:
         *,
         device: str | torch.device | None = None,
         low_cpu_mem_usage: bool = True,
-    ) -> "ModelRunner":
+    ) -> ModelRunner:
         model_config = model if isinstance(model, ModelConfig) else ModelConfig(model)
         runner = cls(model_config, device=device)
         runner.load(low_cpu_mem_usage=low_cpu_mem_usage)
@@ -62,7 +62,12 @@ class ModelRunner:
         dtype = self._torch_dtype()
         if dtype is not None:
             kwargs["torch_dtype"] = dtype
-        self.model = AutoModelForCausalLM.from_pretrained(self.config.model_path, **kwargs)
+        loaded, info = AutoModelForCausalLM.from_pretrained(
+            self.config.model_path, output_loading_info=True, **kwargs
+        )
+        if info.get("missing_keys") or info.get("mismatched_keys") or info.get("error_msgs"):
+            raise ValueError(f"checkpoint is incomplete or incompatible: {info}")
+        self.model = loaded
         self.model.to(self.device).eval()
 
     def forward(
