@@ -27,6 +27,7 @@ class PagedKVCache:
         self.device = torch.device(device)
         self.dtype = dtype
         self.manager = KVManager(num_blocks=num_blocks, block_size=layout.block_size)
+        self._tables: dict[str, list[int]] = {}
         shape = (
             layout.num_layers,
             num_blocks,
@@ -38,10 +39,35 @@ class PagedKVCache:
         self.value_cache = torch.empty_like(self.key_cache)
 
     def allocate(self, request_id: str, num_tokens: int) -> tuple[int, ...]:
+        if request_id in self._tables:
+            raise ValueError("request already has a block table; use reserve")
+        return self.reserve(request_id, num_tokens)
+
+    def reserve(self, request_id: str, num_tokens: int) -> tuple[int, ...]:
         if num_tokens <= 0:
             raise ValueError("num_tokens must be positive")
+        table = self._tables.get(request_id, [])
         count = (num_tokens + self.layout.block_size - 1) // self.layout.block_size
-        return tuple(block.block_id for block in self.manager.allocate(request_id, count))
+        if count > len(table):
+            new_blocks = self.manager.allocate(request_id, count - len(table))
+            table = table + [block.block_id for block in new_blocks]
+            self._tables[request_id] = table
+        return tuple(table)
+
+    def table(self, request_id: str) -> tuple[int, ...]:
+        return tuple(self._tables[request_id])
+
+    def _validate_blocks(self, block_ids):
+        if len(set(block_ids)) != len(block_ids):
+            raise ValueError("duplicate physical blocks")
+        owners = set()
+        for block_id in block_ids:
+            block = self.manager.get(block_id)
+            if block.owner is None:
+                raise ValueError("block is not allocated")
+            owners.add(block.owner)
+        if len(owners) > 1:
+            raise ValueError("blocks belong to different requests")
 
     def write(
         self,
@@ -53,11 +79,14 @@ class PagedKVCache:
         token_offset: int = 0,
     ) -> None:
         self._validate_layer(layer)
+        self._validate_blocks(block_ids)
         if keys.shape != values.shape:
             raise ValueError("keys and values must have the same shape")
         expected = (keys.shape[0], self.layout.num_kv_heads, self.layout.head_size)
         if tuple(keys.shape) != expected:
-            raise ValueError(f"expected KV shape [tokens, kv_heads, head_size], got {tuple(keys.shape)}")
+            raise ValueError(
+                f"expected KV shape [tokens, kv_heads, head_size], got {tuple(keys.shape)}"
+            )
         if token_offset < 0:
             raise ValueError("token_offset must be non-negative")
         capacity = len(block_ids) * self.layout.block_size
@@ -68,7 +97,9 @@ class PagedKVCache:
             block_index, offset = divmod(logical, self.layout.block_size)
             block_id = block_ids[block_index]
             self.key_cache[layer, block_id, offset].copy_(keys[index].to(self.device, self.dtype))
-            self.value_cache[layer, block_id, offset].copy_(values[index].to(self.device, self.dtype))
+            self.value_cache[layer, block_id, offset].copy_(
+                values[index].to(self.device, self.dtype)
+            )
 
     def read(
         self,
@@ -79,6 +110,7 @@ class PagedKVCache:
         token_offset: int = 0,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         self._validate_layer(layer)
+        self._validate_blocks(block_ids)
         if num_tokens < 0 or token_offset < 0:
             raise ValueError("num_tokens and token_offset must be non-negative")
         capacity = len(block_ids) * self.layout.block_size
@@ -100,6 +132,7 @@ class PagedKVCache:
 
     def release(self, request_id: str) -> None:
         self.manager.release(request_id)
+        self._tables.pop(request_id, None)
 
     def _validate_layer(self, layer: int) -> None:
         if not 0 <= layer < self.layout.num_layers:

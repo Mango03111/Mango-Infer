@@ -7,7 +7,6 @@ from transformers import Qwen3Config, Qwen3ForCausalLM
 from mango.compute import ModelRunner
 from mango.models import ModelConfig
 
-
 MODEL_PATH = Path("/home/antl/llm_model/Qwen3-0.6B")
 
 
@@ -52,3 +51,16 @@ def test_model_runner_loads_local_checkpoint() -> None:
     runner = ModelRunner.from_pretrained(MODEL_PATH, device="cpu")
     assert runner.model is not None
     assert runner.config.model_type == "qwen3"
+
+
+def test_model_runner_rejects_incomplete_checkpoint(tiny_dense_runner, tmp_path):
+    from safetensors.torch import load_file, save_file
+
+    folder = tmp_path / "incomplete"
+    tiny_dense_runner.model.save_pretrained(folder)
+    weights_path = folder / "model.safetensors"
+    weights = load_file(weights_path)
+    del weights["model.layers.0.self_attn.q_proj.weight"]
+    save_file(weights, weights_path, metadata={"format": "pt"})
+    with pytest.raises(ValueError, match="incomplete or incompatible"):
+        ModelRunner.from_pretrained(folder, device="cpu")

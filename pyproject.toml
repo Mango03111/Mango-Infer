@@ -12,11 +12,12 @@ license = {file = "LICENSE"}
 authors = [{name = "Mango-Infer contributors"}]
 dependencies = [
     "safetensors>=0.4",
-    "torch>=2.2",
+    "torch>=2.4",
     "transformers>=4.51",
 ]
 
 [project.optional-dependencies]
+optimized = ["flash-attn>=2.8", "flashinfer-python>=0.6"]
 dev = [
     "pytest>=8",
     "ruff>=0.8",
