@@ -145,7 +145,7 @@ PR：`feat: add single GPU inference runtime`
 - eager 和优化路径输出满足正确性要求；
 - 记录 TTFT、TPOT、端到端延迟和吞吐。
 
-状态：**进行中**
+状态：**待 PR**
 
 ### 阶段 3：Engine 控制与 Worker 执行
 
@@ -211,7 +211,7 @@ PR：`feat: integrate inference runtime and execution layers`
 |---|---|---|---|---|---|
 | 阶段 0 | 已完成 | 已合入 | 已完成 | 2026-11-07 | 基础接口和测试完成 |
 | 阶段 1 | `master` | 不创建 | 已完成 | 2026-11-08 | 术语清理直接提交 |
-| 阶段 2 | `feature/single-gpu-runtime` | 待创建 | 进行中 | 2026-11-08 | 已完成配置、tokenizer、ModelRunner、Paged KV Cache 和连续 batching |
+| 阶段 2 | `feature/single-gpu-runtime` | 待创建 | 进行中 | 2026-11-08 | 四个 commit 已完成，待 GPU smoke test 和 PR |
 | 阶段 3 | `feature/engine-control-plane` | 待创建 | 待开始 | — | Engine 和 Worker 执行 |
 | 阶段 4 | `feature/runtime-integration` | 待创建 | 待开始 | — | 统一运行链路 |
 
@@ -231,3 +231,17 @@ PR：`feat: integrate inference runtime and execution layers`
   → 有可重复 benchmark
   → 有完整测试和运行文档
 ```
+
+## 阶段 2 验证记录
+
+阶段 2 的四个计划 commit 已完成。验证结果：
+
+- Python 单元测试：`22 passed, 1 skipped`；
+- `compileall`：通过；
+- `git diff --check`：通过；
+- 物理 GPU 2：成功加载 Qwen3-0.6B；
+- chat template：生成 prompt token 数 16；
+- 单卡生成：成功生成 8 个 token；
+- CUDA attention：输出形状 `[1, 4, 2, 16]`，设备为 `cuda:0`（映射到物理 GPU 2）。
+
+当前阶段状态：**待创建 PR**。
