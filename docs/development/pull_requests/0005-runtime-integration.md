@@ -4,7 +4,7 @@
 - Branch: `feature/runtime-integration`
 - Target: `master`
 - Baseline: `0f645a1`
-- Status: Draft PR #5 created; implementation and validation complete.
+- Status: merged into `master` via merge commit `2014fe0`; implementation and validation complete.
 - Feature commits:
   - `e4ebc83 feat: integrate runtime and control plane`
   - `62f9213 feat: add unified inference CLI and benchmark`
