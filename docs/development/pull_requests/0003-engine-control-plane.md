@@ -1,10 +1,10 @@
 # PR #3 — Engine control and worker execution
 
-- PR: 待创建
+- PR: https://github.com/Mango03111/Mango-Infer/pull/3
 - Branch: `feature/engine-control-plane`
 - Target: `master`
 - Baseline: `4078649` (`master` at phase start)
-- Status: implementation complete; Draft PR creation is pending GitHub CLI authentication.
+- Status: Draft PR created; implementation and validation complete.
 - Feature commits:
   - `27ec032 feat: add engine core executor and worker`
   - `274dad2 feat: add single GPU device execution path`

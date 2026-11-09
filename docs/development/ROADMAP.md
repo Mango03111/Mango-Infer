@@ -164,7 +164,7 @@ PR：[#1 — feat: add single GPU inference runtime](https://github.com/Mango031
 
 分支：`feature/engine-control-plane`
 
-PR：`feat: add engine control and worker execution`
+PR：[＃3 — feat: add engine control and worker execution](https://github.com/Mango03111/Mango-Infer/pull/3)
 
 计划 commit：
 
@@ -235,7 +235,7 @@ PR：`feat: integrate inference runtime and execution layers`
 | 阶段 0 | 已完成 | 已合入 | 已完成 | 2026-11-07 | 基础接口和测试完成 |
 | 阶段 1 | `master` | 不创建 | 已完成 | 2026-11-08 | 术语清理直接提交 |
 | 阶段 2 | `feature/single-gpu-runtime` / `feature/runtime-execution` | [#1](https://github.com/Mango03111/Mango-Infer/pull/1)、[#2](https://github.com/Mango03111/Mango-Infer/pull/2) | 实现与验收通过 | 2026-11-08 | 执行闭环完成；28 组 benchmark，原始数据与编号文档已记录 |
-| 阶段 3 | `feature/engine-control-plane` | 待创建 | 实现与本地验收完成 | 2026-11-09 | Engine、Worker 和单卡执行闭环；PR 创建待 GitHub CLI 认证 |
+| 阶段 3 | `feature/engine-control-plane` | [#3](https://github.com/Mango03111/Mango-Infer/pull/3) | Draft PR；实现与验收完成 | 2026-11-09 | Engine、Worker 和单卡执行闭环 |
 | 阶段 4 | `feature/runtime-integration` | 待创建 | 待开始 | — | 统一运行链路 |
 
 每次完成一个 commit、PR 或阶段后，更新对应的状态、commit 哈希、PR 地址、验证结果和性能数据。
