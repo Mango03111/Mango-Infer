@@ -7,14 +7,13 @@ from collections.abc import Iterable
 
 from mango.control.request import Request, RequestStatus
 
-
 _ALLOWED_TRANSITIONS: dict[RequestStatus, frozenset[RequestStatus]] = {
     RequestStatus.WAITING: frozenset({RequestStatus.PREFILLING, RequestStatus.CANCELLED}),
-    RequestStatus.PREFILLING: frozenset({RequestStatus.KV_READY, RequestStatus.FAILED}),
-    RequestStatus.KV_READY: frozenset({RequestStatus.TRANSFERRING, RequestStatus.DECODE_READY}),
-    RequestStatus.TRANSFERRING: frozenset({RequestStatus.DECODE_READY, RequestStatus.FAILED}),
-    RequestStatus.DECODE_READY: frozenset({RequestStatus.DECODING, RequestStatus.CANCELLED}),
-    RequestStatus.DECODING: frozenset({RequestStatus.DECODING, RequestStatus.FINISHED, RequestStatus.FAILED}),
+    RequestStatus.PREFILLING: frozenset({RequestStatus.KV_READY, RequestStatus.FAILED, RequestStatus.CANCELLED}),
+    RequestStatus.KV_READY: frozenset({RequestStatus.TRANSFERRING, RequestStatus.DECODE_READY, RequestStatus.CANCELLED, RequestStatus.FAILED}),
+    RequestStatus.TRANSFERRING: frozenset({RequestStatus.DECODE_READY, RequestStatus.FAILED, RequestStatus.CANCELLED}),
+    RequestStatus.DECODE_READY: frozenset({RequestStatus.DECODING, RequestStatus.CANCELLED, RequestStatus.FAILED}),
+    RequestStatus.DECODING: frozenset({RequestStatus.DECODING, RequestStatus.FINISHED, RequestStatus.FAILED, RequestStatus.CANCELLED}),
     RequestStatus.FINISHED: frozenset(),
     RequestStatus.FAILED: frozenset(),
     RequestStatus.CANCELLED: frozenset(),

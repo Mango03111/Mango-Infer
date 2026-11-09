@@ -1,0 +1,35 @@
+"""Execution contracts between the control plane and device workers."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Protocol
+
+from mango.control.request import Request
+
+
+@dataclass(frozen=True, slots=True)
+class WorkerResult:
+    """Observable changes produced by one executor step."""
+
+    request_id: str
+    token_ids: tuple[int, ...] = ()
+    cached_tokens: int = 0
+    finished: bool = False
+    finish_reason: str | None = None
+    error: str | None = None
+
+
+class Executor(Protocol):
+    """Minimal executor contract consumed by :class:`EngineCore`."""
+
+    def add_request(self, request: Request) -> None: ...
+
+    def step(self) -> tuple[WorkerResult, ...]: ...
+
+    def cancel(self, request_id: str) -> None: ...
+
+    def close(self) -> None: ...
+
+    @property
+    def metrics(self) -> dict[str, int | float]: ...

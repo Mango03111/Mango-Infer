@@ -31,6 +31,7 @@ class Request:
     status: RequestStatus = RequestStatus.WAITING
     prompt_token_ids: tuple[int, ...] = ()
     generated_token_ids: list[int] = field(default_factory=list)
+    error: str | None = None
 
     def __post_init__(self) -> None:
         if not self.request_id:

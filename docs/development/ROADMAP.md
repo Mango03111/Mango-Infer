@@ -164,7 +164,7 @@ PR：[#1 — feat: add single GPU inference runtime](https://github.com/Mango031
 
 分支：`feature/engine-control-plane`
 
-PR：`feat: add engine control and worker execution`
+PR：[＃3 — feat: add engine control and worker execution](https://github.com/Mango03111/Mango-Infer/pull/3)
 
 计划 commit：
 
@@ -187,7 +187,17 @@ PR：`feat: add engine control and worker execution`
 - 请求状态和输出生命周期完整；
 - 单卡 `tp=1` 路径测试通过。
 
-状态：**待开始**
+状态：**实现与本地验收完成，待创建 Draft PR**
+
+已完成：
+
+- [x] EngineCore、Executor、SingleGPUWorker 分层；
+- [x] Scheduler 到单卡运行时的真实执行闭环；
+- [x] 请求提交、Prefill、Decode、完成、取消和失败状态处理；
+- [x] 控制面和运行时指标；
+- [x] CPU 单元测试和物理 GPU 2 上的 Qwen3-0.6B smoke test。
+
+详细实现和验证见 [阶段 3 PR 记录](pull_requests/0003-engine-control-plane.md)。
 
 ### 阶段 4：运行时与控制面集成
 
@@ -225,7 +235,7 @@ PR：`feat: integrate inference runtime and execution layers`
 | 阶段 0 | 已完成 | 已合入 | 已完成 | 2026-11-07 | 基础接口和测试完成 |
 | 阶段 1 | `master` | 不创建 | 已完成 | 2026-11-08 | 术语清理直接提交 |
 | 阶段 2 | `feature/single-gpu-runtime` / `feature/runtime-execution` | [#1](https://github.com/Mango03111/Mango-Infer/pull/1)、[#2](https://github.com/Mango03111/Mango-Infer/pull/2) | 实现与验收通过 | 2026-11-08 | 执行闭环完成；28 组 benchmark，原始数据与编号文档已记录 |
-| 阶段 3 | `feature/engine-control-plane` | 待创建 | 待开始 | — | Engine 和 Worker 执行 |
+| 阶段 3 | `feature/engine-control-plane` | [#3](https://github.com/Mango03111/Mango-Infer/pull/3) | Draft PR；实现与验收完成 | 2026-11-09 | Engine、Worker 和单卡执行闭环 |
 | 阶段 4 | `feature/runtime-integration` | 待创建 | 待开始 | — | 统一运行链路 |
 
 每次完成一个 commit、PR 或阶段后，更新对应的状态、commit 哈希、PR 地址、验证结果和性能数据。
@@ -277,4 +287,4 @@ PR #2 现已补齐：
 
 验证采用 CPU 单元测试和显式启用的 GPU 集成测试，性能矩阵包含 28 组配置、84 次正式测量。所有正式测量的输出 token 哈希均与相同输入的对照一致。完整指标、预热成本、环境、限制及运行方式均记录在 [PR #2 文档](pull_requests/0002-runtime-execution.md) 和 [PR 索引](pull_requests/README.md)。
 
-下一步为阶段 3：EngineCore、Executor、Worker 控制与执行分层。
+下一步为阶段 4：统一运行链路、CLI 和端到端 benchmark。
