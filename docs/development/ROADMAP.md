@@ -164,7 +164,7 @@ PR：[#1 — feat: add single GPU inference runtime](https://github.com/Mango031
 
 分支：`feature/engine-control-plane`
 
-PR：[＃3 — feat: add engine control and worker execution](https://github.com/Mango03111/Mango-Infer/pull/3)
+PR：[#3 — feat: add engine control and worker execution](https://github.com/Mango03111/Mango-Infer/pull/3)
 
 计划 commit：
 
