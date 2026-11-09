@@ -296,4 +296,4 @@ PR #2 现已补齐：
 
 验证采用 CPU 单元测试和显式启用的 GPU 集成测试，性能矩阵包含 28 组配置、84 次正式测量。所有正式测量的输出 token 哈希均与相同输入的对照一致。完整指标、预热成本、环境、限制及运行方式均记录在 [PR #2 文档](pull_requests/0002-runtime-execution.md) 和 [PR 索引](pull_requests/README.md)。
 
-下一步为阶段 4：统一运行链路、CLI 和端到端 benchmark。
+阶段 4 已完成；当前单卡统一运行链路、CLI、benchmark 和端到端测试均已合入 master。后续可在此基础上规划多卡执行、跨设备 KV 传输或服务化接口。
