@@ -4,7 +4,7 @@
 - Branch: `feature/engine-control-plane`
 - Target: `master`
 - Baseline: `4078649` (`master` at phase start)
-- Status: Draft PR created; implementation and validation complete.
+- Status: merged into `master` via merge commit `43a57a4`; implementation and validation complete.
 - Feature commits:
   - `27ec032 feat: add engine core executor and worker`
   - `274dad2 feat: add single GPU device execution path`
