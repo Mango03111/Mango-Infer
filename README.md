@@ -26,6 +26,21 @@ PYTHONPATH=. python -m compileall -q mango tests
 Development conventions are documented in
 [`docs/development/README.md`](docs/development/README.md).
 
+## Unified Engine CLI
+
+The public Engine path loads the model, applies the chat template, runs the
+control plane and prints output with runtime metrics:
+
+```bash
+CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. \
+  /home/antl/hyx/env/mangoinfer/bin/python -m mango.entrypoints.cli \
+  --model /home/antl/llm_model/Qwen3-0.6B \
+  --device cuda:0 --prompt '请解释 KV Cache。' --max-new-tokens 32
+```
+
+Add `--json` for machine-readable output. The end-to-end benchmark is documented
+in [`benchmarks/end_to_end/README.md`](benchmarks/end_to_end/README.md).
+
 ## Native single-GPU execution
 
 The native runtime owns prefill/decode, paged KV storage, continuous batching,

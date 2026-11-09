@@ -110,3 +110,28 @@ def test_engine_core_close_cancels_inflight_requests(tiny_dense_runner):
     assert core.metrics["cancelled_requests"] == 1
     with pytest.raises(RuntimeError, match="closed"):
         core.step()
+
+
+def test_engine_generate_returns_decoded_output(tiny_dense_runner):
+    class StubTokenizer:
+        def encode_chat(self, messages):
+            return [1, 2, 3]
+
+        def decode(self, token_ids):
+            return "decoded:" + ",".join(str(token_id) for token_id in token_ids)
+
+    worker = SingleGPUWorker.from_runner(
+        tiny_dense_runner,
+        RuntimeConfig(context_length=64, block_size=2, num_blocks=32, token_budget=8),
+        tokenizer=StubTokenizer(),
+    )
+    worker.runtime.eos = set()
+    engine = Engine(EngineArgs(model="local"), core=EngineCore(worker))
+    try:
+        output = engine.generate("hello", max_new_tokens=2)
+        assert output.status == RequestStatus.FINISHED
+        assert output.prompt_token_count == 3
+        assert len(output.token_ids) == 2
+        assert output.text.startswith("decoded:")
+    finally:
+        engine.close()

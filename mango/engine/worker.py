@@ -107,6 +107,11 @@ class SingleGPUWorker:
         self.runtime.close()
         self._requests.clear()
 
+    def decode(self, token_ids: list[int] | tuple[int, ...]) -> str:
+        if self.tokenizer is None:
+            return ""
+        return self.tokenizer.decode(token_ids)
+
     @property
     def metrics(self) -> dict[str, int | float]:
         metrics = dict(self.runtime.stats)
