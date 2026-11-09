@@ -86,6 +86,11 @@ The GPU test completed a real request through EngineCore, SingleGPUWorker and th
 single-device runtime. The request reached `FINISHED`, emitted the requested two
 tokens, and reported zero unfinished requests.
 
+A direct Engine smoke run also loaded the local Qwen3-0.6B tokenizer and applied
+its chat template. The prompt produced 15 input tokens, generated four tokens,
+and completed with `unfinished_requests=0`; the control metrics reported one
+submitted and one completed request.
+
 ## Limits and next stage
 
 - The control plane currently targets one Worker and one device (`tp=1`).
