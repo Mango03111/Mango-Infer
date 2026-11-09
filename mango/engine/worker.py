@@ -32,7 +32,7 @@ class SingleGPUWorker:
         tokenizer = Tokenizer.from_pretrained(
             str(model_config.model_path), trust_remote_code=model_config.trust_remote_code
         )
-        runtime = SingleGPURuntime(
+        return cls.from_runner(
             runner,
             RuntimeConfig(
                 context_length=args.context_length,
@@ -46,8 +46,19 @@ class SingleGPUWorker:
                 cuda_graph=args.cuda_graph,
                 async_decode=args.async_decode,
             ),
+            tokenizer=tokenizer,
         )
-        return cls(runtime, tokenizer=tokenizer)
+
+    @classmethod
+    def from_runner(
+        cls,
+        runner: ModelRunner,
+        config: RuntimeConfig | None = None,
+        *,
+        tokenizer: Tokenizer | None = None,
+    ) -> SingleGPUWorker:
+        """Build a worker from an already loaded runner for embedding and tests."""
+        return cls(SingleGPURuntime(runner, config), tokenizer=tokenizer)
 
     def add_request(self, request: Request) -> None:
         if request.request_id in self._requests:

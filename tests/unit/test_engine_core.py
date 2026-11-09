@@ -74,3 +74,26 @@ def test_engine_can_keep_legacy_scheduler_only_mode():
     assert request.request_id == request_id
     with pytest.raises(RuntimeError, match="no executor"):
         engine.step()
+
+
+def test_worker_encodes_chat_prompt_when_ids_are_not_precomputed(tiny_dense_runner):
+    class StubTokenizer:
+        def encode_chat(self, messages):
+            assert list(messages) == [{"role": "user", "content": "hello"}]
+            return [1, 2, 3]
+
+    worker = SingleGPUWorker.from_runner(
+        tiny_dense_runner,
+        RuntimeConfig(context_length=64, block_size=2, num_blocks=32, token_budget=8),
+        tokenizer=StubTokenizer(),
+    )
+    worker.runtime.eos = set()
+    core = EngineCore(worker)
+    request = Request("req-1", "hello", max_new_tokens=1)
+    core.submit(request)
+    try:
+        core.run()
+        assert request.prompt_token_ids == (1, 2, 3)
+        assert request.status == RequestStatus.FINISHED
+    finally:
+        core.close()
