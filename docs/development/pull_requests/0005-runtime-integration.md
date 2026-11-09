@@ -1,10 +1,10 @@
 # PR #4 — Runtime and control-plane integration
 
-- PR: 待创建
+- PR: https://github.com/Mango03111/Mango-Infer/pull/5
 - Branch: `feature/runtime-integration`
 - Target: `master`
 - Baseline: `0f645a1`
-- Status: implementation complete; local validation complete.
+- Status: Draft PR #5 created; implementation and validation complete.
 - Feature commits:
   - `e4ebc83 feat: integrate runtime and control plane`
   - `62f9213 feat: add unified inference CLI and benchmark`
@@ -77,7 +77,7 @@ CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. \
   /home/antl/hyx/env/mangoinfer/bin/python benchmarks/end_to_end/engine.py \
   --model /home/antl/llm_model/Qwen3-0.6B \
   --device cuda:0 \
-  --out benchmarks/reports/pr-0004/engine.json \
+  --out benchmarks/reports/pr-0005/engine.json \
   --modes eager graph \
   --prompt-lengths 128 512 --batch-sizes 1 4 \
   --output-tokens 32 --warmup 1 --repeats 3
@@ -99,7 +99,7 @@ CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. \
 
 The smoke benchmark used one warmup and one measured trial with four output tokens.
 Its raw result is stored in
-[`benchmarks/reports/pr-0004/engine-smoke.json`](../../../benchmarks/reports/pr-0004/engine-smoke.json).
+[`benchmarks/reports/pr-0005/engine-smoke.json`](../../../benchmarks/reports/pr-0005/engine-smoke.json).
 The values are local measurements rather than production serving percentiles.
 
 ## Limits and next stage

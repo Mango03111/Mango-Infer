@@ -235,7 +235,7 @@ PR：`feat: integrate inference runtime and execution layers`
 - [x] 单请求、连续请求和端到端 benchmark；
 - [x] CPU、GPU 正确性测试和 CLI smoke test。
 
-详细实现和验证见 [阶段 4 PR 记录](pull_requests/0004-runtime-integration.md)。
+详细实现和验证见 [阶段 4 PR 记录](pull_requests/0005-runtime-integration.md)。
 
 ## 进度记录
 
@@ -245,7 +245,7 @@ PR：`feat: integrate inference runtime and execution layers`
 | 阶段 1 | `master` | 不创建 | 已完成 | 2026-11-08 | 术语清理直接提交 |
 | 阶段 2 | `feature/single-gpu-runtime` / `feature/runtime-execution` | [#1](https://github.com/Mango03111/Mango-Infer/pull/1)、[#2](https://github.com/Mango03111/Mango-Infer/pull/2) | 实现与验收通过 | 2026-11-08 | 执行闭环完成；28 组 benchmark，原始数据与编号文档已记录 |
 | 阶段 3 | `feature/engine-control-plane` | [#3](https://github.com/Mango03111/Mango-Infer/pull/3) | 已完成并合入 master | 2026-11-09 | Engine、Worker 和单卡执行闭环；merge commit `43a57a4` |
-| 阶段 4 | `feature/runtime-integration` | 待创建 | 实现与本地验收完成 | 2026-11-10 | 统一 Engine、CLI、benchmark 和端到端测试 |
+| 阶段 4 | `feature/runtime-integration` | [#5](https://github.com/Mango03111/Mango-Infer/pull/5) | Draft PR；实现与验收完成 | 2026-11-10 | 统一 Engine、CLI、benchmark 和端到端测试 |
 
 每次完成一个 commit、PR 或阶段后，更新对应的状态、commit 哈希、PR 地址、验证结果和性能数据。
 
