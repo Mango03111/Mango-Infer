@@ -1,4 +1,4 @@
-"""High-level engine facade for request submission."""
+"""High-level engine facade for request submission and generation."""
 
 from __future__ import annotations
 
@@ -9,10 +9,11 @@ from mango.control.scheduler import Scheduler
 from mango.engine.engine_args import EngineArgs
 from mango.engine.engine_core import EngineCore
 from mango.engine.executor import WorkerResult
+from mango.engine.output import GenerationOutput
 
 
 class Engine:
-    """Owns request creation and optionally drives a device executor."""
+    """Public request API backed by the EngineCore control loop."""
 
     def __init__(
         self,
@@ -46,14 +47,42 @@ class Engine:
             max_new_tokens=max_new_tokens,
             temperature=temperature,
         )
+        self._submit_request(request)
+        return request_id
+
+    def submit_tokens(
+        self,
+        token_ids: tuple[int, ...] | list[int],
+        *,
+        prompt: str = "<tokenized prompt>",
+        max_new_tokens: int = 16,
+        temperature: float = 0.0,
+    ) -> str:
+        """Submit pre-tokenized input for benchmark and embedding callers."""
+        request_id = f"req-{next(self._request_ids)}"
+        request = Request(
+            request_id=request_id,
+            prompt=prompt,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+            prompt_token_ids=tuple(token_ids),
+        )
+        self._submit_request(request)
+        return request_id
+
+    def _submit_request(self, request: Request) -> None:
         if self.core is not None:
             self.core.submit(request)
         else:
             self.scheduler.submit(request)
-        return request_id
 
     def next_request(self) -> Request | None:
         return self.scheduler.pop_waiting()
+
+    def get_request(self, request_id: str) -> Request:
+        if self.core is not None:
+            return self.core.get(request_id)
+        return self.scheduler.get(request_id)
 
     def step(self) -> tuple[WorkerResult, ...]:
         if self.core is None:
@@ -64,6 +93,44 @@ class Engine:
         if self.core is None:
             raise RuntimeError("engine has no executor; use Engine.from_pretrained()")
         return self.core.run(max_steps=max_steps)
+
+    def wait(self, request_id: str, *, max_steps: int | None = None) -> Request:
+        """Run until one request is complete, then return its control object."""
+        request = self.get_request(request_id)
+        steps = 0
+        while not request.is_finished:
+            if max_steps is not None and steps >= max_steps:
+                break
+            self.step()
+            steps += 1
+        return request
+
+    def generate(
+        self,
+        prompt: str,
+        *,
+        max_new_tokens: int = 16,
+        temperature: float = 0.0,
+    ) -> GenerationOutput:
+        """Submit one prompt, execute it, and return decoded output."""
+        request_id = self.submit(
+            prompt,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+        )
+        request = self.wait(request_id)
+        return self.output(request.request_id)
+
+    def output(self, request_id: str) -> GenerationOutput:
+        request = self.get_request(request_id)
+        text = self._decode(request.generated_token_ids)
+        return GenerationOutput(
+            request_id=request.request_id,
+            text=text,
+            token_ids=tuple(request.generated_token_ids),
+            prompt_token_count=len(request.prompt_token_ids),
+            status=request.status,
+        )
 
     def cancel(self, request_id: str) -> Request:
         if self.core is None:
@@ -83,3 +150,11 @@ class Engine:
         if self.core is None:
             return {}
         return self.core.metrics
+
+    def _decode(self, token_ids: list[int]) -> str:
+        if self.core is None:
+            return ""
+        decoder = getattr(self.core.executor, "decode", None)
+        if decoder is None:
+            return ""
+        return str(decoder(token_ids))
