@@ -55,6 +55,7 @@ def run_trial(
     scenario: str,
 ) -> dict[str, Any]:
     ids = token_ids(prompt_length)
+    before_metrics = engine.metrics
     start = time.perf_counter()
     request_ids = [
         engine.submit_tokens(ids, max_new_tokens=output_tokens)
@@ -69,6 +70,10 @@ def run_trial(
         b"".join(token.to_bytes(4, "little") for output in outputs for token in output.token_ids)
     ).hexdigest()
     metrics = engine.metrics
+    delta = {
+        name: metrics.get(name, 0) - before_metrics.get(name, 0)
+        for name in ("control_steps", "prefill_tokens", "decode_tokens")
+    }
     return {
         "scenario": scenario,
         "prompt_length": prompt_length,
@@ -79,9 +84,9 @@ def run_trial(
         "generated_tokens": generated,
         "throughput_tok_s": generated / elapsed if elapsed else 0.0,
         "output_sha256": digest,
-        "control_steps": metrics.get("control_steps", 0),
-        "prefill_tokens": metrics.get("prefill_tokens", 0),
-        "decode_tokens": metrics.get("decode_tokens", 0),
+        "control_steps": delta["control_steps"],
+        "prefill_tokens": delta["prefill_tokens"],
+        "decode_tokens": delta["decode_tokens"],
     }
 
 

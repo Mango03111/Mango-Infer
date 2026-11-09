@@ -1,0 +1,61 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "device": "cuda:0",
+  "modes": [
+    "eager"
+  ],
+  "warmup": 1,
+  "repeats": 1,
+  "records": [
+    {
+      "mode": "eager",
+      "prompt_length": 16,
+      "batch_size": 1,
+      "scenario": "single",
+      "init_s": 3.254663675004849,
+      "median_elapsed_s": 0.14909522800007835,
+      "median_throughput_tok_s": 26.828491117085907,
+      "trials": [
+        {
+          "scenario": "single",
+          "prompt_length": 16,
+          "batch_size": 1,
+          "output_tokens": 4,
+          "elapsed_s": 0.14909522800007835,
+          "requests": 1,
+          "generated_tokens": 4,
+          "throughput_tok_s": 26.828491117085907,
+          "output_sha256": "163019643959b5a9152c3e65e7dc6ad488613fe2e8dd0f7a75bd42622f0886ba",
+          "control_steps": 4,
+          "prefill_tokens": 16,
+          "decode_tokens": 3
+        }
+      ]
+    },
+    {
+      "mode": "eager",
+      "prompt_length": 16,
+      "batch_size": 2,
+      "scenario": "continuous",
+      "init_s": 3.254663675004849,
+      "median_elapsed_s": 0.18188693799311295,
+      "median_throughput_tok_s": 43.983367295472945,
+      "trials": [
+        {
+          "scenario": "continuous",
+          "prompt_length": 16,
+          "batch_size": 2,
+          "output_tokens": 4,
+          "elapsed_s": 0.18188693799311295,
+          "requests": 2,
+          "generated_tokens": 8,
+          "throughput_tok_s": 43.983367295472945,
+          "output_sha256": "e6b0f403c58c870f4be1f6aad557db59c1fca6202092aca7e7d50b41fc7e2851",
+          "control_steps": 4,
+          "prefill_tokens": 32,
+          "decode_tokens": 6
+        }
+      ]
+    }
+  ]
+}
