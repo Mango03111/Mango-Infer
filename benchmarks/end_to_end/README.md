@@ -1,39 +1,44 @@
-# Single-GPU runtime benchmark
+# End-to-end Engine benchmark
 
-Run from the repository root on a free GPU:
+This benchmark measures the complete request path:
 
-```bash
-CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. python benchmarks/end_to_end/runtime.py \
-  --model /home/antl/llm_model/Qwen3-0.6B \
-  --out benchmarks/reports/pr-0002/runtime.json \
-  --prompt-lengths 128 512 --batch-sizes 1 4 \
-  --output-tokens 32 --warmup 2 --repeats 3
+```text
+Engine → EngineCore → Scheduler → Worker → SingleGPURuntime → output
 ```
 
-Modes are `reference`, `native-sdpa`, `native-flash`, `native-fast`,
-`native-graph`, `native-compile` and `native-combined`. Use `--modes` to select a
-subset. Include `reference` first to enable output-hash comparisons.
+Run it from the repository root on a free GPU:
 
-The reference uses the existing Transformers generation implementation, with a
-streamer added to measure the first token. Its batched case calls the underlying
-Transformers model directly; the original ModelRunner frontend accepted only
-one request. This is a controlled model-level comparison, not a server benchmark.
+```bash
+CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. \
+  /home/antl/hyx/env/mangoinfer/bin/python benchmarks/end_to_end/engine.py \
+  --model /home/antl/llm_model/Qwen3-0.6B \
+  --out benchmarks/reports/pr-0004/engine.json \
+  --modes eager graph \
+  --prompt-lengths 128 512 \
+  --batch-sizes 1 4 \
+  --output-tokens 32 \
+  --warmup 1 --repeats 3
+```
 
-Inputs are synthetic repeated token sequences, with the same token IDs for every
-mode. EOS is disabled to guarantee equal output-token counts. Greedy output hashes
-are compared; numerical differences must be reviewed separately from timings.
+`CUDA_VISIBLE_DEVICES=2` makes physical GPU 2 appear as `cuda:0` inside the
+process. The benchmark submits tokenized synthetic prompts through `Engine` so
+that prompt length and batching are controlled. The `single` scenario uses batch
+size 1; larger batches exercise continuous request admission and batching.
 
-All reported main timings exclude initialization and warmup. Initialization and
-warmup are recorded separately; warmup includes first-use compilation and capture
-and can benefit from existing disk caches. Peak memory is total PyTorch allocated
-memory on the selected GPU, including weights, fused projections, KV pool and graph
-buffers. It excludes other processes, driver allocations and reserved allocator
-memory.
+Each record contains initialization time, median end-to-end latency, throughput,
+control-step count, prefill/decode token counts and an output-token SHA-256 hash.
+Warmup runs are excluded from the reported medians. Use the same model, device,
+software environment and flags when comparing records.
 
-TTFT measures the first batch token observed on the host. TPOT is the remaining
-batch elapsed time divided by the number of decode rounds. Throughput counts all
-returned output tokens divided by batch elapsed time. These are batch metrics,
-not latency percentiles for a server with staggered arrivals. Raw trials and
-medians are saved in JSON, together with hardware, packages, flags and source
-fingerprints. The pre-squash revision records when the experiment ran; the source
-fingerprint identifies the measured implementation independently of commit IDs.
+Modes:
+
+- `eager`: SDPA execution;
+- `flash`: paged FlashAttention;
+- `fast`: FlashAttention plus optional fast operators;
+- `graph`: FlashAttention with decode CUDA Graphs;
+- `compile`: compiled prefill;
+- `combined`: compiled prefill, CUDA Graphs and asynchronous decode.
+
+The graph and combined modes require compatible CUDA dependencies and a
+FlashAttention-compatible block size. The benchmark is a local single-device
+measurement; it is not a network-serving latency percentile benchmark.
