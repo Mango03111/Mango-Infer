@@ -1,0 +1,76 @@
+from __future__ import annotations
+
+import pytest
+
+from mango.compute.runtime import RuntimeConfig, SingleGPURuntime
+from mango.control import Request, RequestStatus
+from mango.engine import Engine, EngineArgs, EngineCore, SingleGPUWorker
+
+
+def make_core(tiny_dense_runner):
+    runtime = SingleGPURuntime(
+        tiny_dense_runner,
+        RuntimeConfig(
+            context_length=64,
+            block_size=2,
+            num_blocks=32,
+            max_batch_size=2,
+            token_budget=8,
+        ),
+    )
+    runtime.eos = set()
+    return EngineCore(SingleGPUWorker(runtime))
+
+
+def test_engine_core_drives_worker_lifecycle(tiny_dense_runner):
+    core = make_core(tiny_dense_runner)
+    request = Request("req-1", "hello", max_new_tokens=3, prompt_token_ids=(1, 2, 3))
+    core.submit(request)
+
+    try:
+        completed = core.run()
+        assert completed == (request,)
+        assert request.status == RequestStatus.FINISHED
+        assert len(request.generated_token_ids) == 3
+        assert request.prompt_token_ids == (1, 2, 3)
+        assert core.metrics["scheduled_steps"] > 0
+    finally:
+        core.close()
+
+
+def test_engine_core_cancel_waiting_request(tiny_dense_runner):
+    core = make_core(tiny_dense_runner)
+    request = Request("req-1", "hello", prompt_token_ids=(1, 2))
+    core.submit(request)
+
+    try:
+        assert core.cancel(request.request_id).status == RequestStatus.CANCELLED
+        assert not core.has_unfinished
+    finally:
+        core.close()
+
+
+def test_engine_core_marks_executor_failure(tiny_dense_runner, monkeypatch):
+    core = make_core(tiny_dense_runner)
+    request = Request("req-1", "hello", prompt_token_ids=(1, 2))
+    core.submit(request)
+
+    def fail():
+        raise RuntimeError("worker failed")
+
+    monkeypatch.setattr(core.executor, "step", fail)
+    with pytest.raises(RuntimeError, match="worker failed"):
+        core.step()
+    assert request.status == RequestStatus.FAILED
+    assert request.error == "worker failed"
+    core.close()
+
+
+def test_engine_can_keep_legacy_scheduler_only_mode():
+    engine = Engine(EngineArgs(model="local"))
+    request_id = engine.submit("hello")
+    request = engine.next_request()
+    assert request is not None
+    assert request.request_id == request_id
+    with pytest.raises(RuntimeError, match="no executor"):
+        engine.step()

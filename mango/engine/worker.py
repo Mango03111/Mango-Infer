@@ -1,0 +1,107 @@
+"""Single-device worker that adapts the native runtime to EngineCore."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+
+from mango.compute.model_runner import ModelRunner
+from mango.compute.runtime import RuntimeConfig, SingleGPURuntime
+from mango.control.request import Request
+from mango.engine.engine_args import EngineArgs
+from mango.engine.executor import WorkerResult
+from mango.models import ModelConfig, Tokenizer
+
+
+class SingleGPUWorker:
+    """Owns model execution while leaving request policy to the control plane."""
+
+    def __init__(
+        self,
+        runtime: SingleGPURuntime,
+        *,
+        tokenizer: Tokenizer | None = None,
+    ) -> None:
+        self.runtime = runtime
+        self.tokenizer = tokenizer
+        self._requests: dict[str, Request] = {}
+
+    @classmethod
+    def from_engine_args(cls, args: EngineArgs) -> SingleGPUWorker:
+        model_config = ModelConfig(args.model, dtype=args.dtype)
+        runner = ModelRunner.from_pretrained(model_config, device=args.device)
+        tokenizer = Tokenizer.from_pretrained(
+            str(model_config.model_path), trust_remote_code=model_config.trust_remote_code
+        )
+        runtime = SingleGPURuntime(
+            runner,
+            RuntimeConfig(
+                context_length=args.context_length,
+                block_size=args.block_size,
+                num_blocks=args.num_blocks,
+                max_batch_size=args.max_batch_size,
+                token_budget=args.token_budget,
+                attention_backend=args.attention_backend,
+                fast_ops=args.fast_ops,
+                compile_prefill=args.compile_prefill,
+                cuda_graph=args.cuda_graph,
+                async_decode=args.async_decode,
+            ),
+        )
+        return cls(runtime, tokenizer=tokenizer)
+
+    def add_request(self, request: Request) -> None:
+        if request.request_id in self._requests:
+            raise ValueError(f"duplicate request_id: {request.request_id}")
+        token_ids = request.prompt_token_ids or self._encode_prompt(request.prompt)
+        if not token_ids:
+            raise ValueError("request prompt produced no tokens")
+        request.prompt_token_ids = tuple(token_ids)
+        self.runtime.add_request(
+            request.prompt_token_ids,
+            max_new_tokens=request.max_new_tokens,
+            temperature=request.temperature,
+            request_id=request.request_id,
+        )
+        self._requests[request.request_id] = request
+
+    def step(self) -> tuple[WorkerResult, ...]:
+        emitted = self.runtime.step()
+        emitted_by_request: dict[str, list[int]] = {}
+        for request_id, token_id in emitted:
+            emitted_by_request.setdefault(request_id, []).append(token_id)
+
+        results: list[WorkerResult] = []
+        for request_id, request in tuple(self._requests.items()):
+            runtime_request = self.runtime.requests[request_id]
+            tokens = tuple(emitted_by_request.get(request_id, ()))
+            if not tokens and not runtime_request.finished:
+                continue
+            results.append(
+                WorkerResult(
+                    request_id=request_id,
+                    token_ids=tokens,
+                    cached_tokens=runtime_request.cached_tokens,
+                    finished=runtime_request.finished,
+                    finish_reason=runtime_request.finish_reason,
+                    error=runtime_request.error,
+                )
+            )
+        return tuple(results)
+
+    def cancel(self, request_id: str) -> None:
+        if request_id in self._requests:
+            self.runtime.cancel(request_id)
+
+    def close(self) -> None:
+        self.runtime.close()
+        self._requests.clear()
+
+    @property
+    def metrics(self) -> dict[str, int | float]:
+        return dict(self.runtime.stats)
+
+    def _encode_prompt(self, prompt: str) -> tuple[int, ...]:
+        if self.tokenizer is None:
+            raise ValueError("tokenizer is required when prompt_token_ids are not provided")
+        messages: Iterable[Mapping[str, str]] = ({"role": "user", "content": prompt},)
+        return tuple(self.tokenizer.encode_chat(messages))
