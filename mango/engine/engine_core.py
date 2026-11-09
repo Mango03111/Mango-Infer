@@ -16,13 +16,24 @@ class EngineCore:
         self.scheduler = scheduler or Scheduler()
         self.executor = executor
         self._closed = False
+        self._metrics: dict[str, int | float] = {
+            "submitted_requests": 0,
+            "completed_requests": 0,
+            "failed_requests": 0,
+            "cancelled_requests": 0,
+            "control_steps": 0,
+        }
 
     def submit(self, request: Request) -> None:
         self._ensure_open()
         self.scheduler.submit(request)
+        self._metrics["submitted_requests"] += 1
 
     def step(self) -> tuple[WorkerResult, ...]:
         self._ensure_open()
+        if not self.has_unfinished:
+            return ()
+        self._metrics["control_steps"] += 1
         self._dispatch_waiting()
         try:
             results = self.executor.step()
@@ -49,6 +60,7 @@ class EngineCore:
             return request
         self.executor.cancel(request_id)
         self._transition_to(request, RequestStatus.CANCELLED)
+        self._metrics["cancelled_requests"] += 1
         return request
 
     def get(self, request_id: str) -> Request:
@@ -60,12 +72,21 @@ class EngineCore:
 
     @property
     def metrics(self) -> dict[str, int | float]:
-        return self.executor.metrics
+        metrics = dict(self.executor.metrics)
+        metrics.update(self._metrics)
+        metrics["unfinished_requests"] = sum(
+            not request.is_finished for request in self.scheduler.all_requests()
+        )
+        return metrics
 
     def close(self) -> None:
         if self._closed:
             return
         self.executor.close()
+        for request in self.scheduler.all_requests():
+            if not request.is_finished:
+                self._transition_to(request, RequestStatus.CANCELLED)
+                self._metrics["cancelled_requests"] += 1
         self._closed = True
 
     def _dispatch_waiting(self) -> None:
@@ -91,7 +112,9 @@ class EngineCore:
             if result.token_ids and request.status == RequestStatus.DECODE_READY:
                 self.scheduler.transition(request.request_id, RequestStatus.DECODING)
             if result.error:
+                request.error = result.error
                 self._transition_to(request, RequestStatus.FAILED)
+                self._metrics["failed_requests"] += 1
             elif result.finished:
                 terminal = (
                     RequestStatus.CANCELLED
@@ -101,13 +124,16 @@ class EngineCore:
                     else RequestStatus.FINISHED
                 )
                 self._transition_to(request, terminal)
+                self._metrics[
+                    "cancelled_requests" if terminal == RequestStatus.CANCELLED else "completed_requests"
+                ] += 1
 
     def _fail_inflight(self, message: str) -> None:
         for request in self.scheduler.all_requests():
             if not request.is_finished:
-                if hasattr(request, "error"):
-                    request.error = message
+                request.error = message
                 self._transition_to(request, RequestStatus.FAILED)
+                self._metrics["failed_requests"] += 1
 
     def _transition_to(self, request: Request, status: RequestStatus) -> None:
         if request.status == status or request.is_finished:

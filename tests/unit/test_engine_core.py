@@ -97,3 +97,16 @@ def test_worker_encodes_chat_prompt_when_ids_are_not_precomputed(tiny_dense_runn
         assert request.status == RequestStatus.FINISHED
     finally:
         core.close()
+
+
+def test_engine_core_close_cancels_inflight_requests(tiny_dense_runner):
+    core = make_core(tiny_dense_runner)
+    request = Request("req-1", "hello", max_new_tokens=8, prompt_token_ids=(1, 2, 3))
+    core.submit(request)
+    core.step()
+    assert request.status in {RequestStatus.PREFILLING, RequestStatus.DECODE_READY, RequestStatus.DECODING}
+    core.close()
+    assert request.status == RequestStatus.CANCELLED
+    assert core.metrics["cancelled_requests"] == 1
+    with pytest.raises(RuntimeError, match="closed"):
+        core.step()

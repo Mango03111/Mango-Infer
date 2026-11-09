@@ -109,7 +109,12 @@ class SingleGPUWorker:
 
     @property
     def metrics(self) -> dict[str, int | float]:
-        return dict(self.runtime.stats)
+        metrics = dict(self.runtime.stats)
+        metrics["worker_requests"] = len(self._requests)
+        metrics["worker_unfinished"] = sum(
+            not request.finished for request in self.runtime.requests.values()
+        )
+        return metrics
 
     def _encode_prompt(self, prompt: str) -> tuple[int, ...]:
         if self.tokenizer is None:
