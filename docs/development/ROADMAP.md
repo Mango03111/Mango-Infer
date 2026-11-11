@@ -297,3 +297,203 @@ PR #2 现已补齐：
 验证采用 CPU 单元测试和显式启用的 GPU 集成测试，性能矩阵包含 28 组配置、84 次正式测量。所有正式测量的输出 token 哈希均与相同输入的对照一致。完整指标、预热成本、环境、限制及运行方式均记录在 [PR #2 文档](pull_requests/0002-runtime-execution.md) 和 [PR 索引](pull_requests/README.md)。
 
 阶段 4 已完成；当前单卡统一运行链路、CLI、benchmark 和端到端测试均已合入 master。后续可在此基础上规划多卡执行、跨设备 KV 传输或服务化接口。
+
+## 后续扩展计划（调整版）
+
+阶段 0～4 已完成并合入 `master`。后续计划按照“先稳定单卡基础，再实现 MoE，再扩展多卡和量化，最后实现 PD 分离与 KV 传输调度”的顺序推进。
+
+每个后续阶段都遵循相同流程：
+
+1. 从最新 `master` 创建独立分支；
+2. 创建 Draft PR；
+3. 在分支内开发并运行阶段测试；
+4. 将阶段实现整理为一个最终功能 commit；
+5. 更新 `docs/development/pull_requests/` 中的编号记录、启动方式和 benchmark；
+6. 转为 Ready，使用 merge commit 合入 `master`。
+
+### 阶段 5：单卡请求生命周期稳定化
+
+分支：`feature/runtime-correctness`
+
+最终 commit：`fix: stabilize single GPU request lifecycle`
+
+内容：
+
+- 修复 Worker 重复上报已完成请求；
+- 修复完成、失败、取消和 EOS 的重复计数；
+- 清理 Runtime、Worker 和 EngineCore 中的已完成请求；
+- 验证 KV 页面在所有终态下正确释放；
+- 修正统一 benchmark 的执行模式映射和计时边界；
+- 增加长时间连续请求、异常请求和取消请求测试。
+
+验收：连续完成 100 个请求后，完成数为 100，未完成请求为 0，KV 空闲页面恢复初始值。
+
+### 阶段 6：调度计划与设备执行解耦
+
+分支：`feature/scheduler-planning`
+
+最终 commit：`refactor: separate scheduling plans from device execution`
+
+内容：
+
+- 从 Runtime 中抽出 Scheduler 的准入和批次计划；
+- 引入 `SchedulePlan`，描述 Prefill、Decode、token budget、请求优先级和页面需求；
+- Executor 只接收计划并调用 Worker；
+- Worker 只负责模型执行、采样和执行结果；
+- 支持混合 Prefill/Decode、动态请求加入和取消；
+- 保持单卡 `tp=1` 输出与当前版本一致。
+
+本阶段只做本机调度职责解耦，不实现 PD 分离、远程 KV 传输或网络感知 KV 调度。
+
+### 阶段 7：MoE 单卡模型后端
+
+分支：`feature/moe-model-backend`
+
+最终 commit：`feat: add mixture of experts model backend`
+
+内容：
+
+- MoE 配置、权重映射和完整性检查；
+- Router、Top-k 专家选择和 shared expert；
+- 本地专家计算、token dispatch/combine；
+- 将 MoE 接入统一 Engine、Paged KV Cache、连续 batching 和采样接口；
+- 明确动态专家路由与 CUDA Graph、compile 的兼容限制；
+- 保留稠密 Qwen3 和 MoE 的公共请求接口。
+
+验收：单卡 MoE 模型可以完成 Prefill/Decode，Router 和专家输出有单元测试，端到端输出与参考实现满足误差阈值。
+
+这一阶段优先于多卡、PD 分离和 KV 传输调度，是后续扩展专家并行的模型基础。
+
+### 阶段 8：GPU 执行路径优化
+
+分支：`feature/gpu-execution-optimization`
+
+最终 commit：`perf: optimize GPU execution and metadata updates`
+
+内容：
+
+- 预分配 batch、slot mapping、block table 和 sequence length 缓冲区；
+- 减少每步 Python 列表到 GPU tensor 的构造；
+- 将稳定 Decode 元数据更新移动到 GPU；
+- 增加 Q/K Norm + RoPE、residual + RMSNorm 等融合路径；
+- 优化 QKV、gate/up 权重布局；
+- 完善 CUDA Graph 批次桶、padding 和异步 token 回传；
+- 统一 eager、FlashAttention、compile 和 Graph 的输入协议。
+
+验收：输出哈希一致，记录 TTFT、TPOT、端到端延迟、吞吐、显存和首次 Graph capture 开销。
+
+### 阶段 9：采样与流式输出
+
+分支：`feature/streaming-sampling`
+
+最终 commit：`feat: add sampling and streaming generation`
+
+内容：
+
+- 统一 `SamplingParams`；
+- 支持 greedy、temperature、top-k、top-p、min-p、ignore-eos 和 max tokens；
+- 增加 `generate_stream()` 和逐 token 输出；
+- 支持异步提交、取消和终态通知；
+- 尽可能将采样保留在 GPU，避免不必要的同步；
+- 增加离线 API 和服务适配层的共同输出协议。
+
+验收：流式输出与批量输出 token 一致，混合采样参数请求互不影响，取消可以回收 KV 页面。
+
+### 阶段 10：本地前缀缓存与 KV 容量管理
+
+分支：`feature/local-prefix-cache`
+
+最终 commit：`feat: add local prefix cache and KV capacity management`
+
+内容：
+
+- 实现 `none`、`hash` 和 `radix` 本地前缀缓存；
+- 支持完整 block 前缀命中、引用计数和冷页面回收；
+- 根据权重、Graph 和显存比例估算 KV 容量；
+- 增加页面水位、prefix hit、saved prefill tokens 和 eviction 指标；
+- 对 KV 不足提供明确的排队、拒绝和错误结果；
+- 保证共享前缀的释放和失效安全。
+
+本阶段只做单机本地 KV 存储和前缀复用，不做 PD 分离和跨设备 KV 传输。
+
+### 阶段 11：TP/PP/DP 多卡执行
+
+分支：`feature/distributed-execution`
+
+最终 commit：`feat: add tensor pipeline and data parallel execution`
+
+内容：
+
+- TP：列并行、行并行、词表并行、Attention head 切分和 NCCL 集合通信；
+- PP：模型层切分、hidden/residual 通信和不均匀 stage；
+- DP：多 Engine 副本、请求分发和聚合指标；
+- 单卡 `tp=1, pp=1, dp=1` 与多卡使用统一 Engine 接口；
+- 增加进程生命周期、通信异常和资源回收。
+
+验收：TP、PP 的数值正确性，DP 请求隔离和吞吐测试，GPU 不足时提供通信语义测试。
+
+### 阶段 12：量化模型后端
+
+分支：`feature/quantized-model-backend`
+
+最终 commit：`feat: add quantized linear execution backends`
+
+内容：
+
+- FP8 权重和激活缩放；
+- NVFP4 block scale；
+- 量化 Linear 自动替换；
+- 权重检查、误差统计和显存测量；
+- 验证量化与 TP、CUDA Graph、compile 的组合约束；
+- 对比加载峰值显存、稳态显存、吞吐和输出误差。
+
+验收：Linear 层、logits 和端到端输出均有误差阈值；小 batch 启动成本单独记录。
+
+### 阶段 13：PD 分离与 KV 传输调度（最后阶段）
+
+分支：`feature/pd-kv-transport`
+
+最终 commit：`feat: add prefill decode KV transport scheduling`
+
+内容：
+
+- 将 Prefill Worker 与 Decode Worker 分离；
+- 将 KVTransport 从元数据状态机扩展为实际 KV 张量传输；
+- 支持本机 GPU P2P、NCCL、pinned CPU staging 和可控模拟网络；
+- 增加传输队列、优先级、带宽、时延、deadline 和取消；
+- Scheduler 根据 KV 传输状态安排 Decode；
+- 支持计算与 KV 传输重叠；
+- 增加 block 版本、序列号、校验和、重试和失败恢复；
+- 为光交换网络控制器保留独立适配接口；
+- 使用模拟器完成没有光交换硬件时的可重复调度测试。
+
+状态机：
+
+```text
+KV_READY
+  → TRANSFER_QUEUED
+  → TRANSFERRING
+  → TRANSFERRED
+  → DECODE_READY
+  → DECODING
+```
+
+验收：本地模拟传输、P2P/NCCL 传输和直接本地执行输出一致；传输中的取消、超时和失败不泄漏页面；带宽和时延会改变调度顺序；GPU 计算与传输可以重叠。
+
+这是整个后续计划的最后阶段，PD 分离、跨设备 KV Cache 和网络感知 KV 调度在此之前不进入正式实现。
+
+### 调整后的执行顺序
+
+```text
+阶段 5：生命周期稳定化
+  → 阶段 6：调度计划解耦
+  → 阶段 7：MoE 单卡后端
+  → 阶段 8：GPU 执行优化
+  → 阶段 9：采样与流式输出
+  → 阶段 10：本地前缀缓存与容量管理
+  → 阶段 11：TP / PP / DP
+  → 阶段 12：量化后端
+  → 阶段 13：PD 分离与 KV 传输调度
+```
+
+阶段 5～12 完成后，Mango-Infer 具备稳定的单卡运行时、MoE 后端、多卡执行和量化基础；阶段 13 再在这些稳定能力之上实现 PD 分离和网络感知 KV 调度。
