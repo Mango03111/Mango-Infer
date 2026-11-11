@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import math
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from dataclasses import dataclass, field
+from itertools import count as request_counter
 
 import torch
 
@@ -26,6 +27,7 @@ class RuntimeConfig:
     compile_prefill: bool = False
     cuda_graph: bool = False
     async_decode: bool = False
+    max_completed_requests: int = 128
 
     def __post_init__(self):
         for name in (
@@ -34,6 +36,7 @@ class RuntimeConfig:
             "num_blocks",
             "max_batch_size",
             "token_budget",
+            "max_completed_requests",
         ):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive")
@@ -78,6 +81,8 @@ class SingleGPURuntime:
 
     Admission reserves a worst-case page budget, while physical blocks grow on
     demand. This avoids deadlock without eviction or recomputation in this stage.
+    ``requests`` contains live work only; terminal result retention is bounded by
+    ``max_completed_requests``. Callers may keep returned RuntimeRequest objects.
     """
 
     def __init__(self, runner: ModelRunner, config: RuntimeConfig | None = None):
@@ -130,6 +135,8 @@ class SingleGPURuntime:
                 self.model, dynamic=True, fullgraph=True, options={"triton.cudagraphs": False}
             )
         self.requests: dict[str, RuntimeRequest] = {}
+        self._completed: OrderedDict[str, RuntimeRequest] = OrderedDict()
+        self._request_ids = request_counter(1)
         self.waiting: deque[RuntimeRequest] = deque()
         self.active: list[RuntimeRequest] = []
         self._reserved = 0
@@ -168,8 +175,8 @@ class SingleGPURuntime:
             raise ValueError("prompt token is outside model vocabulary")
         if len(ids) + max_new_tokens > self.config.context_length:
             raise ValueError("prompt and output exceed context_length")
-        name = request_id or f"runtime-{len(self.requests) + 1}"
-        if name in self.requests:
+        name = request_id if request_id is not None else f"runtime-{next(self._request_ids)}"
+        if name in self.requests or name in self._completed:
             raise ValueError("duplicate request_id")
         request = RuntimeRequest(name, ids, max_new_tokens, temperature, ignore_eos)
         if self._pages(request) > self.config.num_blocks:
@@ -192,22 +199,38 @@ class SingleGPURuntime:
         self.stats["max_active"] = max(self.stats["max_active"], len(self.active))
 
     def _retire(self, req, reason):
+        if req.finished:
+            return
         req.finish_reason = reason
         req.finished_at = time.perf_counter()
         self.pool.release(req.request_id)
         if req in self.active:
             self.active.remove(req)
             self._reserved -= self._pages(req)
-
-    def cancel(self, request_id):
-        req = self.requests[request_id]
-        if req.finished:
-            return
-        if self._pending:
-            self._pending.ready.synchronize()
         if req in self.waiting:
             self.waiting.remove(req)
+        self.requests.pop(req.request_id, None)
+        self._completed[req.request_id] = req
+        while len(self._completed) > self.config.max_completed_requests:
+            self._completed.popitem(last=False)
+
+    def forget(self, request_id):
+        """Release a retained terminal result without retaining tombstones."""
+        if request_id in self.requests:
+            raise ValueError("cannot forget an unfinished request")
+        self._completed.pop(request_id, None)
+
+    def cancel(self, request_id):
+        req = self.requests.get(request_id)
+        if req is None:
+            if request_id in self._completed:
+                return
+            raise KeyError(request_id)
+        if self._pending:
+            self._pending.ready.synchronize()
         self._retire(req, "cancelled")
+        if self._pending and all(r.finished for r in self._pending.requests):
+            self._pending = None
 
     def _metadata(self, seqs, counts, gpu_ids=None):
         ids, positions, slots, tables, lengths, cu = [], [], [], [], [], [0]
@@ -363,7 +386,9 @@ class SingleGPURuntime:
                 if terminal and ahead:
                     ahead.ready.synchronize()
                 emitted = self._consume(previous.requests, ids)
-                self._pending = ahead
+                self._pending = (
+                    ahead if ahead and any(not r.finished for r in ahead.requests) else None
+                )
                 return emitted
             self._admit()
             budget = self.config.token_budget
@@ -404,11 +429,14 @@ class SingleGPURuntime:
             raise
 
     def run(self):
+        requests = list(self.requests.values())
         while self.has_unfinished():
             self.step()
-        return list(self.requests.values())
+        return requests
 
     def close(self):
+        if self._closed:
+            return
         if self._pending:
             self._pending.ready.synchronize()
             self._pending = None
@@ -416,5 +444,6 @@ class SingleGPURuntime:
             self._retire(req, "cancelled")
         self.waiting.clear()
         self._graphs.clear()
+        self._completed.clear()
         self.prefill_forward = None
         self._closed = True

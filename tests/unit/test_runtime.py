@@ -132,3 +132,36 @@ def test_attention_cannot_change_another_requests_pages(tiny_dense_runner):
         runtime._execute([one], [1], prefill=False)
     torch.testing.assert_close(runtime.pool.key_cache[:, list(pages)], before, equal_nan=True)
     runtime.close()
+
+
+def test_runtime_history_is_bounded_and_ids_remain_monotonic(tiny_dense_runner):
+    runtime = make_runtime(tiny_dense_runner, max_completed_requests=3)
+    try:
+        for index in range(100):
+            request = runtime.add_request([1], max_new_tokens=1, ignore_eos=True)
+            assert request.request_id == f"runtime-{index + 1}"
+            assert runtime.run() == [request]
+            assert not runtime.requests
+            assert len(runtime._completed) <= 3
+        runtime.cancel(request.request_id)  # Repeated cancel of a retained result.
+        runtime.forget(request.request_id)
+        assert request.request_id not in runtime._completed
+        assert runtime.pool.manager.free_blocks == 32
+        assert not runtime.waiting and not runtime.active
+    finally:
+        runtime.close()
+    assert not runtime._completed
+
+
+def test_runtime_rejects_forgetting_live_request_and_close_is_idempotent(tiny_dense_runner):
+    runtime = make_runtime(tiny_dense_runner, max_batch_size=1)
+    requests = [runtime.add_request([1, 2], max_new_tokens=4) for _ in range(3)]
+    runtime.step()
+    with pytest.raises(ValueError, match="unfinished"):
+        runtime.forget(requests[0].request_id)
+    runtime.close()
+    runtime.close()
+    assert all(request.finish_reason == "cancelled" for request in requests)
+    assert not runtime.requests and not runtime.waiting and not runtime.active
+    assert runtime.pool.manager.free_blocks == 32
+    assert runtime._reserved == 0

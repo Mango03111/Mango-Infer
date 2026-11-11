@@ -1,0 +1,436 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "device": "cuda:0",
+  "modes": [
+    "eager",
+    "graph"
+  ],
+  "warmup": 1,
+  "repeats": 3,
+  "records": [
+    {
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "scenario": "single",
+      "init_s": 4.089022185013164,
+      "median_elapsed_s": 1.1381543630268425,
+      "median_throughput_tok_s": 28.11569417956473,
+      "trials": [
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.1381543630268425,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 28.11569417956473,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.137915504979901,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 28.121595900536757,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.1481529640150256,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 27.87085083863549,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31
+        }
+      ]
+    },
+    {
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "scenario": "continuous",
+      "init_s": 4.089022185013164,
+      "median_elapsed_s": 1.8775762490113266,
+      "median_throughput_tok_s": 68.17299700472928,
+      "trials": [
+        {
+          "scenario": "continuous",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 1.8775762490113266,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 68.17299700472928,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124
+        },
+        {
+          "scenario": "continuous",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 1.8787833569804206,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 68.12919622926697,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124
+        },
+        {
+          "scenario": "continuous",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 1.8748871749849059,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 68.27077474730206,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124
+        }
+      ]
+    },
+    {
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "scenario": "single",
+      "init_s": 4.089022185013164,
+      "median_elapsed_s": 1.1372055109823123,
+      "median_throughput_tok_s": 28.13915311785516,
+      "trials": [
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.1372055109823123,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 28.13915311785516,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.1365912280161865,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 28.15436122611381,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.1692712170188315,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 27.367474315828154,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31
+        }
+      ]
+    },
+    {
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "scenario": "continuous",
+      "init_s": 4.089022185013164,
+      "median_elapsed_s": 2.130550538015086,
+      "median_throughput_tok_s": 60.07836834476144,
+      "trials": [
+        {
+          "scenario": "continuous",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.129174729983788,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 60.1171891613492,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124
+        },
+        {
+          "scenario": "continuous",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.1322812950238585,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 60.02960317605177,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124
+        },
+        {
+          "scenario": "continuous",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.130550538015086,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 60.07836834476144,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124
+        }
+      ]
+    },
+    {
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "scenario": "single",
+      "init_s": 3.1934922829968855,
+      "median_elapsed_s": 0.11091307899914682,
+      "median_throughput_tok_s": 288.51421571522826,
+      "trials": [
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11180947197135538,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 286.2011548377415,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11079420597525313,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 288.8237676178435,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11091307899914682,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 288.51421571522826,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31
+        }
+      ]
+    },
+    {
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "scenario": "continuous",
+      "init_s": 3.1934922829968855,
+      "median_elapsed_s": 0.12261796096572652,
+      "median_throughput_tok_s": 1043.8927461514209,
+      "trials": [
+        {
+          "scenario": "continuous",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.12316678196657449,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1039.241246351124,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124
+        },
+        {
+          "scenario": "continuous",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.12260744202649221,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1043.9823055140698,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124
+        },
+        {
+          "scenario": "continuous",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.12261796096572652,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1043.8927461514209,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124
+        }
+      ]
+    },
+    {
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "scenario": "single",
+      "init_s": 3.1934922829968855,
+      "median_elapsed_s": 0.11281470902031288,
+      "median_throughput_tok_s": 283.6509554285003,
+      "trials": [
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11281470902031288,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 283.6509554285003,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.1128028070088476,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 283.6808839117816,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11300134897464886,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 283.1824601242503,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31
+        }
+      ]
+    },
+    {
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "scenario": "continuous",
+      "init_s": 3.1934922829968855,
+      "median_elapsed_s": 0.25293336395407096,
+      "median_throughput_tok_s": 506.06214221403764,
+      "trials": [
+        {
+          "scenario": "continuous",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.2544976400095038,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 502.9516187074271,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124
+        },
+        {
+          "scenario": "continuous",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.2528139289934188,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 506.30121730093464,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124
+        },
+        {
+          "scenario": "continuous",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.25293336395407096,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 506.06214221403764,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -40,8 +41,8 @@ class Request:
             raise ValueError("prompt must not be empty")
         if self.max_new_tokens <= 0:
             raise ValueError("max_new_tokens must be positive")
-        if self.temperature < 0:
-            raise ValueError("temperature must be non-negative")
+        if not math.isfinite(self.temperature) or self.temperature < 0:
+            raise ValueError("temperature must be finite and non-negative")
 
     @property
     def is_finished(self) -> bool:

@@ -41,6 +41,30 @@ CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. \
 Add `--json` for machine-readable output. The end-to-end benchmark is documented
 in [`benchmarks/end_to_end/README.md`](benchmarks/end_to_end/README.md).
 
+## Request results and cleanup
+
+Finished, cancelled and failed requests leave active Worker/Runtime state as soon
+as their terminal event is handled. Terminal events are counted once and release
+all request KV pages. The control plane retains the newest 128 results by default;
+set `EngineArgs(max_completed_requests=...)` or `--max-completed-requests` to change
+the limit. Once evicted, an old result raises `KeyError` when queried.
+
+Consume results and optionally release their retained history explicitly:
+
+```python
+request_id = engine.submit("请解释 KV Cache。", max_new_tokens=32)
+request = engine.wait(request_id)
+output = engine.output(request_id)
+engine.release(request_id)
+```
+
+`release()` requires a terminal request. `Engine.run()` returns references to the
+requests active at the start of that invocation, including when the run exceeds
+the history limit. Keep those references or increase the limit before querying
+large completed batches by ID. Direct Runtime users can retain the objects from
+`add_request()`/`run()` and call `forget()` on completed results. Custom executor
+request IDs must stay unique for their lifetime, including delayed events.
+
 ## Native single-GPU execution
 
 The native runtime owns prefill/decode, paged KV storage, continuous batching,

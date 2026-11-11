@@ -25,3 +25,12 @@ git diff --check
 
 The local reference transport is intentionally deterministic. It models the
 asynchronous API and transfer estimates, while completing transfers in-process.
+
+## Stage delivery
+
+Each stage uses a separate feature branch and a Draft PR. Before review, amend or
+squash development work into one final feature commit relative to `master`. Merge
+the PR using squash merge, or fast-forward an already squashed single-commit
+branch, so that the stage adds exactly one commit to `master`. Keep the roadmap
+progress and the PR-numbered feature/benchmark record in that same commit; the PR
+provides the final commit index.

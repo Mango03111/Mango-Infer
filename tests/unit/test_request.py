@@ -40,3 +40,29 @@ def test_scheduler_rejects_invalid_transition() -> None:
         assert "invalid transition" in str(exc)
     else:
         raise AssertionError("invalid transition was accepted")
+
+
+def test_scheduler_eviction_never_discards_active_requests():
+    import pytest
+
+    scheduler = Scheduler(max_completed_requests=1)
+    active = Request("active", "hello")
+    scheduler.submit(active)
+    for index in range(10):
+        request = Request(str(index), "hello")
+        scheduler.submit(request)
+        scheduler.transition(request.request_id, RequestStatus.CANCELLED)
+    assert scheduler.get("active") is active
+    assert scheduler.active_count == 1
+    assert scheduler.completed_count == 1
+    assert tuple(scheduler._waiting) == ("active",)
+    with pytest.raises(KeyError):
+        scheduler.get("0")
+
+
+def test_request_rejects_nonfinite_temperature():
+    import pytest
+
+    for value in (float("nan"), float("inf"), -1):
+        with pytest.raises(ValueError, match="temperature"):
+            Request("bad", "hello", temperature=value)

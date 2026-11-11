@@ -8,12 +8,18 @@ from mango.control.request import Request, RequestStatus
 from mango.control.scheduler import Scheduler
 from mango.engine.executor import Executor, WorkerResult
 
+_TERMINAL_METRICS = {
+    RequestStatus.FINISHED: "completed_requests",
+    RequestStatus.FAILED: "failed_requests",
+    RequestStatus.CANCELLED: "cancelled_requests",
+}
+
 
 class EngineCore:
-    """Dispatches queued requests and applies worker lifecycle events."""
+    """Dispatches queued requests and applies worker lifecycle events once."""
 
     def __init__(self, executor: Executor, scheduler: Scheduler | None = None) -> None:
-        self.scheduler = scheduler or Scheduler()
+        self.scheduler = scheduler if scheduler is not None else Scheduler()
         self.executor = executor
         self._closed = False
         self._metrics: dict[str, int | float] = {
@@ -34,33 +40,37 @@ class EngineCore:
         if not self.has_unfinished:
             return ()
         self._metrics["control_steps"] += 1
-        self._dispatch_waiting()
         try:
+            self._dispatch_waiting()
             results = self.executor.step()
+            return self._apply_results(results)
         except Exception as exc:
-            self._fail_inflight(str(exc))
+            self._fail_inflight(exc)
             raise
-        self._apply_results(results)
-        return results
 
     def run(self, *, max_steps: int | None = None) -> tuple[Request, ...]:
+        """Run current work and return its objects independently of history eviction."""
         self._ensure_open()
+        requests = tuple(self.scheduler.active_requests())
         steps = 0
         while self.has_unfinished:
             if max_steps is not None and steps >= max_steps:
                 break
             self.step()
             steps += 1
-        return tuple(self.scheduler.all_requests())
+        return requests
 
     def cancel(self, request_id: str) -> Request:
         self._ensure_open()
         request = self.scheduler.get(request_id)
         if request.is_finished:
             return request
-        self.executor.cancel(request_id)
-        self._transition_to(request, RequestStatus.CANCELLED)
-        self._metrics["cancelled_requests"] += 1
+        try:
+            self.executor.cancel(request_id)
+        except Exception as exc:
+            self._fail_inflight(exc)
+            raise
+        self._finish(request, RequestStatus.CANCELLED)
         return request
 
     def get(self, request_id: str) -> Request:
@@ -68,77 +78,89 @@ class EngineCore:
 
     @property
     def has_unfinished(self) -> bool:
-        return any(not request.is_finished for request in self.scheduler.all_requests())
+        return self.scheduler.active_count > 0
 
     @property
     def metrics(self) -> dict[str, int | float]:
         metrics = dict(self.executor.metrics)
         metrics.update(self._metrics)
-        metrics["unfinished_requests"] = sum(
-            not request.is_finished for request in self.scheduler.all_requests()
-        )
+        metrics["unfinished_requests"] = self.scheduler.active_count
+        metrics["retained_results"] = self.scheduler.completed_count
         return metrics
 
     def close(self) -> None:
         if self._closed:
             return
-        self.executor.close()
-        for request in self.scheduler.all_requests():
-            if not request.is_finished:
-                self._transition_to(request, RequestStatus.CANCELLED)
-                self._metrics["cancelled_requests"] += 1
-        self._closed = True
+        try:
+            self.executor.close()
+        finally:
+            for request in tuple(self.scheduler.active_requests()):
+                self._finish(request, RequestStatus.CANCELLED)
+            self._closed = True
 
     def _dispatch_waiting(self) -> None:
         while (request := self.scheduler.pop_waiting()) is not None:
-            try:
-                self.scheduler.transition(request.request_id, RequestStatus.PREFILLING)
-                self.executor.add_request(request)
-            except Exception as exc:
-                request.error = str(exc) if hasattr(request, "error") else None
-                self._transition_to(request, RequestStatus.FAILED)
-                raise
+            self.scheduler.transition(request.request_id, RequestStatus.PREFILLING)
+            self.executor.add_request(request)
 
-    def _apply_results(self, results: Iterable[WorkerResult]) -> None:
+    def _apply_results(self, results: Iterable[WorkerResult]) -> tuple[WorkerResult, ...]:
+        applied = []
         for result in results:
-            request = self.scheduler.get(result.request_id)
+            request = self.scheduler.get_active(result.request_id)
+            # Late terminal/token events, including results evicted from history,
+            # must not mutate output, count twice or fail a new control step.
+            if request is None:
+                continue
             if (
                 result.cached_tokens >= len(request.prompt_token_ids)
                 and request.status == RequestStatus.PREFILLING
             ):
-                    self.scheduler.transition(request.request_id, RequestStatus.KV_READY)
-                    self.scheduler.transition(request.request_id, RequestStatus.DECODE_READY)
+                self.scheduler.transition(request.request_id, RequestStatus.KV_READY)
+                self.scheduler.transition(request.request_id, RequestStatus.DECODE_READY)
             request.generated_token_ids.extend(result.token_ids)
             if result.token_ids and request.status == RequestStatus.DECODE_READY:
                 self.scheduler.transition(request.request_id, RequestStatus.DECODING)
-            if result.error:
-                request.error = result.error
-                self._transition_to(request, RequestStatus.FAILED)
-                self._metrics["failed_requests"] += 1
+            if result.error or result.finish_reason == "failed":
+                self.executor.cancel(request.request_id)
+                self._finish(request, RequestStatus.FAILED, error=result.error)
             elif result.finished:
                 terminal = (
                     RequestStatus.CANCELLED
                     if result.finish_reason == "cancelled"
-                    else RequestStatus.FAILED
-                    if result.finish_reason == "failed"
                     else RequestStatus.FINISHED
                 )
-                self._transition_to(request, terminal)
-                self._metrics[
-                    "cancelled_requests" if terminal == RequestStatus.CANCELLED else "completed_requests"
-                ] += 1
+                self._finish(request, terminal)
+            applied.append(result)
+        return tuple(applied)
 
-    def _fail_inflight(self, message: str) -> None:
-        for request in self.scheduler.all_requests():
-            if not request.is_finished:
-                request.error = message
-                self._transition_to(request, RequestStatus.FAILED)
-                self._metrics["failed_requests"] += 1
+    def _fail_inflight(self, error: Exception) -> None:
+        message = str(error)
+        cleanup_failed = False
+        for request in tuple(self.scheduler.active_requests()):
+            try:
+                self.executor.cancel(request.request_id)
+            except Exception:  # noqa: BLE001 - close the broken executor below
+                cleanup_failed = True
+            self._finish(request, RequestStatus.FAILED, error=message)
+        if cleanup_failed:
+            # Preserve the original execution error; an executor which cannot
+            # cancel safely must be closed before any subsequent submission.
+            try:
+                self.executor.close()
+            except Exception as cleanup_error:  # noqa: BLE001 - preserve the execution error
+                error.add_note(f"executor close also failed: {cleanup_error}")
+            finally:
+                self._closed = True
 
-    def _transition_to(self, request: Request, status: RequestStatus) -> None:
-        if request.status == status or request.is_finished:
+    def _finish(
+        self, request: Request, status: RequestStatus, *, error: str | None = None
+    ) -> None:
+        if request.is_finished:
             return
+        if error is not None:
+            request.error = error
         self.scheduler.transition(request.request_id, status)
+        self._metrics[_TERMINAL_METRICS[status]] += 1
 
     def _ensure_open(self) -> None:
         if self._closed:

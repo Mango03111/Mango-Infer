@@ -20,11 +20,12 @@ class EngineArgs:
     compile_prefill: bool = False
     cuda_graph: bool = False
     async_decode: bool = False
+    max_completed_requests: int = 128
 
     def __post_init__(self) -> None:
         if not self.model:
             raise ValueError("model must not be empty")
-        for name in ("context_length", "block_size", "num_blocks", "token_budget"):
+        for name in ("context_length", "block_size", "num_blocks", "token_budget", "max_completed_requests"):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive")
         if self.max_batch_size <= 0:

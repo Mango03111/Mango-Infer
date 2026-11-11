@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 
 from mango.compute.model_runner import ModelRunner
-from mango.compute.runtime import RuntimeConfig, SingleGPURuntime
+from mango.compute.runtime import RuntimeConfig, RuntimeRequest, SingleGPURuntime
 from mango.control.request import Request
 from mango.engine.engine_args import EngineArgs
 from mango.engine.executor import WorkerResult
@@ -23,7 +23,7 @@ class SingleGPUWorker:
     ) -> None:
         self.runtime = runtime
         self.tokenizer = tokenizer
-        self._requests: dict[str, Request] = {}
+        self._requests: dict[str, RuntimeRequest] = {}
 
     @classmethod
     def from_engine_args(cls, args: EngineArgs) -> SingleGPUWorker:
@@ -45,6 +45,7 @@ class SingleGPUWorker:
                 compile_prefill=args.compile_prefill,
                 cuda_graph=args.cuda_graph,
                 async_decode=args.async_decode,
+                max_completed_requests=args.max_completed_requests,
             ),
             tokenizer=tokenizer,
         )
@@ -67,23 +68,30 @@ class SingleGPUWorker:
         if not token_ids:
             raise ValueError("request prompt produced no tokens")
         request.prompt_token_ids = tuple(token_ids)
-        self.runtime.add_request(
+        runtime_request = self.runtime.add_request(
             request.prompt_token_ids,
             max_new_tokens=request.max_new_tokens,
             temperature=request.temperature,
             request_id=request.request_id,
         )
-        self._requests[request.request_id] = request
+        self._requests[request.request_id] = runtime_request
 
     def step(self) -> tuple[WorkerResult, ...]:
-        emitted = self.runtime.step()
+        try:
+            emitted = self.runtime.step()
+        except Exception:
+            # Runtime fences outstanding work and retires failed requests first.
+            for request_id, request in tuple(self._requests.items()):
+                if request.finished:
+                    self._requests.pop(request_id)
+                    self.runtime.forget(request_id)
+            raise
         emitted_by_request: dict[str, list[int]] = {}
         for request_id, token_id in emitted:
             emitted_by_request.setdefault(request_id, []).append(token_id)
 
         results: list[WorkerResult] = []
-        for request_id, request in tuple(self._requests.items()):
-            runtime_request = self.runtime.requests[request_id]
+        for request_id, runtime_request in tuple(self._requests.items()):
             tokens = tuple(emitted_by_request.get(request_id, ()))
             if not tokens and not runtime_request.finished:
                 continue
@@ -97,11 +105,16 @@ class SingleGPUWorker:
                     error=runtime_request.error,
                 )
             )
+            if runtime_request.finished:
+                self._requests.pop(request_id)
+                self.runtime.forget(request_id)
         return tuple(results)
 
     def cancel(self, request_id: str) -> None:
         if request_id in self._requests:
             self.runtime.cancel(request_id)
+            self._requests.pop(request_id)
+            self.runtime.forget(request_id)
 
     def close(self) -> None:
         self.runtime.close()
@@ -116,9 +129,10 @@ class SingleGPUWorker:
     def metrics(self) -> dict[str, int | float]:
         metrics = dict(self.runtime.stats)
         metrics["worker_requests"] = len(self._requests)
-        metrics["worker_unfinished"] = sum(
-            not request.finished for request in self.runtime.requests.values()
-        )
+        metrics["worker_unfinished"] = len(self.runtime.requests)
+        metrics["runtime_retained_results"] = len(self.runtime._completed)
+        metrics["kv_free_blocks"] = self.runtime.pool.manager.free_blocks
+        metrics["kv_reserved_blocks"] = self.runtime._reserved
         return metrics
 
     def _encode_prompt(self, prompt: str) -> tuple[int, ...]:

@@ -72,3 +72,76 @@ def test_public_engine_matches_reference_for_continuous_requests(engine_and_runn
     assert engine.metrics["completed_requests"] == 2
     assert engine.metrics["unfinished_requests"] == 0
     assert engine.core.executor.runtime.pool.manager.free_blocks == 8
+
+
+@pytest.mark.parametrize("mode", ["eager", "graph", "async"])
+def test_hundred_sequential_requests_leave_no_active_history(engine_and_runner, mode):
+    from mango.control import Scheduler
+
+    _, runner, _ = engine_and_runner
+    options = {} if mode == "eager" else {
+        "attention_backend": "flash", "cuda_graph": True, "async_decode": mode == "async",
+    }
+    worker = SingleGPUWorker.from_runner(runner, RuntimeConfig(
+        context_length=512, block_size=256, num_blocks=8,
+        max_batch_size=2, max_completed_requests=4, **options,
+    ))
+    worker.runtime.eos = set()
+    engine = Engine(
+        EngineArgs(model="local", device="cuda:0"),
+        core=EngineCore(worker, Scheduler(max_completed_requests=4)),
+    )
+    expected = runner.generate(torch.tensor([[1, 2, 3]], device=runner.device), max_new_tokens=3)
+    try:
+        for index in range(100):
+            request_id = engine.submit_tokens((1, 2, 3), max_new_tokens=3)
+            engine.wait(request_id)
+            assert engine.output(request_id).token_ids == expected
+            assert engine.metrics["completed_requests"] == index + 1
+            assert engine.metrics["retained_results"] <= 4
+            assert engine.metrics["worker_requests"] == 0
+            assert engine.metrics["runtime_retained_results"] == 0
+            assert engine.metrics["kv_free_blocks"] == 8
+            assert engine.metrics["kv_reserved_blocks"] == 0
+            assert not worker.runtime.requests
+            assert worker.runtime._pending is None
+        assert engine.metrics["unfinished_requests"] == 0
+    finally:
+        engine.close()
+
+
+@pytest.mark.parametrize("terminal", ["eos", "cancel", "close"])
+def test_async_terminal_event_clears_pending_work(engine_and_runner, terminal):
+    _, runner, _ = engine_and_runner
+    worker = SingleGPUWorker.from_runner(runner, RuntimeConfig(
+        context_length=512, num_blocks=8, max_batch_size=2,
+        attention_backend="flash", cuda_graph=True, async_decode=True,
+    ))
+    engine = Engine(EngineArgs(model="local", device="cuda:0"), core=EngineCore(worker))
+    expected = runner.generate(torch.tensor([[1, 3, 5, 7]], device=runner.device), max_new_tokens=4)
+    worker.runtime.eos = {expected[1]} if terminal == "eos" else set()
+    try:
+        request_id = engine.submit_tokens((1, 3, 5, 7), max_new_tokens=8)
+        engine.step()
+        engine.step()
+        assert worker.runtime._pending is not None
+        if terminal == "eos":
+            engine.wait(request_id)
+            assert engine.output(request_id).token_ids == expected[:2]
+            assert engine.metrics["completed_requests"] == 1
+            assert worker.runtime.stats["lookahead_steps"] > 0
+        elif terminal == "cancel":
+            engine.cancel(request_id)
+            engine.cancel(request_id)
+            assert engine.metrics["cancelled_requests"] == 1
+        else:
+            engine.close()
+            engine.close()
+            assert engine.metrics["cancelled_requests"] == 1
+        assert worker.runtime._pending is None
+        assert not worker.runtime.requests
+        assert not worker._requests
+        assert worker.runtime.pool.manager.free_blocks == 8
+        assert worker.runtime._reserved == 0
+    finally:
+        engine.close()

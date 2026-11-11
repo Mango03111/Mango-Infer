@@ -23,7 +23,12 @@ class Engine:
     ) -> None:
         self.args = args
         self.core = core
-        self.scheduler = core.scheduler if core is not None else scheduler or Scheduler()
+        if core is not None:
+            self.scheduler = core.scheduler
+        elif scheduler is not None:
+            self.scheduler = scheduler
+        else:
+            self.scheduler = Scheduler(max_completed_requests=args.max_completed_requests)
         self._request_ids = count(1)
 
     @classmethod
@@ -31,7 +36,9 @@ class Engine:
         from mango.engine.worker import SingleGPUWorker
 
         worker = SingleGPUWorker.from_engine_args(args)
-        return cls(args, core=EngineCore(worker))
+        return cls(args, core=EngineCore(
+            worker, Scheduler(max_completed_requests=args.max_completed_requests)
+        ))
 
     def submit(
         self,
@@ -140,6 +147,13 @@ class Engine:
             self.scheduler.transition(request_id, RequestStatus.CANCELLED)
             return request
         return self.core.cancel(request_id)
+
+    def release(self, request_id: str) -> None:
+        """Discard a terminal result; active requests must be cancelled first.
+
+        Otherwise the newest ``max_completed_requests`` results remain queryable.
+        """
+        self.scheduler.release(request_id)
 
     def close(self) -> None:
         if self.core is not None:

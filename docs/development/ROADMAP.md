@@ -1,6 +1,6 @@
 # Mango-Infer 开发路线与进度
 
-本文档定义 Mango-Infer 的当前架构边界、已完成基线和后续开发计划。后续每个功能阶段都使用独立分支、独立 PR 和单个最终功能 commit，阶段完成后再合入 `master`。
+本文档定义 Mango-Infer 的当前架构边界、已完成基线和后续开发计划。后续每个功能阶段都使用独立分支、独立 PR；阶段分支整理为一个最终功能 commit，PR 最终以一个 commit 合入 `master`，可使用 squash merge，或将已压缩为单提交的分支 fast-forward 合入。
 
 ## 当前定位
 
@@ -49,7 +49,7 @@ master
   → 整理为一个最终功能 commit
   → 更新 PR 记录和 benchmark
   → Ready PR
-  → merge commit 合入 master
+  → squash merge 或单提交 fast-forward 合入 master
 ```
 
 阶段分支命名使用：
@@ -66,14 +66,14 @@ feature/<stage-purpose>
 - CPU/GPU 测试命令；
 - benchmark 配置和原始数据；
 - 已知限制；
-- 最终 commit、PR 编号和 merge commit。
+- PR 编号、基线 commit 和验证结果；最终提交通过 PR 的合入 commit 索引。
 
 每个 commit 前至少执行：
 
 ```bash
 PYTHONPATH=. python -m pytest -q
 PYTHONPATH=. python -m compileall -q mango tests benchmarks
- git diff --check
+git diff --check
 ```
 
 涉及 GPU 的阶段还必须执行真实模型 smoke test、输出正确性检查和性能测试。多卡阶段必须同时提供通信语义测试和实际多卡测试条件下的结果，不能用单卡模拟结果代替多卡性能结论。
@@ -149,7 +149,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 | 当前缺口表阶段 | 全局阶段 | 主题 | 分支 | 状态 |
 |---:|---:|---|---|---|
-| 1 | 5 | 单卡请求生命周期稳定化 | `feature/runtime-correctness` | 待开始 |
+| 1 | 5 | 单卡请求生命周期稳定化 | `feature/runtime-correctness` | 已完成，PR #6 |
 | 2 | 6 | Scheduler 与设备执行解耦 | `feature/scheduler-planning` | 待开始 |
 | 3 | 7 | Hash/Radix 本地前缀缓存 | `feature/local-prefix-cache` | 待开始 |
 | 4 | 8 | KV 容量、回收、抢占和重计算 | `feature/kv-lifecycle` | 待开始 |
@@ -161,6 +161,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | 8 | 14 | PD 分离、KV 传输和光交换调度 | `feature/pd-kv-transport` | 待开始 |
 
 ### 阶段 5：单卡请求生命周期稳定化
+
+状态：**已完成开发与验证**。PR：[#6](https://github.com/Mango03111/Mango-Infer/pull/6)，以一个 commit fast-forward 合入主分支。
 
 最终 commit：`fix: stabilize single GPU request lifecycle`
 
@@ -177,6 +179,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 - 增加长时间连续请求和异常路径测试。
 
 验收：连续完成 100 个请求后，完成数为 100，未完成请求为 0，Worker 活跃请求数为 0，KV 空闲页面恢复到初始值。
+
+验收结果：CPU 测试 64 passed、20 skipped；GPU 完整测试 83 passed、1 skipped。Eager、Graph 和异步 Decode 各完成 100 个连续请求，计数正确且 KV 全部回收。新增有界结果历史、显式释放和异常清理；benchmark 修正执行模式、计时和错峰到达场景。特性、复现命令及性能对比见 [PR #6 记录](pull_requests/0006-runtime-correctness.md)。
 
 ### 阶段 6：Scheduler 与设备执行解耦
 
