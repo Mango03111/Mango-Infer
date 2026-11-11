@@ -55,10 +55,10 @@ def test_engine_core_marks_executor_failure(tiny_dense_runner, monkeypatch):
     request = Request("req-1", "hello", prompt_token_ids=(1, 2))
     core.submit(request)
 
-    def fail():
+    def fail(plan):
         raise RuntimeError("worker failed")
 
-    monkeypatch.setattr(core.executor, "step", fail)
+    monkeypatch.setattr(core.executor, "execute", fail)
     with pytest.raises(RuntimeError, match="worker failed"):
         core.step()
     assert request.status == RequestStatus.FAILED
@@ -296,7 +296,7 @@ def test_terminal_failure_without_error_counts_as_failure(tiny_dense_runner, mon
     core = make_core(tiny_dense_runner)
     request = Request("failed", "hello", prompt_token_ids=(1,))
     core.submit(request)
-    monkeypatch.setattr(core.executor, "step", lambda: (
+    monkeypatch.setattr(core.executor, "execute", lambda plan: (
         WorkerResult("failed", finished=True, finish_reason="failed"),
     ))
     try:
@@ -338,13 +338,13 @@ def test_duplicate_terminal_events_in_one_step_are_filtered(tiny_dense_runner, m
     core = make_core(tiny_dense_runner)
     request = Request("once", "hello", max_new_tokens=1, prompt_token_ids=(1,))
     core.submit(request)
-    original_step = core.executor.step
+    original_step = core.executor.execute
 
-    def repeated_step():
-        results = original_step()
+    def repeated_step(plan):
+        results = original_step(plan)
         return results + results + (WorkerResult("unknown", finished=True),)
 
-    monkeypatch.setattr(core.executor, "step", repeated_step)
+    monkeypatch.setattr(core.executor, "execute", repeated_step)
     try:
         results = core.step()
         assert len(results) == 1
@@ -363,13 +363,13 @@ def test_failed_cancellation_closes_executor_and_preserves_execution_error(
     core.submit(request)
     core.step()
 
-    def fail_step():
+    def fail_step(plan):
         raise RuntimeError("original execution error")
 
     def fail_cancel(request_id):
         raise RuntimeError("secondary cancellation error")
 
-    monkeypatch.setattr(core.executor, "step", fail_step)
+    monkeypatch.setattr(core.executor, "execute", fail_step)
     monkeypatch.setattr(core.executor, "cancel", fail_cancel)
     if close_error:
         original_close = core.executor.close

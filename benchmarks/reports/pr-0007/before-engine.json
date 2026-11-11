@@ -1,0 +1,3006 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "device": "cuda:0",
+  "hardware": "NVIDIA GeForce RTX 4090",
+  "visible_devices": "2",
+  "python": "3.12.16",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "revision": "ffc95baee540028d0f65f7f0283bb1b7880b1738",
+  "working_tree_dirty": false,
+  "source_sha256": "78f4e9691958152ccf7ecf5c5ff3c5527f6b50d27e601817897a74cbca1ec8b5",
+  "workload": "synthetic tokens; greedy; EOS disabled; synchronized timing",
+  "modes": [
+    "eager",
+    "graph",
+    "combined"
+  ],
+  "warmup": 1,
+  "repeats": 3,
+  "config": {
+    "model": "/home/antl/llm_model/Qwen3-0.6B",
+    "device": "cuda:0",
+    "dtype": "auto",
+    "out": "/tmp/mango-stage6/before-engine-frozen.json",
+    "modes": [
+      "eager",
+      "graph",
+      "combined"
+    ],
+    "prompt_lengths": [
+      128,
+      512
+    ],
+    "batch_sizes": [
+      1,
+      4
+    ],
+    "scenarios": [
+      "batch",
+      "staggered"
+    ],
+    "arrival_interval_steps": 2,
+    "output_tokens": 32,
+    "warmup": 1,
+    "repeats": 3,
+    "max_batch_size": 4,
+    "context_length": 2048,
+    "block_size": 256,
+    "num_blocks": 32,
+    "token_budget": 512
+  },
+  "records": [
+    {
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "scenario": "single",
+      "init_s": 4.211943350965157,
+      "median_elapsed_s": 1.163579967978876,
+      "median_throughput_tok_s": 27.501332852595944,
+      "trials": [
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.1654856560053304,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 27.45636536590172,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "ttft_ms": [
+            36.90057701896876
+          ],
+          "median_ttft_ms": 36.90057701896876,
+          "arrivals": [
+            {
+              "request_id": "req-2",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.1584338269894943,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 27.623502745219994,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "ttft_ms": [
+            36.8272690102458
+          ],
+          "median_ttft_ms": 36.8272690102458,
+          "arrivals": [
+            {
+              "request_id": "req-3",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.163579967978876,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 27.501332852595944,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "ttft_ms": [
+            36.70319396769628
+          ],
+          "median_ttft_ms": 36.70319396769628,
+          "arrivals": [
+            {
+              "request_id": "req-4",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "scenario": "batch",
+      "init_s": 4.211943350965157,
+      "median_elapsed_s": 1.901727681979537,
+      "median_throughput_tok_s": 67.30721817477193,
+      "trials": [
+        {
+          "scenario": "batch",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 1.9015275840065442,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 67.31430092131626,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            58.1060370313935,
+            58.07958700461313,
+            58.076931978575885,
+            58.07532899780199
+          ],
+          "median_ttft_ms": 58.07825949159451,
+          "arrivals": [
+            {
+              "request_id": "req-9",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-10",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-11",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-12",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 1.901727681979537,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 67.30721817477193,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            57.92551499325782,
+            57.91845201747492,
+            57.916338031645864,
+            57.91143799433485
+          ],
+          "median_ttft_ms": 57.91739502456039,
+          "arrivals": [
+            {
+              "request_id": "req-13",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-14",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-15",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-16",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 1.9075409169890918,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 67.1020992839505,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            57.83361196517944,
+            57.82046599779278,
+            57.81820201082155,
+            57.816499029286206
+          ],
+          "median_ttft_ms": 57.819334004307166,
+          "arrivals": [
+            {
+              "request_id": "req-17",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-18",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-19",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-20",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "scenario": "staggered",
+      "init_s": 4.211943350965157,
+      "median_elapsed_s": 2.16744985897094,
+      "median_throughput_tok_s": 59.05557605875678,
+      "trials": [
+        {
+          "scenario": "staggered",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.16915724799037,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 59.00909218019415,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            36.503866023849696,
+            72.70643400261179,
+            83.09770899359137,
+            88.67163100512698
+          ],
+          "median_ttft_ms": 77.90207149810158,
+          "arrivals": [
+            {
+              "request_id": "req-25",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-26",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-27",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-28",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 38,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.16744985897094,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 59.05557605875678,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            36.70413501095027,
+            72.55775202065706,
+            81.03360800305381,
+            88.48312502959743
+          ],
+          "median_ttft_ms": 76.79568001185544,
+          "arrivals": [
+            {
+              "request_id": "req-29",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-30",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-31",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-32",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 38,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.164253066992387,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 59.14280633450998,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            36.69256198918447,
+            72.73641903884709,
+            81.01879997411743,
+            88.71824794914573
+          ],
+          "median_ttft_ms": 76.87760950648226,
+          "arrivals": [
+            {
+              "request_id": "req-33",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-34",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-35",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-36",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 38,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "scenario": "single",
+      "init_s": 4.211943350965157,
+      "median_elapsed_s": 1.153951492975466,
+      "median_throughput_tok_s": 27.73080167996312,
+      "trials": [
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.2129968570079654,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 26.38094222183946,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "ttft_ms": [
+            36.99851001147181
+          ],
+          "median_ttft_ms": 36.99851001147181,
+          "arrivals": [
+            {
+              "request_id": "req-38",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.153951492975466,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 27.73080167996312,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "ttft_ms": [
+            36.844138987362385
+          ],
+          "median_ttft_ms": 36.844138987362385,
+          "arrivals": [
+            {
+              "request_id": "req-39",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 1.1524777360027656,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 27.7662630698518,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "ttft_ms": [
+            36.68492799624801
+          ],
+          "median_ttft_ms": 36.68492799624801,
+          "arrivals": [
+            {
+              "request_id": "req-40",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "scenario": "batch",
+      "init_s": 4.211943350965157,
+      "median_elapsed_s": 2.1578282059635967,
+      "median_throughput_tok_s": 59.31890205450369,
+      "trials": [
+        {
+          "scenario": "batch",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.1578282059635967,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 59.31890205450369,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            38.191314029973,
+            191.19151402264833,
+            279.72004102775827,
+            368.10519703431055
+          ],
+          "median_ttft_ms": 235.4557775252033,
+          "arrivals": [
+            {
+              "request_id": "req-45",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-46",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-47",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-48",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.1606960740173236,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 59.2401687304467,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            38.37324696360156,
+            191.29833404440433,
+            280.78549302881584,
+            369.21582400100306
+          ],
+          "median_ttft_ms": 236.04191353661008,
+          "arrivals": [
+            {
+              "request_id": "req-49",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-50",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-51",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-52",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.1566226659924723,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 59.35206098795902,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            38.51224901154637,
+            191.47374399472028,
+            280.0868510385044,
+            368.46643598983064
+          ],
+          "median_ttft_ms": 235.78029751661234,
+          "arrivals": [
+            {
+              "request_id": "req-53",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-54",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-55",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-56",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "scenario": "staggered",
+      "init_s": 4.211943350965157,
+      "median_elapsed_s": 2.3040691290516406,
+      "median_throughput_tok_s": 55.5538887206414,
+      "trials": [
+        {
+          "scenario": "staggered",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.3026246529771015,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 55.588738631155834,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            36.64377803215757,
+            145.21011599572375,
+            162.7450289670378,
+            178.15016699023545
+          ],
+          "median_ttft_ms": 153.97757248138078,
+          "arrivals": [
+            {
+              "request_id": "req-61",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-62",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-63",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-64",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 39,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.3040691290516406,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 55.5538887206414,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            36.62019403418526,
+            144.87482199911028,
+            162.61982102878392,
+            178.025119996164
+          ],
+          "median_ttft_ms": 153.7473215139471,
+          "arrivals": [
+            {
+              "request_id": "req-65",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-66",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-67",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-68",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 39,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 2.3115668930113316,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 55.37369495427037,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            36.65202402044088,
+            145.0314070098102,
+            163.00634102663025,
+            178.30494797090068
+          ],
+          "median_ttft_ms": 154.01887401822023,
+          "arrivals": [
+            {
+              "request_id": "req-69",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-70",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-71",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-72",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 39,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "scenario": "single",
+      "init_s": 3.0317705380148254,
+      "median_elapsed_s": 0.11106948496308178,
+      "median_throughput_tok_s": 288.10793541211103,
+      "trials": [
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.1206994199892506,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 265.12140657220965,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "ttft_ms": [
+            34.956771007273346
+          ],
+          "median_ttft_ms": 34.956771007273346,
+          "arrivals": [
+            {
+              "request_id": "req-2",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11102774500614032,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 288.2162471932602,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "ttft_ms": [
+            28.832558018621057
+          ],
+          "median_ttft_ms": 28.832558018621057,
+          "arrivals": [
+            {
+              "request_id": "req-3",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11106948496308178,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 288.10793541211103,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "ttft_ms": [
+            28.74464204069227
+          ],
+          "median_ttft_ms": 28.74464204069227,
+          "arrivals": [
+            {
+              "request_id": "req-4",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 128,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "scenario": "batch",
+      "init_s": 3.0317705380148254,
+      "median_elapsed_s": 0.1223591259913519,
+      "median_throughput_tok_s": 1046.1009668297793,
+      "trials": [
+        {
+          "scenario": "batch",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.12314384803175926,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1039.434791472395,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            30.35089699551463,
+            30.337411968503147,
+            30.335028015542775,
+            30.333213973790407
+          ],
+          "median_ttft_ms": 30.33621999202296,
+          "arrivals": [
+            {
+              "request_id": "req-9",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-10",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-11",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-12",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.12186625401955098,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1050.3317840512682,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            29.159747005905956,
+            29.15091998875141,
+            29.14876601425931,
+            29.14713299833238
+          ],
+          "median_ttft_ms": 29.14984300150536,
+          "arrivals": [
+            {
+              "request_id": "req-13",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-14",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-15",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-16",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.1223591259913519,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1046.1009668297793,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            29.29527300875634,
+            29.289182042703032,
+            29.287086974363774,
+            29.285304015502334
+          ],
+          "median_ttft_ms": 29.288134508533403,
+          "arrivals": [
+            {
+              "request_id": "req-17",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-18",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-19",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-20",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "scenario": "staggered",
+      "init_s": 3.0317705380148254,
+      "median_elapsed_s": 0.22367724502692,
+      "median_throughput_tok_s": 572.2531140107477,
+      "trials": [
+        {
+          "scenario": "staggered",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.22367724502692,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 572.2531140107477,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            28.797432023566216,
+            31.307685014326125,
+            31.59324498847127,
+            31.52611799305305
+          ],
+          "median_ttft_ms": 31.416901503689587,
+          "arrivals": [
+            {
+              "request_id": "req-25",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-26",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-27",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-28",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 38,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 37,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.22349910798948258,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 572.7092208619616,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            28.69604097213596,
+            31.31829499034211,
+            31.514256028458476,
+            31.569560000207275
+          ],
+          "median_ttft_ms": 31.416275509400293,
+          "arrivals": [
+            {
+              "request_id": "req-29",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-30",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-31",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-32",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 38,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 37,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.22375818702857941,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 572.0461078979481,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            28.73706800164655,
+            31.30851697642356,
+            31.501821998972446,
+            31.67733398731798
+          ],
+          "median_ttft_ms": 31.405169487698004,
+          "arrivals": [
+            {
+              "request_id": "req-33",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-34",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-35",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-36",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 38,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 37,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "scenario": "single",
+      "init_s": 3.0317705380148254,
+      "median_elapsed_s": 0.11159078904893249,
+      "median_throughput_tok_s": 286.76201927354435,
+      "trials": [
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11167813400970772,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 286.53773886675407,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "ttft_ms": [
+            28.96550000878051
+          ],
+          "median_ttft_ms": 28.96550000878051,
+          "arrivals": [
+            {
+              "request_id": "req-38",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11158329504542053,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 286.7812783891553,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "ttft_ms": [
+            28.868014982435852
+          ],
+          "median_ttft_ms": 28.868014982435852,
+          "arrivals": [
+            {
+              "request_id": "req-39",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11159078904893249,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 286.76201927354435,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "ttft_ms": [
+            28.80549698602408
+          ],
+          "median_ttft_ms": 28.80549698602408,
+          "arrivals": [
+            {
+              "request_id": "req-40",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 32,
+          "prefill_tokens": 512,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "scenario": "batch",
+      "init_s": 3.0317705380148254,
+      "median_elapsed_s": 0.2515361530240625,
+      "median_throughput_tok_s": 508.873171753387,
+      "trials": [
+        {
+          "scenario": "batch",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.2513228999450803,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 509.30496197509615,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            30.657678027637303,
+            92.89365098811686,
+            124.36720897676423,
+            155.9419590048492
+          ],
+          "median_ttft_ms": 108.63042998244055,
+          "arrivals": [
+            {
+              "request_id": "req-45",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-46",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-47",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-48",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.2523170479689725,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 507.29826236608557,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            31.820904987398535,
+            94.10312597174197,
+            125.42662100167945,
+            156.9267399609089
+          ],
+          "median_ttft_ms": 109.76487348671071,
+          "arrivals": [
+            {
+              "request_id": "req-49",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-50",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-51",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-52",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.2515361530240625,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 508.873171753387,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            30.700267001520842,
+            93.19437900558114,
+            124.6318900375627,
+            156.1833949526772
+          ],
+          "median_ttft_ms": 108.91313452157192,
+          "arrivals": [
+            {
+              "request_id": "req-53",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-54",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-55",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-56",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 36,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "scenario": "staggered",
+      "init_s": 3.0317705380148254,
+      "median_elapsed_s": 0.31519817002117634,
+      "median_throughput_tok_s": 406.0937282453144,
+      "trials": [
+        {
+          "scenario": "staggered",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.3164049100014381,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 404.54492314742595,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            28.979416005313396,
+            61.67762802215293,
+            63.504190009552985,
+            64.70616097794846
+          ],
+          "median_ttft_ms": 62.59090901585296,
+          "arrivals": [
+            {
+              "request_id": "req-61",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-62",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-63",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-64",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 39,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 38,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.31484339997405186,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 406.55132046772854,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            28.9232200011611,
+            61.60620303126052,
+            63.44840402016416,
+            63.45579796470702
+          ],
+          "median_ttft_ms": 62.52730352571234,
+          "arrivals": [
+            {
+              "request_id": "req-65",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-66",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-67",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-68",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 39,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 38,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.31519817002117634,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 406.0937282453144,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            28.96524895913899,
+            61.78170500788838,
+            63.410693022888154,
+            63.590131991077214
+          ],
+          "median_ttft_ms": 62.596199015388265,
+          "arrivals": [
+            {
+              "request_id": "req-69",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-70",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-71",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-72",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 39,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 38,
+          "compiled_prefills": 0,
+          "lookahead_steps": 0,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "combined",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "scenario": "single",
+      "init_s": 2.153460525034461,
+      "median_elapsed_s": 0.11403764702845365,
+      "median_throughput_tok_s": 280.609086857217,
+      "trials": [
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.1155864640022628,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 276.849026191973,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "ttft_ms": [
+            34.66121095698327
+          ],
+          "median_ttft_ms": 34.66121095698327,
+          "arrivals": [
+            {
+              "request_id": "req-2",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 33,
+          "prefill_tokens": 128,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "lookahead_steps": 30,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11402480298420414,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 280.6406953795216,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "ttft_ms": [
+            33.03698101080954
+          ],
+          "median_ttft_ms": 33.03698101080954,
+          "arrivals": [
+            {
+              "request_id": "req-3",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 33,
+          "prefill_tokens": 128,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "lookahead_steps": 30,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 128,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11403764702845365,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 280.609086857217,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "ttft_ms": [
+            33.023787022102624
+          ],
+          "median_ttft_ms": 33.023787022102624,
+          "arrivals": [
+            {
+              "request_id": "req-4",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 33,
+          "prefill_tokens": 128,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "lookahead_steps": 30,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "combined",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "scenario": "batch",
+      "init_s": 2.153460525034461,
+      "median_elapsed_s": 0.12132223701337352,
+      "median_throughput_tok_s": 1055.0415418559285,
+      "trials": [
+        {
+          "scenario": "batch",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.12425141100538895,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1030.1693877299185,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            32.030728994868696,
+            32.01332699973136,
+            32.01096202246845,
+            32.00895799091086
+          ],
+          "median_ttft_ms": 32.012144511099905,
+          "arrivals": [
+            {
+              "request_id": "req-9",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-10",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-11",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-12",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 33,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "lookahead_steps": 30,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.12132223701337352,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1055.0415418559285,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            30.26556404074654,
+            30.258710961788893,
+            30.256506986916065,
+            30.254803015850484
+          ],
+          "median_ttft_ms": 30.25760897435248,
+          "arrivals": [
+            {
+              "request_id": "req-13",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-14",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-15",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-16",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 33,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "lookahead_steps": 30,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.1211815609713085,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1056.2663079600522,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            30.133154010400176,
+            30.1275429665111,
+            30.125449993647635,
+            30.123816046398133
+          ],
+          "median_ttft_ms": 30.126496480079368,
+          "arrivals": [
+            {
+              "request_id": "req-17",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-18",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-19",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-20",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 33,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "lookahead_steps": 30,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "combined",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "scenario": "staggered",
+      "init_s": 2.153460525034461,
+      "median_elapsed_s": 0.23612984496867284,
+      "median_throughput_tok_s": 542.0746370158404,
+      "trials": [
+        {
+          "scenario": "staggered",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.2362204059609212,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 541.8668191653836,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            32.95542602427304,
+            37.731651042122394,
+            35.80558096291497,
+            38.46943500684574
+          ],
+          "median_ttft_ms": 36.768616002518684,
+          "arrivals": [
+            {
+              "request_id": "req-25",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-26",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-27",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-28",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 43,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 36,
+          "compiled_prefills": 4,
+          "lookahead_steps": 27,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.2361206579953432,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 542.0957280346238,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            33.05009502219036,
+            37.761015992145985,
+            35.75032600201666,
+            38.387219014111906
+          ],
+          "median_ttft_ms": 36.755670997081324,
+          "arrivals": [
+            {
+              "request_id": "req-29",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-30",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-31",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-32",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 43,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 36,
+          "compiled_prefills": 4,
+          "lookahead_steps": 27,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 128,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.23612984496867284,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 542.0746370158404,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "ttft_ms": [
+            32.9462590161711,
+            37.83754998585209,
+            35.822183010168374,
+            38.35608100052923
+          ],
+          "median_ttft_ms": 36.82986649801023,
+          "arrivals": [
+            {
+              "request_id": "req-33",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-34",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-35",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-36",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 43,
+          "prefill_tokens": 512,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 36,
+          "compiled_prefills": 4,
+          "lookahead_steps": 27,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "combined",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "scenario": "single",
+      "init_s": 2.153460525034461,
+      "median_elapsed_s": 0.11486863199388608,
+      "median_throughput_tok_s": 278.57909896326794,
+      "trials": [
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11599637300241739,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 275.8706946753681,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "ttft_ms": [
+            33.48524699686095
+          ],
+          "median_ttft_ms": 33.48524699686095,
+          "arrivals": [
+            {
+              "request_id": "req-38",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 33,
+          "prefill_tokens": 512,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "lookahead_steps": 30,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.11486863199388608,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 278.57909896326794,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "ttft_ms": [
+            32.57285297149792
+          ],
+          "median_ttft_ms": 32.57285297149792,
+          "arrivals": [
+            {
+              "request_id": "req-39",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 33,
+          "prefill_tokens": 512,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "lookahead_steps": 30,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "single",
+          "prompt_length": 512,
+          "batch_size": 1,
+          "output_tokens": 32,
+          "elapsed_s": 0.1143595710163936,
+          "requests": 1,
+          "generated_tokens": 32,
+          "throughput_tok_s": 279.81916787194626,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "ttft_ms": [
+            32.64121199026704
+          ],
+          "median_ttft_ms": 32.64121199026704,
+          "arrivals": [
+            {
+              "request_id": "req-40",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 33,
+          "prefill_tokens": 512,
+          "decode_tokens": 31,
+          "submitted_requests": 1,
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "lookahead_steps": 30,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 1,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "combined",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "scenario": "batch",
+      "init_s": 2.153460525034461,
+      "median_elapsed_s": 0.2634217379963957,
+      "median_throughput_tok_s": 485.91282167362886,
+      "trials": [
+        {
+          "scenario": "batch",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.2634217379963957,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 485.91282167362886,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            34.34062300948426,
+            101.51786700589582,
+            133.96255898987874,
+            169.50319794705138
+          ],
+          "median_ttft_ms": 117.74021299788728,
+          "arrivals": [
+            {
+              "request_id": "req-45",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-46",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-47",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-48",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 40,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "compiled_prefills": 5,
+          "lookahead_steps": 27,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.26343897002516314,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 485.8810372200199,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            34.31660798378289,
+            101.72813496319577,
+            134.1171700041741,
+            169.47685898048803
+          ],
+          "median_ttft_ms": 117.92265248368494,
+          "arrivals": [
+            {
+              "request_id": "req-49",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-50",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-51",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-52",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 40,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "compiled_prefills": 5,
+          "lookahead_steps": 27,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "batch",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.26334470201982185,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 486.05496529170915,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            34.440612012986094,
+            101.44951799884439,
+            133.91621102346107,
+            169.4240589858964
+          ],
+          "median_ttft_ms": 117.68286451115273,
+          "arrivals": [
+            {
+              "request_id": "req-53",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-54",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-55",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-56",
+              "control_step": 0
+            }
+          ],
+          "control_steps": 40,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "compiled_prefills": 5,
+          "lookahead_steps": 27,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    },
+    {
+      "mode": "combined",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "scenario": "staggered",
+      "init_s": 2.153460525034461,
+      "median_elapsed_s": 0.3027349750045687,
+      "median_throughput_tok_s": 422.81206523319054,
+      "trials": [
+        {
+          "scenario": "staggered",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.3030651090084575,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 422.3514888229115,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            32.497931038960814,
+            70.19317295635119,
+            68.4519030037336,
+            71.2002360378392
+          ],
+          "median_ttft_ms": 69.3225379800424,
+          "arrivals": [
+            {
+              "request_id": "req-61",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-62",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-63",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-64",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 43,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 37,
+          "compiled_prefills": 6,
+          "lookahead_steps": 27,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.3027349750045687,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 422.81206523319054,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            32.60207799030468,
+            70.16054098494351,
+            68.3842750149779,
+            70.87069196859375
+          ],
+          "median_ttft_ms": 69.2724079999607,
+          "arrivals": [
+            {
+              "request_id": "req-65",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-66",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-67",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-68",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 43,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 37,
+          "compiled_prefills": 6,
+          "lookahead_steps": 27,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        },
+        {
+          "scenario": "staggered",
+          "prompt_length": 512,
+          "batch_size": 4,
+          "output_tokens": 32,
+          "elapsed_s": 0.3025983470142819,
+          "requests": 4,
+          "generated_tokens": 128,
+          "throughput_tok_s": 423.0029716387007,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "ttft_ms": [
+            32.48339402489364,
+            70.07775496458635,
+            68.1900680065155,
+            70.84604597184807
+          ],
+          "median_ttft_ms": 69.13391148555093,
+          "arrivals": [
+            {
+              "request_id": "req-69",
+              "control_step": 0
+            },
+            {
+              "request_id": "req-70",
+              "control_step": 2
+            },
+            {
+              "request_id": "req-71",
+              "control_step": 4
+            },
+            {
+              "request_id": "req-72",
+              "control_step": 6
+            }
+          ],
+          "control_steps": 43,
+          "prefill_tokens": 2048,
+          "decode_tokens": 124,
+          "submitted_requests": 4,
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "cancelled_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 37,
+          "compiled_prefills": 6,
+          "lookahead_steps": 27,
+          "final_gauges": {
+            "worker_requests": 0,
+            "worker_unfinished": 0,
+            "unfinished_requests": 0,
+            "retained_results": 4,
+            "runtime_retained_results": 0,
+            "kv_free_blocks": 32,
+            "kv_reserved_blocks": 0
+          }
+        }
+      ]
+    }
+  ]
+}

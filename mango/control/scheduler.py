@@ -1,4 +1,4 @@
-"""A deterministic scheduler contract used by the first engine prototype."""
+"""Request lifecycle and replaceable CPU scheduling policies."""
 
 from __future__ import annotations
 
@@ -6,6 +6,8 @@ from collections import OrderedDict, deque
 from collections.abc import Iterable
 from itertools import chain
 
+from mango.control.plan import SchedulePlan, SchedulingSnapshot
+from mango.control.policy import FIFOPolicy, SchedulingPolicy
 from mango.control.request import Request, RequestStatus
 
 _ALLOWED_TRANSITIONS: dict[RequestStatus, frozenset[RequestStatus]] = {
@@ -22,20 +24,26 @@ _ALLOWED_TRANSITIONS: dict[RequestStatus, frozenset[RequestStatus]] = {
 
 
 class Scheduler:
-    """FIFO request scheduler with explicit lifecycle transitions.
+    """Own lifecycle state and delegate immutable plans to a CPU policy.
 
-    Policy decisions can be added later without changing the request or engine
-    interfaces. Queueing stays deterministic for correctness tests and benchmark
-    reproducibility. Active work and bounded completed-result history are separate.
+    Active work and bounded completed-result history are separate. The default
+    FIFO policy can be replaced without changing the worker or model.
     """
 
-    def __init__(self, *, max_completed_requests: int = 128) -> None:
+    def __init__(
+        self, *, max_completed_requests: int = 128, policy: SchedulingPolicy | None = None
+    ) -> None:
         if max_completed_requests <= 0:
             raise ValueError("max_completed_requests must be positive")
+        self.policy = policy if policy is not None else FIFOPolicy()
         self.max_completed_requests = max_completed_requests
         self._completed: OrderedDict[str, Request] = OrderedDict()
         self._requests: dict[str, Request] = {}
         self._waiting: deque[str] = deque()
+
+    def schedule(self, snapshot: SchedulingSnapshot) -> SchedulePlan:
+        """Generate a device-independent plan without changing request state."""
+        return self.policy.schedule(snapshot)
 
     def submit(self, request: Request) -> None:
         if request.status != RequestStatus.WAITING:

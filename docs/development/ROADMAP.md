@@ -150,7 +150,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | 当前缺口表阶段 | 全局阶段 | 主题 | 分支 | 状态 |
 |---:|---:|---|---|---|
 | 1 | 5 | 单卡请求生命周期稳定化 | `feature/runtime-correctness` | 已完成，PR #6 |
-| 2 | 6 | Scheduler 与设备执行解耦 | `feature/scheduler-planning` | 待开始 |
+| 2 | 6 | Scheduler 与设备执行解耦 | `feature/scheduler-planning` | 已完成，PR #7 |
 | 3 | 7 | Hash/Radix 本地前缀缓存 | `feature/local-prefix-cache` | 待开始 |
 | 4 | 8 | KV 容量、回收、抢占和重计算 | `feature/kv-lifecycle` | 待开始 |
 | 5 | 9 | GPU 元数据和融合执行优化 | `feature/gpu-execution-optimization` | 待开始 |
@@ -184,6 +184,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ### 阶段 6：Scheduler 与设备执行解耦
 
+状态：**已完成开发与验证**。PR：[#7](https://github.com/Mango03111/Mango-Infer/pull/7)，阶段分支和最终 PR 只保留一个功能 commit。
+
 最终 commit：`refactor: separate scheduling plans from device execution`
 
 目标：让 Scheduler 真正负责调度计划，让 Runtime/Worker 只负责执行。
@@ -199,6 +201,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 - 保持单卡 `tp=1` 输出与阶段 5 一致。
 
 验收：Scheduler 可以脱离 GPU 在 CPU 上生成确定性计划；替换调度策略不需要修改模型执行代码；KV 不足、取消和失败都有明确结果。
+
+验收结果：CPU 测试 106 passed、23 skipped；GPU 完整测试 128 passed、1 skipped。默认 FIFO 和可替换优先级策略通过不可变 snapshot/plan 接入正式 Engine 链路；KV 不足排队、动态加入、取消、计划失效和异常清理均有覆盖。18 组真实模型性能对比输出 hash、计数和终态资源全部一致，吞吐变化为 −1.29%～+0.02%。接口、人工审阅记录、启动方式和原始 benchmark 见 [PR #7 记录](pull_requests/0007-scheduler-planning.md)。
 
 本阶段不实现跨设备 KV 传输和 PD 分离。
 

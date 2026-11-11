@@ -7,11 +7,20 @@ import time
 from collections import OrderedDict, deque
 from dataclasses import dataclass, field
 from itertools import count as request_counter
+from uuid import uuid4
 
 import torch
 
 from mango.compute.model_runner import ModelRunner
 from mango.compute.native_model import NativeQwen3
+from mango.control.plan import (
+    RequestState,
+    SchedulePlan,
+    SchedulingLimits,
+    SchedulingSnapshot,
+)
+from mango.control.scheduler import Scheduler
+from mango.control.validation import validate_plan
 from mango.kv import KVLayout, PagedKVCache
 
 
@@ -62,6 +71,7 @@ class RuntimeRequest:
     finished_at: float | None = None
     finish_reason: str | None = None
     error: str | None = None
+    priority: int = 0
 
     @property
     def finished(self):
@@ -77,10 +87,10 @@ class _Ticket:
 
 
 class SingleGPURuntime:
-    """Owns scheduling and KV lifetime; does not use model.generate().
+    """Executes validated scheduling plans and owns physical KV lifetime.
 
-    Admission reserves a worst-case page budget, while physical blocks grow on
-    demand. This avoids deadlock without eviction or recomputation in this stage.
+    A CPU Scheduler selects admission, token budgets and execution batches.
+    The direct ``step()`` convenience API uses that same scheduling contract.
     ``requests`` contains live work only; terminal result retention is bounded by
     ``max_completed_requests``. Callers may keep returned RuntimeRequest objects.
     """
@@ -92,6 +102,9 @@ class SingleGPURuntime:
         self.config = config
         self.device = runner.device
         self._closed = False
+        self._runtime_id = uuid4().hex
+        self._state_version = 0
+        self._standalone_scheduler = Scheduler()
         if config.context_length > runner.config.max_position_embeddings:
             raise ValueError("context_length exceeds model maximum")
         if (
@@ -162,10 +175,13 @@ class SingleGPURuntime:
         )
 
     def add_request(
-        self, token_ids, *, max_new_tokens=32, temperature=0.0, ignore_eos=False, request_id=None
+        self, token_ids, *, max_new_tokens=32, temperature=0.0, ignore_eos=False, request_id=None,
+        priority=0
     ):
         if self._closed:
             raise RuntimeError("runtime is closed")
+        if not isinstance(priority, int):
+            raise TypeError("priority must be an integer")
         ids = tuple(token_ids)
         if not ids or max_new_tokens <= 0 or not math.isfinite(temperature) or temperature < 0:
             raise ValueError(
@@ -178,29 +194,52 @@ class SingleGPURuntime:
         name = request_id if request_id is not None else f"runtime-{next(self._request_ids)}"
         if name in self.requests or name in self._completed:
             raise ValueError("duplicate request_id")
-        request = RuntimeRequest(name, ids, max_new_tokens, temperature, ignore_eos)
+        request = RuntimeRequest(name, ids, max_new_tokens, temperature, ignore_eos, priority=priority)
         if self._pages(request) > self.config.num_blocks:
             raise ValueError("request exceeds total KV page capacity")
         self.requests[name] = request
         self.waiting.append(request)
+        self._state_version += 1
         return request
 
     def has_unfinished(self):
         return bool(self.waiting or self.active or self._pending)
 
-    def _admit(self):
-        while self.waiting and len(self.active) < self.config.max_batch_size:
-            req = self.waiting[0]
-            if self._reserved + self._pages(req) > self.config.num_blocks:
-                break
-            self.waiting.popleft()
-            self._reserved += self._pages(req)
-            self.active.append(req)
+    def scheduling_snapshot(self) -> SchedulingSnapshot:
+        """Return CPU metadata only; no token tensors or CUDA synchronization."""
+        def describe(request):
+            return RequestState(
+                request.request_id, len(request.prompt_ids), request.max_new_tokens,
+                request.cached_tokens, len(request.generated_ids),
+                self.pool.allocated_blocks(request.request_id),
+                request.priority, request.temperature,
+            )
+
+        config = self.config
+        return SchedulingSnapshot(
+            self._runtime_id, self._state_version,
+            SchedulingLimits(config.context_length, config.block_size, config.num_blocks,
+                             config.max_batch_size, config.token_budget),
+            active=tuple(describe(r) for r in self.active),
+            waiting=tuple(describe(r) for r in self.waiting),
+            reserved_blocks=self._reserved,
+            free_blocks=self.pool.manager.free_blocks,
+            pending_ids=tuple(r.request_id for r in self._pending.requests) if self._pending else (),
+            async_decode=config.async_decode,
+        )
+
+    def _apply_admissions(self, plan):
+        for admission in plan.admissions:
+            request = self.requests[admission.request_id]
+            self.waiting.remove(request)
+            self.active.append(request)
+            self._reserved += admission.reserved_blocks
         self.stats["max_active"] = max(self.stats["max_active"], len(self.active))
 
     def _retire(self, req, reason):
         if req.finished:
             return
+        self._state_version += 1
         req.finish_reason = reason
         req.finished_at = time.perf_counter()
         self.pool.release(req.request_id)
@@ -347,38 +386,31 @@ class SingleGPURuntime:
         tokens.record_stream(self._copy_stream)
         return _Ticket(list(seqs), tokens, cpu, event)
 
-    @torch.inference_mode()
     def step(self):
+        """Standalone convenience loop using the same CPU scheduling policy."""
+        plan = self._standalone_scheduler.schedule(self.scheduling_snapshot())
+        return self.execute(plan)
+
+    @torch.inference_mode()
+    def execute(self, plan: SchedulePlan):
         if self._closed:
             raise RuntimeError("runtime is closed")
+        # Invalid/stale plans do not mutate requests, allocate pages or run kernels.
+        validate_plan(plan, self.scheduling_snapshot())
+        self._state_version += 1
         try:
             self.stats["scheduled_steps"] += 1
-            if self._pending:
+            if plan.resolve_pending:
                 previous = self._pending
-                # Only launch ahead when membership is stable and one further
-                # token is within every request's length limit. EOS is fenced
-                # before retiring pages that an ahead kernel might still use.
-                can_ahead = (
-                    not self.waiting
-                    and previous.requests == self.active
-                    and len(self.active) <= self.config.token_budget
-                    and all(
-                        not r.finished and len(r.generated_ids) + 2 <= r.max_new_tokens
-                        for r in previous.requests
-                    )
-                )
-                ahead = (
-                    self._submit_decode(previous.requests, previous.gpu_ids) if can_ahead else None
-                )
-                if ahead:
+                ahead = None
+                if plan.batches:
+                    ahead = self._submit_decode(previous.requests, previous.gpu_ids)
                     self.stats["lookahead_steps"] += 1
                 previous.ready.synchronize()
                 ids = previous.cpu_ids.tolist()
                 terminal = any(
-                    not r.finished
-                    and (
-                        t in self.eos
-                        and not r.ignore_eos
+                    not r.finished and (
+                        t in self.eos and not r.ignore_eos
                         or len(r.generated_ids) + 1 >= r.max_new_tokens
                     )
                     for r, t in zip(previous.requests, ids)
@@ -390,33 +422,16 @@ class SingleGPURuntime:
                     ahead if ahead and any(not r.finished for r in ahead.requests) else None
                 )
                 return emitted
-            self._admit()
-            budget = self.config.token_budget
+            self._apply_admissions(plan)
             emitted = []
-            decodes = [r for r in self.active if r.cached_tokens >= len(r.prompt_ids)][:budget]
-            if decodes:
-                budget -= len(decodes)
-                if (
-                    self.config.async_decode
-                    and not self.waiting
-                    and all(r.temperature == 0 for r in self.active)
-                    and decodes == self.active
-                ):
-                    self._pending = self._submit_decode(decodes)
-                    return []
-                samples = self._execute(decodes, [1] * len(decodes), prefill=False)
-                emitted.extend(self._consume(decodes, samples.tolist()))
-            prefills, counts = [], []
-            for req in self.active:
-                need = len(req.prompt_ids) - req.cached_tokens
-                if need > 0 and budget > 0:
-                    count = min(need, budget)
-                    prefills.append(req)
-                    counts.append(count)
-                    budget -= count
-            if prefills:
-                samples = self._execute(prefills, counts, prefill=True)
-                emitted.extend(self._consume(prefills, samples.tolist()))
+            for batch in plan.batches:
+                requests = [self.requests[item.request_id] for item in batch.requests]
+                counts = [item.num_tokens for item in batch.requests]
+                if plan.async_decode:
+                    self._pending = self._submit_decode(requests)
+                else:
+                    samples = self._execute(requests, counts, prefill=batch.phase == "prefill")
+                    emitted.extend(self._consume(requests, samples.tolist()))
             return emitted
         except Exception as exc:
             if self.device.type == "cuda":

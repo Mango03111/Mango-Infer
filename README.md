@@ -65,10 +65,49 @@ large completed batches by ID. Direct Runtime users can retain the objects from
 `add_request()`/`run()` and call `forget()` on completed results. Custom executor
 request IDs must stay unique for their lifetime, including delayed events.
 
+## CPU scheduling plans
+
+EngineCore obtains a tensor-free `SchedulingSnapshot`, asks Scheduler for an
+immutable `SchedulePlan`, and passes that plan to `Executor.execute(plan)`.
+Plans describe admissions, per-request Prefill/Decode token counts, priorities,
+page demand and asynchronous Decode dependencies. Runtime validates plans and
+owns physical KV allocation, kernels, sampling and GPU fences.
+
+The default FIFO policy reserves worst-case KV capacity, schedules Decode first
+and chunks Prefill within the remaining token budget. A plan can contain both
+phases; they execute as separate kernel batches on one device. Use a different
+CPU policy without changing model execution:
+
+```python
+from mango.control import PriorityPolicy, Scheduler
+from mango.engine import Engine, EngineArgs
+
+engine = Engine.from_pretrained(
+    EngineArgs(model="/home/antl/llm_model/Qwen3-0.6B", device="cuda:0"),
+    scheduler=Scheduler(policy=PriorityPolicy()),
+)
+try:
+    low = engine.submit("请解释 Prefill。", max_new_tokens=32)
+    high = engine.submit("请解释 Decode。", max_new_tokens=32, priority=10)
+    engine.run()
+    print(engine.output(high).text)
+finally:
+    engine.close()
+```
+
+Higher numeric priority applies to waiting admissions, with FIFO ties. Already
+admitted work keeps its reservation. This single-threaded control loop supports
+submissions and cancellation between steps. An outdated or replayed plan is
+rejected before KV allocation; a live queue with no executable plan raises an
+explicit error rather than spinning.
+
+[PR #7 scheduling contracts, review and benchmark](docs/development/pull_requests/0007-scheduler-planning.md)
+documents policy customization and validation.
+
 ## Native single-GPU execution
 
-The native runtime owns prefill/decode, paged KV storage, continuous batching,
-attention selection, optional prefill compilation and decode CUDA Graphs.
+The native runtime executes planned prefill/decode batches and owns paged KV
+storage, attention selection, optional prefill compilation and decode CUDA Graphs.
 Transformers remains the checkpoint loader and numerical reference.
 
 From the repository root, use a free GPU (device IDs are remapped by CUDA):

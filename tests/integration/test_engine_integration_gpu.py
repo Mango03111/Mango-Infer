@@ -145,3 +145,65 @@ def test_async_terminal_event_clears_pending_work(engine_and_runner, terminal):
         assert worker.runtime._reserved == 0
     finally:
         engine.close()
+
+
+@pytest.mark.parametrize("mode", ["eager", "graph", "combined"])
+def test_scheduler_plans_mixed_batches_and_drains_pending_on_arrival(engine_and_runner, mode):
+    from mango.control import FIFOPolicy, Scheduler
+
+    class RecordingPolicy(FIFOPolicy):
+        def __init__(self):
+            self.plans = []
+
+        def schedule(self, state):
+            plan = super().schedule(state)
+            self.plans.append(plan)
+            return plan
+
+    _, runner, _ = engine_and_runner
+    options = {} if mode == "eager" else {
+        "attention_backend": "flash", "cuda_graph": True,
+        "fast_ops": mode == "combined", "compile_prefill": mode == "combined",
+        "async_decode": mode == "combined",
+    }
+    worker = SingleGPUWorker.from_runner(runner, RuntimeConfig(
+        context_length=1024, num_blocks=12, max_batch_size=2, token_budget=128, **options,
+    ))
+    worker.runtime.eos = set()
+    policy = RecordingPolicy()
+    engine = Engine(EngineArgs(model="local", device="cuda:0"),
+                    core=EngineCore(worker, Scheduler(policy=policy)))
+    first_ids = (1, 3, 5, 7)
+    second_ids = tuple([13, 14, 15] * 87)  # Chunked Prefill and a KV page boundary.
+    expected = [runner.generate(torch.tensor([ids], device=runner.device), max_new_tokens=8)
+                for ids in (first_ids, second_ids)]
+    try:
+        first = engine.submit_tokens(first_ids, max_new_tokens=8)
+        engine.step()
+        if mode == "combined":
+            engine.step()
+            assert worker.runtime._pending is not None
+        second = engine.submit_tokens(second_ids, max_new_tokens=8)
+        if mode == "combined":
+            engine.step()
+            assert policy.plans[-1].resolve_pending and not policy.plans[-1].batches
+            assert worker.runtime._pending is None
+        engine.step()
+        assert [b.phase for b in policy.plans[-1].batches] == ["decode", "prefill"]
+        assert policy.plans[-1].num_scheduled_tokens == 128
+        cancelled = engine.submit_tokens((2, 4, 6), max_new_tokens=8)
+        engine.cancel(cancelled)
+        engine.run()
+        assert [engine.output(r).token_ids for r in (first, second)] == expected
+        assert engine.metrics["completed_requests"] == 2
+        assert engine.metrics["cancelled_requests"] == 1
+        assert engine.metrics["kv_free_blocks"] == 12
+        assert engine.metrics["kv_reserved_blocks"] == 0
+        assert not worker._requests and worker.runtime._pending is None
+        if mode != "eager":
+            assert engine.metrics["graph_replays"] > 0
+        if mode == "combined":
+            assert engine.metrics["compiled_prefills"] > 0
+            assert engine.metrics["lookahead_steps"] > 0
+    finally:
+        engine.close()

@@ -33,8 +33,11 @@ class Request:
     prompt_token_ids: tuple[int, ...] = ()
     generated_token_ids: list[int] = field(default_factory=list)
     error: str | None = None
+    priority: int = 0
 
     def __post_init__(self) -> None:
+        if not isinstance(self.priority, int):
+            raise TypeError("priority must be an integer")
         if not self.request_id:
             raise ValueError("request_id must not be empty")
         if not self.prompt:

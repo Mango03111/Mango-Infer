@@ -6,7 +6,9 @@ from collections.abc import Iterable, Mapping
 
 from mango.compute.model_runner import ModelRunner
 from mango.compute.runtime import RuntimeConfig, RuntimeRequest, SingleGPURuntime
+from mango.control.plan import SchedulePlan, SchedulingSnapshot
 from mango.control.request import Request
+from mango.control.scheduler import Scheduler
 from mango.engine.engine_args import EngineArgs
 from mango.engine.executor import WorkerResult
 from mango.models import ModelConfig, Tokenizer
@@ -73,12 +75,21 @@ class SingleGPUWorker:
             max_new_tokens=request.max_new_tokens,
             temperature=request.temperature,
             request_id=request.request_id,
+            priority=request.priority,
         )
         self._requests[request.request_id] = runtime_request
 
+    def scheduling_snapshot(self) -> SchedulingSnapshot:
+        return self.runtime.scheduling_snapshot()
+
     def step(self) -> tuple[WorkerResult, ...]:
+        """Standalone convenience API; EngineCore supplies its own policy."""
+        plan = Scheduler().schedule(self.scheduling_snapshot())
+        return self.execute(plan)
+
+    def execute(self, plan: SchedulePlan) -> tuple[WorkerResult, ...]:
         try:
-            emitted = self.runtime.step()
+            emitted = self.runtime.execute(plan)
         except Exception:
             # Runtime fences outstanding work and retires failed requests first.
             for request_id, request in tuple(self._requests.items()):

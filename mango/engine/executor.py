@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol
 
+from mango.control.plan import SchedulePlan, SchedulingSnapshot
 from mango.control.request import Request
 
 
@@ -25,7 +26,9 @@ class Executor(Protocol):
 
     def add_request(self, request: Request) -> None: ...
 
-    def step(self) -> tuple[WorkerResult, ...]: ...
+    def scheduling_snapshot(self) -> SchedulingSnapshot: ...
+
+    def execute(self, plan: SchedulePlan) -> tuple[WorkerResult, ...]: ...
 
     def cancel(self, request_id: str) -> None: ...
 

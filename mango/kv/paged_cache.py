@@ -54,6 +54,10 @@ class PagedKVCache:
             self._tables[request_id] = table
         return tuple(table)
 
+    def allocated_blocks(self, request_id: str) -> int:
+        """CPU page count for scheduling; zero before a request gets a table."""
+        return len(self._tables.get(request_id, ()))
+
     def table(self, request_id: str) -> tuple[int, ...]:
         return tuple(self._tables[request_id])
 

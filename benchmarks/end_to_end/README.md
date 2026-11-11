@@ -68,3 +68,12 @@ The check uses greedy generation and disables EOS for equal output lengths. It
 retains at most four completed results, while active Worker/Runtime requests and
 reserved KV pages must return to zero. GPU tensor allocations are sampled to
 help distinguish fixed model/cache storage from request-history growth.
+
+## Scheduling plan comparison
+
+[PR #7](../../docs/development/pull_requests/0007-scheduler-planning.md) compares
+CPU scheduling plans against the preceding single-device implementation with
+identical `eager`, `graph` and `combined` workloads. Raw before/after data is in
+[`../reports/pr-0007/`](../reports/pr-0007/). Both include simultaneous batches
+and arrivals during execution. The scheduling change preserves the benchmark's
+mode flags, counter definitions and timing boundaries.

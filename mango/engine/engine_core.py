@@ -42,7 +42,9 @@ class EngineCore:
         self._metrics["control_steps"] += 1
         try:
             self._dispatch_waiting()
-            results = self.executor.step()
+            snapshot = self.executor.scheduling_snapshot()
+            plan = self.scheduler.schedule(snapshot)
+            results = self.executor.execute(plan)
             return self._apply_results(results)
         except Exception as exc:
             self._fail_inflight(exc)
