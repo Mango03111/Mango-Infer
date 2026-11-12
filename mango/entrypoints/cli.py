@@ -15,16 +15,26 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--model", help="local model directory")
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--dtype", choices=["auto", "float16", "bfloat16", "float32"], default="auto")
+    parser.add_argument(
+        "--dtype", choices=["auto", "float16", "bfloat16", "float32"], default="auto"
+    )
     parser.add_argument("--prompt", default="请用一句话解释 KV Cache。")
     parser.add_argument("--max-new-tokens", type=int, default=64)
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--max-batch-size", type=int, default=1)
     parser.add_argument("--context-length", type=int, default=2048)
     parser.add_argument("--block-size", type=int, default=256)
-    parser.add_argument("--num-blocks", type=int, default=32)
+    parser.add_argument("--num-blocks", type=lambda s: None if s == "auto" else int(s), default=32)
     parser.add_argument("--token-budget", type=int, default=512)
     parser.add_argument("--max-completed-requests", type=int, default=128)
+    parser.add_argument("--gpu-memory-utilization", type=float, default=0.9)
+    parser.add_argument("--memory-reserve-mb", type=float, default=512)
+    parser.add_argument("--kv-policy", choices=["reserved", "dynamic"], default="reserved")
+    parser.add_argument(
+        "--capacity-action", choices=["queue", "reject", "preempt"], default="preempt"
+    )
+    parser.add_argument("--max-wait-seconds", type=float)
+    parser.add_argument("--request-timeout-seconds", type=float)
     parser.add_argument("--prefix-backend", choices=["none", "hash", "radix"], default="none")
     parser.add_argument("--attention", choices=["sdpa", "flash"], default="sdpa")
     parser.add_argument("--fast-ops", action="store_true")
@@ -52,6 +62,12 @@ def _engine_args(args: argparse.Namespace) -> EngineArgs:
         async_decode=args.async_decode,
         max_completed_requests=args.max_completed_requests,
         prefix_backend=args.prefix_backend,
+        gpu_memory_utilization=args.gpu_memory_utilization,
+        memory_reserve_mb=args.memory_reserve_mb,
+        kv_policy=args.kv_policy,
+        capacity_action=args.capacity_action,
+        max_wait_seconds=args.max_wait_seconds,
+        request_timeout_seconds=args.request_timeout_seconds,
     )
 
 
@@ -76,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
             "token_ids": list(output.token_ids),
             "prompt_tokens": output.prompt_token_count,
             "status": output.status.value,
+            "error": engine.get_request(output.request_id).error,
             "metrics": engine.metrics,
         }
         if args.as_json:

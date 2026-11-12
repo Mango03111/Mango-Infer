@@ -49,6 +49,12 @@ class SingleGPUWorker:
                 async_decode=args.async_decode,
                 max_completed_requests=args.max_completed_requests,
                 prefix_backend=args.prefix_backend,
+                gpu_memory_utilization=args.gpu_memory_utilization,
+                memory_reserve_mb=args.memory_reserve_mb,
+                kv_policy=args.kv_policy,
+                capacity_action=args.capacity_action,
+                max_wait_seconds=args.max_wait_seconds,
+                request_timeout_seconds=args.request_timeout_seconds,
             ),
             tokenizer=tokenizer,
         )
@@ -77,6 +83,9 @@ class SingleGPUWorker:
             temperature=request.temperature,
             request_id=request.request_id,
             priority=request.priority,
+            deadline=request.deadline,
+            max_wait_seconds=request.max_wait_seconds,
+            submitted_at=request.submitted_at,
         )
         self._requests[request.request_id] = runtime_request
 
@@ -148,6 +157,18 @@ class SingleGPUWorker:
         metrics["runtime_retained_results"] = len(self.runtime._completed)
         metrics["kv_free_blocks"] = self.runtime.pool.manager.free_blocks
         metrics["kv_reserved_blocks"] = self.runtime._reserved
+        capacity = self.runtime.capacity
+        total = self.runtime.config.num_blocks
+        metrics["kv_total_blocks"] = total
+        metrics["kv_active_blocks"] = total - self.runtime.pool.available_blocks
+        metrics["kv_usage_ratio"] = metrics["kv_active_blocks"] / total
+        metrics["kv_resident_usage_ratio"] = (total - metrics["kv_free_blocks"]) / total
+        metrics["kv_capacity_bytes"] = total * capacity.bytes_per_block
+        metrics["kv_budget_bytes"] = capacity.budget_bytes
+        metrics["kv_memory_reserve_bytes"] = capacity.reserve_bytes
+        metrics["model_parameter_bytes"] = capacity.model_bytes
+        metrics["kv_auto_capacity"] = int(capacity.automatic)
+        metrics["waiting_requests"] = len(self.runtime.waiting)
         metrics["prefix_cached_blocks"] = self.runtime.pool.prefix.cached_blocks
         metrics["prefix_evictable_blocks"] = len(self.runtime.pool.manager.evictable_blocks)
         metrics["prefix_evictions"] = self.runtime.pool.prefix.evictions

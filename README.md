@@ -140,6 +140,34 @@ pool remains preallocated. Starting a new process creates an empty cache.
 [PR #8 features, review and before/after benchmark](docs/development/pull_requests/0008-local-prefix-cache.md)
 records the implementation and performance limits.
 
+## KV capacity and preemption
+
+Use `--kv-policy dynamic --capacity-action preempt` to allocate pages as requests
+advance, share existing prefix pages and recover from capacity pressure by
+recomputing preempted requests. Higher priority requests can preempt lower
+priority work; already emitted tokens are preserved. `queue` and `reject` use
+conservative remaining-growth budgets and never preempt. The default `reserved`
+policy keeps worst-case reservations.
+
+`--num-blocks auto --gpu-memory-utilization 0.5 --memory-reserve-mb 512` estimates
+a CUDA KV pool after native model weights are created, bounded by both device
+free memory and the process utilization target. Graph adds 256 MiB of reserve.
+This is a headroom estimate, not a measured peak guarantee. A fixed positive
+`--num-blocks` overrides automatic sizing; CPU requires a fixed size.
+
+Set `--max-wait-seconds` for cumulative queue waiting and
+`--request-timeout-seconds` for an overall timeout. `Engine.submit()` and
+`submit_tokens()` also accept `deadline=time.perf_counter() + seconds` and
+`max_wait_seconds=...`. Expiry is handled at scheduling boundaries. `timed_out`
+and `rejected` are separate terminal statuses; one request exceeding total KV
+capacity is rejected without failing other requests.
+
+Inspect `kv_usage_ratio`, `kv_high_water_blocks`, `preemptions`,
+`recomputed_tokens` and `queue_wait_seconds`. Shared pages can increase admitted
+concurrency; repeated recomputation can reduce throughput. See
+[PR #9 contracts and capacity benchmark](docs/development/pull_requests/0009-kv-lifecycle.md)
+for configuration, recovery guarantees and measured tradeoffs.
+
 ## Native single-GPU execution
 
 The native runtime executes planned prefill/decode batches and owns paged KV

@@ -13,6 +13,8 @@ class SchedulingLimits:
     num_blocks: int
     max_batch_size: int
     token_budget: int
+    kv_policy: str = "reserved"
+    capacity_action: str = "preempt"
 
     def __post_init__(self) -> None:
         if (
@@ -26,6 +28,10 @@ class SchedulingLimits:
             <= 0
         ):
             raise ValueError("scheduling limits must be positive")
+        if self.kv_policy not in {"reserved", "dynamic"}:
+            raise ValueError("invalid KV policy")
+        if self.capacity_action not in {"queue", "reject", "preempt"}:
+            raise ValueError("invalid capacity action")
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,9 +45,17 @@ class RequestState:
     priority: int = 0
     temperature: float = 0.0
     prefix_blocks: tuple[tuple[int, int], ...] = ()
+    block_ids: tuple[int, ...] = ()
+    original_prompt_tokens: int = 0
+    expired_reason: str | None = None
 
     def reservation(self, block_size: int) -> int:
-        return (self.prompt_tokens + self.max_new_tokens + block_size - 1) // block_size
+        return (
+            (self.original_prompt_tokens or self.prompt_tokens)
+            + self.max_new_tokens
+            + block_size
+            - 1
+        ) // block_size
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +102,12 @@ class BlockedRequest:
 
 
 @dataclass(frozen=True, slots=True)
+class Termination:
+    request_id: str
+    reason: Literal["timeout", "rejected"]
+
+
+@dataclass(frozen=True, slots=True)
 class SchedulePlan:
     runtime_id: str
     version: int
@@ -97,6 +117,8 @@ class SchedulePlan:
     blocked: tuple[BlockedRequest, ...] = ()
     resolve_pending: bool = False
     async_decode: bool = False
+    preemptions: tuple[str, ...] = ()
+    terminations: tuple[Termination, ...] = ()
 
     @property
     def num_scheduled_tokens(self) -> int:
@@ -104,4 +126,4 @@ class SchedulePlan:
 
     @property
     def has_work(self) -> bool:
-        return bool(self.batches or self.resolve_pending)
+        return bool(self.batches or self.resolve_pending or self.preemptions or self.terminations)

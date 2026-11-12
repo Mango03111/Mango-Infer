@@ -32,9 +32,7 @@ class Engine:
         self._request_ids = count(1)
 
     @classmethod
-    def from_pretrained(
-        cls, args: EngineArgs, *, scheduler: Scheduler | None = None
-    ) -> Engine:
+    def from_pretrained(cls, args: EngineArgs, *, scheduler: Scheduler | None = None) -> Engine:
         from mango.engine.worker import SingleGPUWorker
 
         worker = SingleGPUWorker.from_engine_args(args)
@@ -49,6 +47,8 @@ class Engine:
         max_new_tokens: int = 16,
         temperature: float = 0.0,
         priority: int = 0,
+        deadline: float | None = None,
+        max_wait_seconds: float | None = None,
     ) -> str:
         request_id = f"req-{next(self._request_ids)}"
         request = Request(
@@ -57,6 +57,8 @@ class Engine:
             max_new_tokens=max_new_tokens,
             temperature=temperature,
             priority=priority,
+            deadline=deadline,
+            max_wait_seconds=max_wait_seconds,
         )
         self._submit_request(request)
         return request_id
@@ -69,6 +71,8 @@ class Engine:
         max_new_tokens: int = 16,
         temperature: float = 0.0,
         priority: int = 0,
+        deadline: float | None = None,
+        max_wait_seconds: float | None = None,
     ) -> str:
         """Submit pre-tokenized input for benchmark and embedding callers."""
         request_id = f"req-{next(self._request_ids)}"
@@ -79,6 +83,8 @@ class Engine:
             temperature=temperature,
             prompt_token_ids=tuple(token_ids),
             priority=priority,
+            deadline=deadline,
+            max_wait_seconds=max_wait_seconds,
         )
         self._submit_request(request)
         return request_id

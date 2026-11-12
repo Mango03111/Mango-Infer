@@ -116,3 +116,40 @@ the complete comparison. A cold cache has no Prefill reuse; use both cold and
 warm results when assessing performance. Terminal requests release their page
 references; when caching is enabled, free plus evictable pages equal the pool
 size. Call `engine.clear_prefix_cache()` to release cold cached pages.
+
+
+## KV capacity and preemption
+
+`capacity.py` measures shared prefixes, different-prefix pressure and higher
+priority arrivals with 5/6/32 KV blocks. It compares reserved and dynamic policies
+in graph/combined modes with none/hash backends. Shared/priority requests use 513 input tokens; pressure requests use 256 tokens
+to exercise page growth during Decode. Output length is 32 tokens, batch limit
+is 4, block size 256 and token budget 1024.
+
+```bash
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
+  /home/antl/hyx/env/mangoinfer/bin/python benchmarks/end_to_end/capacity.py \
+  --model /home/antl/llm_model/Qwen3-0.6B \
+  --out benchmarks/reports/pr-0009/after-capacity.json \
+  --policies reserved dynamic --modes graph combined --blocks 5 6 32 \
+  --backends none hash --warmup 1 --repeats 3
+```
+
+For an older revision, run the same file from its clean checkout using
+`--policies reserved`. Initialization, seed requests and result decoding are
+outside synchronized timing. Greedy output length is fixed and EOS disabled.
+Raw data includes output hashes, TTFT, completion latency, mean inter-token gap,
+priority TTFT, queue waiting, preemptions, recomputation and final KV gauges.
+The slowest completion among four requests is reported without claiming p99.
+
+```bash
+/home/antl/hyx/env/mangoinfer/bin/python benchmarks/end_to_end/compare_capacity.py \
+  --before benchmarks/reports/pr-0009/before-capacity.json \
+  --after benchmarks/reports/pr-0009/after-capacity.json \
+  --out benchmarks/reports/pr-0009/comparison.json
+```
+
+The comparison rejects mismatched environments, outputs, workload coverage,
+missing computation, timing inconsistencies and live-page leaks.
+[PR #9](../../docs/development/pull_requests/0009-kv-lifecycle.md) records the
+before/after results, including recomputation costs and unchanged workloads.

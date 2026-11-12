@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import time
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -19,6 +20,8 @@ class RequestStatus(StrEnum):
     FINISHED = "finished"
     FAILED = "failed"
     CANCELLED = "cancelled"
+    TIMED_OUT = "timed_out"
+    REJECTED = "rejected"
 
 
 @dataclass(slots=True)
@@ -34,8 +37,17 @@ class Request:
     generated_token_ids: list[int] = field(default_factory=list)
     error: str | None = None
     priority: int = 0
+    deadline: float | None = None
+    max_wait_seconds: float | None = None
+    submitted_at: float = field(default_factory=time.perf_counter)
 
     def __post_init__(self) -> None:
+        if self.deadline is not None and not math.isfinite(self.deadline):
+            raise ValueError("deadline must be finite")
+        if self.max_wait_seconds is not None and (
+            not math.isfinite(self.max_wait_seconds) or self.max_wait_seconds <= 0
+        ):
+            raise ValueError("max_wait_seconds must be finite and positive")
         if not isinstance(self.priority, int):
             raise TypeError("priority must be an integer")
         if not self.request_id:
@@ -53,4 +65,6 @@ class Request:
             RequestStatus.FINISHED,
             RequestStatus.FAILED,
             RequestStatus.CANCELLED,
+            RequestStatus.TIMED_OUT,
+            RequestStatus.REJECTED,
         }

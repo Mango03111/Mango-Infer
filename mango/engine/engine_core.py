@@ -7,11 +7,14 @@ from collections.abc import Iterable
 from mango.control.request import Request, RequestStatus
 from mango.control.scheduler import Scheduler
 from mango.engine.executor import Executor, WorkerResult
+from mango.kv.capacity import KVCapacityError
 
 _TERMINAL_METRICS = {
     RequestStatus.FINISHED: "completed_requests",
     RequestStatus.FAILED: "failed_requests",
     RequestStatus.CANCELLED: "cancelled_requests",
+    RequestStatus.TIMED_OUT: "timed_out_requests",
+    RequestStatus.REJECTED: "rejected_requests",
 }
 
 
@@ -28,6 +31,8 @@ class EngineCore:
             "failed_requests": 0,
             "cancelled_requests": 0,
             "control_steps": 0,
+            "timed_out_requests": 0,
+            "rejected_requests": 0,
         }
 
     def submit(self, request: Request) -> None:
@@ -110,7 +115,10 @@ class EngineCore:
     def _dispatch_waiting(self) -> None:
         while (request := self.scheduler.pop_waiting()) is not None:
             self.scheduler.transition(request.request_id, RequestStatus.PREFILLING)
-            self.executor.add_request(request)
+            try:
+                self.executor.add_request(request)
+            except KVCapacityError as exc:
+                self._finish(request, RequestStatus.REJECTED, error=str(exc))
 
     def _apply_results(self, results: Iterable[WorkerResult]) -> tuple[WorkerResult, ...]:
         applied = []
@@ -129,16 +137,18 @@ class EngineCore:
             request.generated_token_ids.extend(result.token_ids)
             if result.token_ids and request.status == RequestStatus.DECODE_READY:
                 self.scheduler.transition(request.request_id, RequestStatus.DECODING)
-            if result.error or result.finish_reason == "failed":
+            if result.finish_reason == "failed" or (
+                result.error and result.finish_reason not in {"timeout", "rejected"}
+            ):
                 self.executor.cancel(request.request_id)
                 self._finish(request, RequestStatus.FAILED, error=result.error)
             elif result.finished:
-                terminal = (
-                    RequestStatus.CANCELLED
-                    if result.finish_reason == "cancelled"
-                    else RequestStatus.FINISHED
-                )
-                self._finish(request, terminal)
+                terminal = {
+                    "cancelled": RequestStatus.CANCELLED,
+                    "timeout": RequestStatus.TIMED_OUT,
+                    "rejected": RequestStatus.REJECTED,
+                }.get(result.finish_reason, RequestStatus.FINISHED)
+                self._finish(request, terminal, error=result.error)
             applied.append(result)
         return tuple(applied)
 
@@ -161,9 +171,7 @@ class EngineCore:
             finally:
                 self._closed = True
 
-    def _finish(
-        self, request: Request, status: RequestStatus, *, error: str | None = None
-    ) -> None:
+    def _finish(self, request: Request, status: RequestStatus, *, error: str | None = None) -> None:
         if request.is_finished:
             return
         if error is not None:

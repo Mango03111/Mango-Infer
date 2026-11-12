@@ -1,0 +1,17 @@
+{
+  "automatic_capacity": {
+    "status": "finished",
+    "error": null,
+    "cuda_graph_replays": 7,
+    "kv_auto_capacity": 1
+  },
+  "single_request_rejection": {
+    "status": "rejected",
+    "error": "request exceeds total KV page capacity"
+  },
+  "request_timeout": {
+    "status": "timed_out",
+    "error": "request deadline or maximum queue wait exceeded",
+    "timed_out_requests": 1
+  }
+}

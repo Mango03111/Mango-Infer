@@ -152,7 +152,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | 1 | 5 | 单卡请求生命周期稳定化 | `feature/runtime-correctness` | 已完成，PR #6 |
 | 2 | 6 | Scheduler 与设备执行解耦 | `feature/scheduler-planning` | 已完成，PR #7 |
 | 3 | 7 | Hash/Radix 本地前缀缓存 | `feature/local-prefix-cache` | 已完成，PR #8 |
-| 4 | 8 | KV 容量、回收、抢占和重计算 | `feature/kv-lifecycle` | 待开始 |
+| 4 | 8 | KV 容量、回收、抢占和重计算 | `feature/kv-lifecycle` | 开发中 |
 | 5 | 9 | GPU 元数据和融合执行优化 | `feature/gpu-execution-optimization` | 待开始 |
 | 6 | 10 | 采样、流式生成和服务接口 | `feature/streaming-sampling` | 待开始 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
@@ -229,6 +229,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ### 阶段 8：KV 容量、回收、抢占和重计算
 
+状态：**已完成开发、正确性验证和性能测试**。PR：[#9](https://github.com/Mango03111/Mango-Infer/pull/9)，阶段分支 `feature/kv-lifecycle`，最终 PR 只保留一个功能 commit。
+
 最终 commit：`feat: add KV capacity management and preemption`
 
 目标：使 KV 管理可以支撑长期运行和高并发请求。
@@ -244,6 +246,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 - 防止 Scheduler 长时间返回空计划而静默死循环。
 
 验收：KV 不足能给出明确原因；抢占后输出和无抢占路径一致；失败、取消、超时和关闭都不泄漏页面；页面利用率和抢占次数可以被 benchmark 记录。
+
+验收结果：CPU 完整回归 230 passed、55 skipped；GPU 完整回归 284 passed、1 skipped。基线 36 组与当前实现 72 组共 324 次测量，输出 hash、实际计算工作量和终态 KV 资源检查全部通过；自动容量、单请求拒绝和超时 smoke 均通过。性能明细见 [PR #9 记录](pull_requests/0009-kv-lifecycle.md)。
 
 ### 阶段 9：GPU 元数据和融合执行优化
 

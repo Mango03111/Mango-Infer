@@ -12,6 +12,7 @@ from mango.control.plan import (
     RequestStep,
     SchedulePlan,
     SchedulingSnapshot,
+    Termination,
 )
 
 
@@ -42,9 +43,21 @@ class FIFOPolicy:
 
     def schedule(self, state: SchedulingSnapshot) -> SchedulePlan:
         limits = state.limits
+        expired = tuple(
+            Termination(r.request_id, "timeout")
+            for r in state.active + state.waiting
+            if r.expired_reason
+        )
+        if expired and not state.pending_ids:
+            return SchedulePlan(
+                state.runtime_id, state.version, limits.token_budget, terminations=expired
+            )
         if state.pending_ids:
             can_ahead = (
                 state.async_decode
+                and not expired
+                and sum(_item(r, 1, limits.block_size).new_blocks for r in state.active)
+                <= state.free_blocks
                 and not state.waiting
                 and state.pending_ids == tuple(r.request_id for r in state.active)
                 and len(state.active) <= limits.token_budget
@@ -69,8 +82,13 @@ class FIFOPolicy:
                 batches=batches,
                 resolve_pending=True,
                 async_decode=can_ahead,
+                terminations=expired,
             )
 
+        if limits.kv_policy == "dynamic":
+            from mango.control.capacity_policy import dynamic_plan
+
+            return dynamic_plan(self, state)
         active = list(state.active)
         reserved = state.reserved_blocks
         admissions = []
@@ -139,7 +157,8 @@ class FIFOPolicy:
 class PriorityPolicy(FIFOPolicy):
     """Higher numeric priority first among waiting work; equal priorities stay FIFO.
 
-    Existing admitted work keeps its reservation and is not preempted.
+    Reserved mode keeps admitted reservations. Dynamic mode can preempt lower
+    priority work when configured with capacity_action="preempt".
     """
 
     def order_waiting(self, requests: tuple[RequestState, ...]) -> tuple[RequestState, ...]:

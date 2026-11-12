@@ -8,3 +8,4 @@
 | [#6](https://github.com/Mango03111/Mango-Infer/pull/6) | Request lifecycle correctness and bounded history | Implementation and validation complete; single-commit merge tracked in PR | [Lifecycle and benchmark](0006-runtime-correctness.md) |
 | [#7](https://github.com/Mango03111/Mango-Infer/pull/7) | CPU scheduling plans and device execution | Implementation and validation complete; single-commit merge tracked in PR | [Scheduling, review and benchmark](0007-scheduler-planning.md) |
 | [#8](https://github.com/Mango03111/Mango-Infer/pull/8) | Local prefix cache backends and shared KV pages | Completed; one commit delivered through PR | [Prefix reuse, review and performance](0008-local-prefix-cache.md) |
+| [#9](https://github.com/Mango03111/Mango-Infer/pull/9) | KV capacity management, reclamation, preemption and recompute | Validation and benchmark complete; Draft PR pending review and merge | [Capacity lifecycle and performance](0009-kv-lifecycle.md) |

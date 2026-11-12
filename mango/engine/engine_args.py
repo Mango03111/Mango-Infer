@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from mango.kv.capacity import validate_capacity_options
+
 
 @dataclass(frozen=True, slots=True)
 class EngineArgs:
@@ -13,7 +15,7 @@ class EngineArgs:
     max_batch_size: int = 1
     context_length: int = 2048
     block_size: int = 256
-    num_blocks: int = 32
+    num_blocks: int | None = 32
     token_budget: int = 512
     attention_backend: str = "sdpa"
     fast_ops: bool = False
@@ -22,15 +24,30 @@ class EngineArgs:
     async_decode: bool = False
     max_completed_requests: int = 128
     prefix_backend: str = "none"
+    gpu_memory_utilization: float = 0.9
+    memory_reserve_mb: float = 512
+    kv_policy: str = "reserved"
+    capacity_action: str = "preempt"
+    max_wait_seconds: float | None = None
+    request_timeout_seconds: float | None = None
 
     def __post_init__(self) -> None:
         if not self.model:
             raise ValueError("model must not be empty")
-        for name in ("context_length", "block_size", "num_blocks", "token_budget", "max_completed_requests"):
+        for name in ("context_length", "block_size", "token_budget", "max_completed_requests"):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive")
         if self.max_batch_size <= 0:
             raise ValueError("max_batch_size must be positive")
+        validate_capacity_options(
+            self.num_blocks,
+            self.gpu_memory_utilization,
+            self.memory_reserve_mb,
+            self.kv_policy,
+            self.capacity_action,
+            self.max_wait_seconds,
+            self.request_timeout_seconds,
+        )
         if self.prefix_backend not in {"none", "hash", "radix"}:
             raise ValueError("prefix_backend must be none, hash or radix")
         if self.attention_backend not in {"sdpa", "flash"}:

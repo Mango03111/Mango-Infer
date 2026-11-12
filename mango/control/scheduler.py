@@ -11,16 +11,44 @@ from mango.control.policy import FIFOPolicy, SchedulingPolicy
 from mango.control.request import Request, RequestStatus
 
 _ALLOWED_TRANSITIONS: dict[RequestStatus, frozenset[RequestStatus]] = {
-    RequestStatus.WAITING: frozenset({RequestStatus.PREFILLING, RequestStatus.CANCELLED, RequestStatus.FAILED}),
-    RequestStatus.PREFILLING: frozenset({RequestStatus.KV_READY, RequestStatus.FAILED, RequestStatus.CANCELLED}),
-    RequestStatus.KV_READY: frozenset({RequestStatus.TRANSFERRING, RequestStatus.DECODE_READY, RequestStatus.CANCELLED, RequestStatus.FAILED}),
-    RequestStatus.TRANSFERRING: frozenset({RequestStatus.DECODE_READY, RequestStatus.FAILED, RequestStatus.CANCELLED}),
-    RequestStatus.DECODE_READY: frozenset({RequestStatus.DECODING, RequestStatus.CANCELLED, RequestStatus.FAILED}),
-    RequestStatus.DECODING: frozenset({RequestStatus.DECODING, RequestStatus.FINISHED, RequestStatus.FAILED, RequestStatus.CANCELLED}),
+    RequestStatus.WAITING: frozenset(
+        {RequestStatus.PREFILLING, RequestStatus.CANCELLED, RequestStatus.FAILED}
+    ),
+    RequestStatus.PREFILLING: frozenset(
+        {RequestStatus.KV_READY, RequestStatus.FAILED, RequestStatus.CANCELLED}
+    ),
+    RequestStatus.KV_READY: frozenset(
+        {
+            RequestStatus.TRANSFERRING,
+            RequestStatus.DECODE_READY,
+            RequestStatus.CANCELLED,
+            RequestStatus.FAILED,
+        }
+    ),
+    RequestStatus.TRANSFERRING: frozenset(
+        {RequestStatus.DECODE_READY, RequestStatus.FAILED, RequestStatus.CANCELLED}
+    ),
+    RequestStatus.DECODE_READY: frozenset(
+        {RequestStatus.DECODING, RequestStatus.CANCELLED, RequestStatus.FAILED}
+    ),
+    RequestStatus.DECODING: frozenset(
+        {
+            RequestStatus.DECODING,
+            RequestStatus.FINISHED,
+            RequestStatus.FAILED,
+            RequestStatus.CANCELLED,
+        }
+    ),
     RequestStatus.FINISHED: frozenset(),
     RequestStatus.FAILED: frozenset(),
     RequestStatus.CANCELLED: frozenset(),
 }
+
+for _status, _targets in tuple(_ALLOWED_TRANSITIONS.items()):
+    if _targets:
+        _ALLOWED_TRANSITIONS[_status] = _targets | {RequestStatus.TIMED_OUT, RequestStatus.REJECTED}
+_ALLOWED_TRANSITIONS[RequestStatus.TIMED_OUT] = frozenset()
+_ALLOWED_TRANSITIONS[RequestStatus.REJECTED] = frozenset()
 
 
 class Scheduler:
@@ -36,8 +64,11 @@ class Scheduler:
         if max_completed_requests <= 0:
             raise ValueError("max_completed_requests must be positive")
         self.prefix_metrics: dict[str, int | float] = {
-            "prefix_queries": 0, "prefix_query_tokens": 0, "prefix_hit_tokens": 0,
-            "saved_prefill_tokens": 0, "prefix_hit_ratio": 0.0,
+            "prefix_queries": 0,
+            "prefix_query_tokens": 0,
+            "prefix_hit_tokens": 0,
+            "saved_prefill_tokens": 0,
+            "prefix_hit_ratio": 0.0,
         }
         self.policy = policy if policy is not None else FIFOPolicy()
         self.max_completed_requests = max_completed_requests
