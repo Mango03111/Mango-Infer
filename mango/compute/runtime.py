@@ -37,6 +37,7 @@ class RuntimeConfig:
     cuda_graph: bool = False
     async_decode: bool = False
     max_completed_requests: int = 128
+    prefix_backend: str = "none"
 
     def __post_init__(self):
         for name in (
@@ -49,6 +50,8 @@ class RuntimeConfig:
         ):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive")
+        if self.prefix_backend not in {"none", "hash", "radix"}:
+            raise ValueError("prefix_backend must be none, hash or radix")
         if self.attention_backend not in ("sdpa", "flash"):
             raise ValueError("attention_backend must be sdpa or flash")
         if self.cuda_graph and self.attention_backend != "flash":
@@ -72,6 +75,7 @@ class RuntimeRequest:
     finish_reason: str | None = None
     error: str | None = None
     priority: int = 0
+    prefix_hit_tokens: int = 0
 
     @property
     def finished(self):
@@ -132,6 +136,7 @@ class SingleGPURuntime:
             config.num_blocks,
             device=self.device,
             dtype=next(runner.model.parameters()).dtype,
+            prefix_backend=config.prefix_backend,
         )
         self.model = NativeQwen3(
             runner.model,
@@ -157,6 +162,10 @@ class SingleGPURuntime:
         self._pending: _Ticket | None = None
         self._copy_stream = torch.cuda.Stream(device=self.device) if config.async_decode else None
         self.stats = {
+            "prefix_queries": 0,
+            "prefix_query_tokens": 0,
+            "prefix_hit_tokens": 0,
+            "saved_prefill_tokens": 0,
             "prefill_tokens": 0,
             "decode_tokens": 0,
             "graph_replays": 0,
@@ -207,12 +216,14 @@ class SingleGPURuntime:
 
     def scheduling_snapshot(self) -> SchedulingSnapshot:
         """Return CPU metadata only; no token tensors or CUDA synchronization."""
-        def describe(request):
+        def describe(request, *, waiting=False):
+            refs = self.pool.prefix.match(request.prompt_ids) if waiting else ()
+            cached = len(refs) * self.config.block_size if waiting else request.cached_tokens
+            allocated = len(refs) if waiting else self.pool.allocated_blocks(request.request_id)
             return RequestState(
                 request.request_id, len(request.prompt_ids), request.max_new_tokens,
-                request.cached_tokens, len(request.generated_ids),
-                self.pool.allocated_blocks(request.request_id),
-                request.priority, request.temperature,
+                cached, len(request.generated_ids), allocated,
+                request.priority, request.temperature, refs,
             )
 
         config = self.config
@@ -221,16 +232,24 @@ class SingleGPURuntime:
             SchedulingLimits(config.context_length, config.block_size, config.num_blocks,
                              config.max_batch_size, config.token_budget),
             active=tuple(describe(r) for r in self.active),
-            waiting=tuple(describe(r) for r in self.waiting),
+            waiting=tuple(describe(r, waiting=True) for r in self.waiting),
             reserved_blocks=self._reserved,
-            free_blocks=self.pool.manager.free_blocks,
+            free_blocks=self.pool.available_blocks,
             pending_ids=tuple(r.request_id for r in self._pending.requests) if self._pending else (),
             async_decode=config.async_decode,
+            evictable_blocks=self.pool.manager.evictable_blocks,
         )
 
     def _apply_admissions(self, plan):
         for admission in plan.admissions:
             request = self.requests[admission.request_id]
+            self.pool.attach_prefix(request.request_id, admission.prefix_blocks)
+            request.cached_tokens = admission.cached_tokens
+            request.prefix_hit_tokens = admission.cached_tokens
+            self.stats["prefix_queries"] += 1
+            self.stats["prefix_query_tokens"] += len(request.prompt_ids)
+            self.stats["prefix_hit_tokens"] += admission.cached_tokens
+            self.stats["saved_prefill_tokens"] += admission.cached_tokens
             self.waiting.remove(request)
             self.active.append(request)
             self._reserved += admission.reserved_blocks
@@ -358,7 +377,12 @@ class SingleGPURuntime:
         self.stats["prefill_tokens" if prefill else "decode_tokens"] += sum(counts)
         if prefill and self.config.compile_prefill:
             self.stats["compiled_prefills"] += 1
-        return self._sample(logits, seqs)
+        samples = self._sample(logits, seqs)
+        if prefill and self.config.prefix_backend != "none":
+            for req in seqs:
+                self.pool.prefix.publish(req.prompt_ids, self.pool.table(req.request_id),
+                                         req.cached_tokens)
+        return samples
 
     def _consume(self, seqs, tokens):
         emitted = []
@@ -443,6 +467,13 @@ class SingleGPURuntime:
             self._pending = None
             raise
 
+    def clear_prefix_cache(self):
+        """Invalidate indexed prefixes, preserving pages held by live requests."""
+        if self._pending:
+            self._pending.ready.synchronize()
+        self.pool.prefix.clear()
+        self._state_version += 1
+
     def run(self):
         requests = list(self.requests.values())
         while self.has_unfinished():
@@ -458,6 +489,7 @@ class SingleGPURuntime:
         for req in list(self.active) + list(self.waiting):
             self._retire(req, "cancelled")
         self.waiting.clear()
+        self.pool.prefix.clear()
         self._graphs.clear()
         self._completed.clear()
         self.prefill_forward = None

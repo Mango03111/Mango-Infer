@@ -161,6 +161,12 @@ class Engine:
         """
         self.scheduler.release(request_id)
 
+    def clear_prefix_cache(self) -> None:
+        """Drop reusable prefixes while preserving KV referenced by live work."""
+        if self.core is None:
+            raise RuntimeError("engine has no executor; use Engine.from_pretrained()")
+        self.core.clear_prefix_cache()
+
     def close(self) -> None:
         if self.core is not None:
             self.core.close()

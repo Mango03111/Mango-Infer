@@ -151,7 +151,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 |---:|---:|---|---|---|
 | 1 | 5 | 单卡请求生命周期稳定化 | `feature/runtime-correctness` | 已完成，PR #6 |
 | 2 | 6 | Scheduler 与设备执行解耦 | `feature/scheduler-planning` | 已完成，PR #7 |
-| 3 | 7 | Hash/Radix 本地前缀缓存 | `feature/local-prefix-cache` | 待开始 |
+| 3 | 7 | Hash/Radix 本地前缀缓存 | `feature/local-prefix-cache` | 已完成，PR #8 |
 | 4 | 8 | KV 容量、回收、抢占和重计算 | `feature/kv-lifecycle` | 待开始 |
 | 5 | 9 | GPU 元数据和融合执行优化 | `feature/gpu-execution-optimization` | 待开始 |
 | 6 | 10 | 采样、流式生成和服务接口 | `feature/streaming-sampling` | 待开始 |
@@ -208,6 +208,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ### 阶段 7：Hash/Radix 本地前缀缓存
 
+状态：**已完成开发与验证**。PR：[#8](https://github.com/Mango03111/Mango-Infer/pull/8)，阶段分支和最终 PR 只保留一个功能 commit。
+
 最终 commit：`feat: add reusable prefix cache backends`
 
 目标：实现本机跨请求前缀 KV 复用。
@@ -222,6 +224,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 - 与阶段 8 的 KV 容量管理衔接。
 
 验收：相同前缀的后续请求跳过已计算部分；共享页面不会被提前释放；回收后的旧 KV 不会再次命中；缓存路径和无缓存路径输出一致。
+
+验收结果：CPU 测试 177 passed、41 skipped；GPU 完整测试 217 passed、1 skipped。none/hash/radix 已接入 Engine、CLI 和 Scheduler Plan，支持完整页面共享、引用计数、冷页淘汰与索引失效；100 次缓存容量压力及异常/异步终态路径均通过。36 组阶段 6 基线与 108 组阶段 7 workload 的对应输出全部一致，累计 432 次性能测量。1024-token、batch 4、Graph 重复前缀从约 329 提升到 641 tok/s，Prefill 计算量减少 75%，TTFT 约下降 73%；冷请求和短负载不保证收益。完整特性、审阅及前后性能对比见 [PR #8 记录](pull_requests/0008-local-prefix-cache.md)。
 
 ### 阶段 8：KV 容量、回收、抢占和重计算
 

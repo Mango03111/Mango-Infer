@@ -207,3 +207,93 @@ def test_scheduler_plans_mixed_batches_and_drains_pending_on_arrival(engine_and_
             assert engine.metrics["lookahead_steps"] > 0
     finally:
         engine.close()
+
+
+@pytest.mark.parametrize("backend", ["hash", "radix"])
+@pytest.mark.parametrize("mode", ["eager", "flash", "fast", "graph", "compile", "combined"])
+def test_prefix_reuse_matches_reference_across_execution_modes(engine_and_runner, backend, mode):
+    _, runner, _ = engine_and_runner
+    options = {} if mode == "eager" else {"attention_backend": "flash"}
+    if mode in {"fast", "graph", "compile", "combined"}:
+        options["fast_ops"] = True
+    if mode in {"graph", "combined"}:
+        options["cuda_graph"] = True
+    if mode in {"compile", "combined"}:
+        options["compile_prefill"] = True
+    if mode == "combined":
+        options["async_decode"] = True
+    worker = SingleGPUWorker.from_runner(runner, RuntimeConfig(
+        context_length=1024, num_blocks=12, max_batch_size=2,
+        token_budget=256, prefix_backend=backend, **options,
+    ))
+    worker.runtime.eos = set()
+    engine = Engine(EngineArgs(model="local", device="cuda:0"), core=EngineCore(worker))
+    seed_ids = [13, 14, 15] * 171  # 513 tokens; two complete reusable pages.
+    fork_ids = seed_ids[:256] + [17, 18, 19] * 85 + [20, 21]
+    expected = [runner.generate(torch.tensor([ids], device=runner.device), max_new_tokens=6)
+                for ids in (seed_ids, fork_ids)]
+    try:
+        seed = engine.submit_tokens(seed_ids, max_new_tokens=6)
+        engine.wait(seed)
+        assert engine.output(seed).token_ids == expected[0]
+        before = engine.metrics
+        repeated = engine.submit_tokens(seed_ids, max_new_tokens=6)
+        fork = engine.submit_tokens(fork_ids, max_new_tokens=6)
+        engine.step()
+        assert worker.runtime.pool.table(repeated)[0] == worker.runtime.pool.table(fork)[0]
+        engine.run()
+        assert [engine.output(r).token_ids for r in (repeated, fork)] == expected
+        assert engine.metrics["prefix_hit_tokens"] - before["prefix_hit_tokens"] == 768
+        assert engine.metrics["prefill_tokens"] - before["prefill_tokens"] == 258
+        assert engine.metrics["kv_free_blocks"] + engine.metrics["prefix_evictable_blocks"] == 12
+        assert engine.metrics["kv_reserved_blocks"] == 0
+        assert not worker.runtime.requests and worker.runtime._pending is None
+        engine.clear_prefix_cache()
+        assert engine.metrics["kv_free_blocks"] == 12
+    finally:
+        engine.close()
+
+
+@pytest.mark.parametrize("backend", ["hash", "radix"])
+@pytest.mark.parametrize("terminal", ["cancel", "eos", "close"])
+def test_prefix_shared_pages_survive_async_terminal_and_cache_clear(
+    engine_and_runner, backend, terminal
+):
+    _, runner, _ = engine_and_runner
+    worker = SingleGPUWorker.from_runner(runner, RuntimeConfig(
+        context_length=1024, num_blocks=8, max_batch_size=2,
+        prefix_backend=backend, attention_backend="flash", cuda_graph=True, async_decode=True,
+    ))
+    engine = Engine(EngineArgs(model="local", device="cuda:0"), core=EngineCore(worker))
+    ids = [13, 14, 15] * 87
+    expected = runner.generate(torch.tensor([ids], device=runner.device), max_new_tokens=6)
+    worker.runtime.eos = set()
+    try:
+        seed = engine.submit_tokens(ids, max_new_tokens=6)
+        engine.wait(seed)
+        if terminal == "eos":
+            worker.runtime.eos = {expected[1]}
+        first = engine.submit_tokens(ids, max_new_tokens=6)
+        second = engine.submit_tokens(ids, max_new_tokens=6)
+        engine.step()
+        engine.step()
+        assert worker.runtime._pending is not None
+        engine.clear_prefix_cache()  # Keeps pinned pages; fences in-flight work.
+        if terminal == "cancel":
+            engine.cancel(first)
+            engine.wait(second)
+            assert engine.output(second).token_ids == expected
+            assert engine.metrics["cancelled_requests"] == 1
+        elif terminal == "eos":
+            engine.run()
+            assert engine.output(first).token_ids == expected[:2]
+            assert engine.output(second).token_ids == expected[:2]
+            assert engine.metrics["completed_requests"] == 3
+        else:
+            engine.close()
+            assert engine.metrics["cancelled_requests"] == 2
+        assert worker.runtime._pending is None
+        assert worker.runtime.pool.manager.free_blocks == 8
+        assert worker.runtime._reserved == 0
+    finally:
+        engine.close()

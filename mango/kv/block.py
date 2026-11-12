@@ -10,6 +10,7 @@ class KVBlockState(StrEnum):
     FREE = "free"
     ALLOCATED = "allocated"
     READY = "ready"
+    CACHED = "cached"
     TRANSFERRING = "transferring"
 
 
@@ -23,6 +24,7 @@ class KVBlock:
     state: KVBlockState = KVBlockState.FREE
     version: int = 0
     checksum: str | None = None
+    ref_count: int = 0
 
     def __post_init__(self) -> None:
         if self.block_id < 0:

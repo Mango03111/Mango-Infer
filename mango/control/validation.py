@@ -31,13 +31,35 @@ def validate_plan(plan: SchedulePlan, state: SchedulingSnapshot) -> None:
     waiting = {r.request_id: r for r in state.waiting}
     admitted = set()
     reserved = state.reserved_blocks
+    pinned_cold_pages = set()
     for admission in plan.admissions:
         name = admission.request_id
         _require(name in waiting and name not in admitted, "unknown or duplicate admission")
         request = waiting[name]
         _require(
+            isinstance(admission.reserved_blocks, int)
+            and isinstance(admission.cached_tokens, int)
+            and all(
+                isinstance(bid, int) and isinstance(version, int)
+                for bid, version in admission.prefix_blocks
+            ),
+            "prefix admission sizes and references must be integers",
+        )
+        _require(
             admission.reserved_blocks == request.reservation(limits.block_size),
             "incorrect reservation size",
+        )
+        _require(
+            admission.cached_tokens == request.cached_tokens
+            and admission.prefix_blocks == request.prefix_blocks,
+            "stale or incorrect prefix admission",
+        )
+        _require(
+            admission.cached_tokens == len(admission.prefix_blocks) * limits.block_size,
+            "prefix admission must contain complete pages",
+        )
+        pinned_cold_pages.update(
+            bid for bid, _ in admission.prefix_blocks if bid in state.evictable_blocks
         )
         reserved += admission.reserved_blocks
         admitted.add(name)
@@ -93,7 +115,9 @@ def validate_plan(plan: SchedulePlan, state: SchedulingSnapshot) -> None:
                 "reserved pages exceeded",
             )
             new_blocks += item.new_blocks
-    _require(new_blocks <= state.free_blocks, "physical KV capacity exceeded")
+    _require(
+        new_blocks + len(pinned_cold_pages) <= state.free_blocks, "physical KV capacity exceeded"
+    )
 
     if plan.resolve_pending:
         _require(not plan.admissions, "cannot admit requests before pending work is resolved")

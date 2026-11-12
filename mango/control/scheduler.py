@@ -35,6 +35,10 @@ class Scheduler:
     ) -> None:
         if max_completed_requests <= 0:
             raise ValueError("max_completed_requests must be positive")
+        self.prefix_metrics: dict[str, int | float] = {
+            "prefix_queries": 0, "prefix_query_tokens": 0, "prefix_hit_tokens": 0,
+            "saved_prefill_tokens": 0, "prefix_hit_ratio": 0.0,
+        }
         self.policy = policy if policy is not None else FIFOPolicy()
         self.max_completed_requests = max_completed_requests
         self._completed: OrderedDict[str, Request] = OrderedDict()
@@ -44,6 +48,11 @@ class Scheduler:
     def schedule(self, snapshot: SchedulingSnapshot) -> SchedulePlan:
         """Generate a device-independent plan without changing request state."""
         return self.policy.schedule(snapshot)
+
+    def record_prefix_metrics(self, metrics: dict[str, int | float]) -> None:
+        """Observe actual executor admissions, never speculative cache lookups."""
+        for name in self.prefix_metrics:
+            self.prefix_metrics[name] = metrics.get(name, 0)
 
     def submit(self, request: Request) -> None:
         if request.status != RequestStatus.WAITING:

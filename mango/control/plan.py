@@ -38,6 +38,7 @@ class RequestState:
     allocated_blocks: int = 0
     priority: int = 0
     temperature: float = 0.0
+    prefix_blocks: tuple[tuple[int, int], ...] = ()
 
     def reservation(self, block_size: int) -> int:
         return (self.prompt_tokens + self.max_new_tokens + block_size - 1) // block_size
@@ -54,12 +55,15 @@ class SchedulingSnapshot:
     free_blocks: int = 0
     pending_ids: tuple[str, ...] = ()
     async_decode: bool = False
+    evictable_blocks: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
 class Admission:
     request_id: str
     reserved_blocks: int
+    cached_tokens: int = 0
+    prefix_blocks: tuple[tuple[int, int], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

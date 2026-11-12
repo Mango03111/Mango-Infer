@@ -7,3 +7,4 @@
 | [#5](https://github.com/Mango03111/Mango-Infer/pull/5) | Runtime and control-plane integration | Merged; implementation and validation complete | [Integration and validation](0005-runtime-integration.md) |
 | [#6](https://github.com/Mango03111/Mango-Infer/pull/6) | Request lifecycle correctness and bounded history | Implementation and validation complete; single-commit merge tracked in PR | [Lifecycle and benchmark](0006-runtime-correctness.md) |
 | [#7](https://github.com/Mango03111/Mango-Infer/pull/7) | CPU scheduling plans and device execution | Implementation and validation complete; single-commit merge tracked in PR | [Scheduling, review and benchmark](0007-scheduler-planning.md) |
+| [#8](https://github.com/Mango03111/Mango-Infer/pull/8) | Local prefix cache backends and shared KV pages | Completed; one commit delivered through PR | [Prefix reuse, review and performance](0008-local-prefix-cache.md) |

@@ -44,8 +44,9 @@ in [`benchmarks/end_to_end/README.md`](benchmarks/end_to_end/README.md).
 ## Request results and cleanup
 
 Finished, cancelled and failed requests leave active Worker/Runtime state as soon
-as their terminal event is handled. Terminal events are counted once and release
-all request KV pages. The control plane retains the newest 128 results by default;
+as their terminal event is handled. Terminal events are counted once and release request references to KV pages.
+With prefix caching enabled, complete reusable pages remain cached until eviction
+or explicit clearing; otherwise pages return to the free pool immediately. The control plane retains the newest 128 results by default;
 set `EngineArgs(max_completed_requests=...)` or `--max-completed-requests` to change
 the limit. Once evicted, an old result raises `KeyError` when queried.
 
@@ -103,6 +104,41 @@ explicit error rather than spinning.
 
 [PR #7 scheduling contracts, review and benchmark](docs/development/pull_requests/0007-scheduler-planning.md)
 documents policy customization and validation.
+
+## Local prefix reuse
+
+Enable `--prefix-backend hash` or `--prefix-backend radix`, or configure
+`EngineArgs(prefix_backend="hash")`. The default `none` keeps uncached behavior.
+Both backends reuse complete KV blocks within one Engine process. Short prompts
+may have zero hits: with block size 256, a 512-token prompt can reuse 256 tokens,
+while a 513-token prompt can reuse 512. At least the final prompt token is
+recomputed to reconstruct logits.
+
+```python
+from mango.engine import Engine, EngineArgs
+
+engine = Engine.from_pretrained(EngineArgs(
+    model="/home/antl/llm_model/Qwen3-0.6B", device="cuda:0", prefix_backend="hash",
+))
+try:
+    prompt = "请解释这段内容：" + "KV Cache 保存已经计算的 Key 和 Value。" * 80
+    for _ in range(2):
+        print(engine.generate(prompt, max_new_tokens=32).text)
+        print(engine.metrics["prefix_hit_tokens"], engine.metrics["saved_prefill_tokens"])
+    engine.clear_prefix_cache()
+finally:
+    engine.close()
+```
+
+Request references protect shared pages during generation and cancellation.
+Unreferenced full pages stay cached and may be evicted under capacity pressure.
+`prefix_hit_ratio` is the reused-token count divided by admitted prompt tokens.
+After all requests finish, free pages plus `prefix_evictable_blocks` equal the
+pool size; clearing the cache returns all unreferenced pages to FREE. The tensor
+pool remains preallocated. Starting a new process creates an empty cache.
+
+[PR #8 features, review and before/after benchmark](docs/development/pull_requests/0008-local-prefix-cache.md)
+records the implementation and performance limits.
 
 ## Native single-GPU execution
 

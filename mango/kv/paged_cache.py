@@ -8,6 +8,7 @@ import torch
 
 from mango.kv.cache_manager import KVManager
 from mango.kv.kv_layout import KVLayout
+from mango.kv.prefix import PrefixCache
 
 
 class PagedKVCache:
@@ -20,6 +21,7 @@ class PagedKVCache:
         *,
         device: str | torch.device = "cpu",
         dtype: torch.dtype = torch.float16,
+        prefix_backend: str = "none",
     ) -> None:
         if num_blocks <= 0:
             raise ValueError("num_blocks must be positive")
@@ -27,6 +29,7 @@ class PagedKVCache:
         self.device = torch.device(device)
         self.dtype = dtype
         self.manager = KVManager(num_blocks=num_blocks, block_size=layout.block_size)
+        self.prefix = PrefixCache(self.manager, prefix_backend)
         self._tables: dict[str, list[int]] = {}
         shape = (
             layout.num_layers,
@@ -49,6 +52,7 @@ class PagedKVCache:
         table = self._tables.get(request_id, [])
         count = (num_tokens + self.layout.block_size - 1) // self.layout.block_size
         if count > len(table):
+            self.prefix.reclaim(count - len(table))
             new_blocks = self.manager.allocate(request_id, count - len(table))
             table = table + [block.block_id for block in new_blocks]
             self._tables[request_id] = table
@@ -64,14 +68,24 @@ class PagedKVCache:
     def _validate_blocks(self, block_ids):
         if len(set(block_ids)) != len(block_ids):
             raise ValueError("duplicate physical blocks")
-        owners = set()
         for block_id in block_ids:
             block = self.manager.get(block_id)
-            if block.owner is None:
+            if block.ref_count <= 0:
                 raise ValueError("block is not allocated")
-            owners.add(block.owner)
-        if len(owners) > 1:
+        if block_ids and not self.manager.shared_holders(block_ids):
             raise ValueError("blocks belong to different requests")
+
+    def attach_prefix(self, request_id: str, refs: tuple[tuple[int, int], ...]):
+        if request_id in self._tables:
+            raise ValueError("request already has a block table")
+        self.manager.acquire(request_id, refs)
+        if refs:
+            self._tables[request_id] = [bid for bid, _ in refs]
+            self.prefix.touch(refs)
+
+    @property
+    def available_blocks(self) -> int:
+        return self.manager.free_blocks + len(self.manager.evictable_blocks)
 
     def write(
         self,
@@ -96,6 +110,10 @@ class PagedKVCache:
         capacity = len(block_ids) * self.layout.block_size
         if token_offset + keys.shape[0] > capacity:
             raise ValueError("KV write exceeds supplied block capacity")
+        touched = {block_ids[p // self.layout.block_size]
+                   for p in range(token_offset, token_offset + keys.shape[0])}
+        if any(self.manager.is_cached(bid) for bid in touched):
+            raise ValueError("cannot overwrite an immutable prefix page")
         for index in range(keys.shape[0]):
             logical = token_offset + index
             block_index, offset = divmod(logical, self.layout.block_size)

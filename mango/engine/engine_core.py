@@ -45,9 +45,12 @@ class EngineCore:
             snapshot = self.executor.scheduling_snapshot()
             plan = self.scheduler.schedule(snapshot)
             results = self.executor.execute(plan)
+            if plan.admissions:
+                self.scheduler.record_prefix_metrics(self.executor.metrics)
             return self._apply_results(results)
         except Exception as exc:
             self._fail_inflight(exc)
+            self.scheduler.record_prefix_metrics(self.executor.metrics)
             raise
 
     def run(self, *, max_steps: int | None = None) -> tuple[Request, ...]:
@@ -89,6 +92,10 @@ class EngineCore:
         metrics["unfinished_requests"] = self.scheduler.active_count
         metrics["retained_results"] = self.scheduler.completed_count
         return metrics
+
+    def clear_prefix_cache(self) -> None:
+        self._ensure_open()
+        self.executor.clear_prefix_cache()
 
     def close(self) -> None:
         if self._closed:

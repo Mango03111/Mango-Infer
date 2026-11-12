@@ -25,6 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--num-blocks", type=int, default=32)
     parser.add_argument("--token-budget", type=int, default=512)
     parser.add_argument("--max-completed-requests", type=int, default=128)
+    parser.add_argument("--prefix-backend", choices=["none", "hash", "radix"], default="none")
     parser.add_argument("--attention", choices=["sdpa", "flash"], default="sdpa")
     parser.add_argument("--fast-ops", action="store_true")
     parser.add_argument("--cuda-graph", action="store_true")
@@ -50,6 +51,7 @@ def _engine_args(args: argparse.Namespace) -> EngineArgs:
         compile_prefill=args.compile_prefill,
         async_decode=args.async_decode,
         max_completed_requests=args.max_completed_requests,
+        prefix_backend=args.prefix_backend,
     )
 
 

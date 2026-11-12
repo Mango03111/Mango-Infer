@@ -48,6 +48,7 @@ class SingleGPUWorker:
                 cuda_graph=args.cuda_graph,
                 async_decode=args.async_decode,
                 max_completed_requests=args.max_completed_requests,
+                prefix_backend=args.prefix_backend,
             ),
             tokenizer=tokenizer,
         )
@@ -127,6 +128,9 @@ class SingleGPUWorker:
             self._requests.pop(request_id)
             self.runtime.forget(request_id)
 
+    def clear_prefix_cache(self) -> None:
+        self.runtime.clear_prefix_cache()
+
     def close(self) -> None:
         self.runtime.close()
         self._requests.clear()
@@ -144,6 +148,11 @@ class SingleGPUWorker:
         metrics["runtime_retained_results"] = len(self.runtime._completed)
         metrics["kv_free_blocks"] = self.runtime.pool.manager.free_blocks
         metrics["kv_reserved_blocks"] = self.runtime._reserved
+        metrics["prefix_cached_blocks"] = self.runtime.pool.prefix.cached_blocks
+        metrics["prefix_evictable_blocks"] = len(self.runtime.pool.manager.evictable_blocks)
+        metrics["prefix_evictions"] = self.runtime.pool.prefix.evictions
+        queries = metrics["prefix_query_tokens"]
+        metrics["prefix_hit_ratio"] = metrics["prefix_hit_tokens"] / queries if queries else 0.0
         return metrics
 
     def _encode_prompt(self, prompt: str) -> tuple[int, ...]:

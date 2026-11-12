@@ -88,7 +88,9 @@ class FIFOPolicy:
                 blocked.extend(BlockedRequest(r.request_id, reason) for r in waiting[index:])
                 break
             pages = request.reservation(limits.block_size)
-            admissions.append(Admission(request.request_id, pages))
+            admissions.append(
+                Admission(request.request_id, pages, request.cached_tokens, request.prefix_blocks)
+            )
             reserved += pages
             active.append(request)
 

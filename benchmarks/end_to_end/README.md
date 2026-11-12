@@ -77,3 +77,42 @@ identical `eager`, `graph` and `combined` workloads. Raw before/after data is in
 [`../reports/pr-0007/`](../reports/pr-0007/). Both include simultaneous batches
 and arrivals during execution. The scheduling change preserves the benchmark's
 mode flags, counter definitions and timing boundaries.
+
+## Prefix cache performance comparison
+
+Run the cold, repeated-prefix and forked-prefix workloads in one Engine process:
+
+```bash
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
+  /home/antl/hyx/env/mangoinfer/bin/python benchmarks/end_to_end/prefix.py \
+  --model /home/antl/llm_model/Qwen3-0.6B \
+  --out benchmarks/reports/pr-0008/after-prefix.json \
+  --backends none hash radix --modes eager graph combined \
+  --prompt-lengths 512 1024 --batch-sizes 1 4 \
+  --output-tokens 32 --warmup 1 --repeats 3
+```
+
+Each trial clears prefixes first. Repeated and forked workloads seed a prior
+request outside timing, with the fork replacing the last 256 prompt tokens.
+Every trial fixes output length and records token hashes, Prefill work, saved
+tokens, throughput, TTFT, final KV gauges and peak allocated tensor bytes. TTFT is
+relative to the start of batch submission. Cache clear, seeds and initialization
+are excluded from execution timing. The pool uses 32 blocks of 256 tokens, a
+2048-token context and a maximum batch of 4.
+
+For a preceding revision without prefix support, run the same script with
+`--backends none` from that checkout. Compare the frozen baseline with all three
+new backends, checking output identity, actual skipped work and page lifetime:
+
+```bash
+python benchmarks/end_to_end/compare_prefix.py \
+  --before benchmarks/reports/pr-0008/before-prefix.json \
+  --after benchmarks/reports/pr-0008/after-prefix.json \
+  --out benchmarks/reports/pr-0008/comparison.json
+```
+
+[PR #8](../../docs/development/pull_requests/0008-local-prefix-cache.md) includes
+the complete comparison. A cold cache has no Prefill reuse; use both cold and
+warm results when assessing performance. Terminal requests release their page
+references; when caching is enabled, free plus evictable pages equal the pool
+size. Call `engine.clear_prefix_cache()` to release cold cached pages.

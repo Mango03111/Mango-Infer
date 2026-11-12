@@ -20,6 +20,7 @@ class KVManager:
             block_id: KVBlock(block_id, block_id * block_size, (block_id + 1) * block_size)
             for block_id in range(num_blocks)
         }
+        self._cached: set[int] = set()
         self._prefix_index: dict[tuple[int, ...], int] = {}
         self._request_blocks: defaultdict[str, set[int]] = defaultdict(set)
 
@@ -33,6 +34,8 @@ class KVManager:
             raise MemoryError(f"insufficient KV blocks: requested={num_blocks}, free={len(free)}")
         selected = free[:num_blocks]
         for block in selected:
+            block.version += 1
+            block.ref_count = 1
             block.owner = request_id
             block.state = KVBlockState.ALLOCATED
             self._request_blocks[request_id].add(block.block_id)
@@ -53,14 +56,70 @@ class KVManager:
                 raise ValueError(f"block {block_id} is not ready")
             block.state = KVBlockState.TRANSFERRING
 
+    def acquire(self, request_id: str, refs: tuple[tuple[int, int], ...]) -> None:
+        """Atomically add a request reference to immutable cached pages."""
+        if len({bid for bid, _ in refs}) != len(refs):
+            raise ValueError("duplicate prefix pages")
+        for block_id, version in refs:
+            block = self.get(block_id)
+            if block.version != version or block_id not in self._cached:
+                raise ValueError("stale prefix page reference")
+            if block_id in self._request_blocks.get(request_id, ()):
+                raise ValueError("request already references prefix page")
+        for block_id, _ in refs:
+            block = self.get(block_id)
+            block.ref_count += 1
+            block.owner = block.owner or request_id
+            block.state = KVBlockState.READY
+            self._request_blocks[request_id].add(block_id)
+
+    def retain(self, block_id: int) -> None:
+        block = self.get(block_id)
+        if not block.ref_count:
+            raise ValueError("cannot publish an unreferenced page")
+        self._cached.add(block_id)
+        block.state = KVBlockState.READY
+
+    def is_cached(self, block_id: int) -> bool:
+        return block_id in self._cached
+
+    def discard_cached(self, block_id: int) -> int:
+        self._cached.discard(block_id)
+        block = self.get(block_id)
+        if block.ref_count:
+            return 0
+        self._free(block)
+        return 1
+
+    def _free(self, block):
+        block.owner = None
+        block.location = "local"
+        block.state = KVBlockState.FREE
+        block.checksum = None
+        self._remove_prefix_entries(block.block_id)
+
     def release(self, request_id: str) -> None:
         for block_id in self._request_blocks.pop(request_id, set()):
             block = self.get(block_id)
-            block.owner = None
-            block.location = "local"
-            block.state = KVBlockState.FREE
-            block.checksum = None
-            self._remove_prefix_entries(block_id)
+            block.ref_count -= 1
+            if block.ref_count:
+                if block.owner == request_id:
+                    block.owner = next(name for name, ids in self._request_blocks.items()
+                                       if block_id in ids)
+            elif block_id in self._cached:
+                block.owner = None
+                block.state = KVBlockState.CACHED
+            else:
+                self._free(block)
+
+    def shared_holders(self, block_ids):
+        """Whether all pages belong to at least one common live request."""
+        ids = set(block_ids)
+        return any(ids <= table for table in self._request_blocks.values())
+
+    @property
+    def evictable_blocks(self) -> tuple[int, ...]:
+        return tuple(bid for bid in sorted(self._cached) if self.get(bid).ref_count == 0)
 
     def register_prefix(self, token_ids: tuple[int, ...], block_id: int) -> None:
         if not token_ids:
