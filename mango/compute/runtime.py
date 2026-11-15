@@ -34,6 +34,9 @@ class RuntimeConfig:
     token_budget: int = 512
     attention_backend: str = "sdpa"
     fast_ops: bool = False
+    gpu_metadata: bool = True
+    fused_norm_rope: bool = True
+    fused_add_norm: bool = True
     compile_prefill: bool = False
     cuda_graph: bool = False
     async_decode: bool = False
@@ -200,6 +203,8 @@ class SingleGPURuntime:
             prefix_backend=config.prefix_backend,
         )
         self.model.pool = self.pool
+        self.model.fused_norm_rope = config.fast_ops and config.fused_norm_rope
+        self.model.fused_add_norm = config.fast_ops and config.fused_add_norm
         self.prefill_forward = self.model
         if config.compile_prefill:
             if config.attention_backend != "flash":
@@ -214,6 +219,8 @@ class SingleGPURuntime:
         self.active: list[RuntimeRequest] = []
         self._reserved = 0
         self._graphs = {}
+        self._decode_metadata = None
+        self._device_samples = None
         self._pending: _Ticket | None = None
         self._copy_stream = torch.cuda.Stream(device=self.device) if config.async_decode else None
         self.stats = {
@@ -225,6 +232,9 @@ class SingleGPURuntime:
             "decode_tokens": 0,
             "graph_replays": 0,
             "graph_captures": 0,
+            "gpu_metadata_updates": 0,
+            "metadata_rebuilds": 0,
+            "graph_metadata_direct_replays": 0,
             "lookahead_steps": 0,
             "max_active": 0,
             "compiled_prefills": 0,
@@ -402,6 +412,8 @@ class SingleGPURuntime:
         if req.finished:
             return
         self._state_version += 1
+        self._decode_metadata = None
+        self._device_samples = None
         req.finish_reason = reason
         req.finished_at = time.perf_counter()
         self.stats["kv_released_references"] += self.pool.allocated_blocks(req.request_id)
@@ -437,6 +449,8 @@ class SingleGPURuntime:
             self._retire(request, terminal.reason)
 
     def _preempt(self, request_id):
+        self._decode_metadata = None
+        self._device_samples = None
         req = self.requests[request_id]
         self.stats["kv_released_references"] += self.pool.allocated_blocks(request_id)
         self.pool.release(request_id)
@@ -474,6 +488,40 @@ class SingleGPURuntime:
             self._pending = None
 
     def _metadata(self, seqs, counts, gpu_ids=None):
+        stable = (
+            self.config.gpu_metadata
+            and self.config.cuda_graph
+            and self.device.type == "cuda"
+            and self.config.attention_backend == "flash"
+            and all(
+                count == 1 and req.cached_tokens >= req.prefill_end
+                for req, count in zip(seqs, counts)
+            )
+        )
+        if stable:
+            signature = tuple(
+                (r.request_id, self.pool.reserve(r.request_id, r.cached_tokens + 1)) for r in seqs
+            )
+            starts = tuple(r.cached_tokens for r in seqs)
+            previous = self._decode_metadata
+            source = gpu_ids
+            if source is None and self._device_samples is not None:
+                ids, samples = self._device_samples
+                if ids == tuple(r.request_id for r in seqs):
+                    source = samples
+            if previous is not None and previous[:2] == (signature, starts) and source is not None:
+                from mango.compute.fused import advance_decode
+
+                tensors = previous[2]
+                advance_decode(tensors, source, self.config.block_size)
+                ends = tuple(p + 1 for p in starts)
+                self._decode_metadata = (signature, ends, tensors)
+                self.stats["gpu_metadata_updates"] += 1
+                self._observe_pages()
+                return tensors, 1, max(ends)
+        else:
+            self._decode_metadata = None
+        self.stats["metadata_rebuilds"] += 1
         ids, positions, slots, tables, lengths, cu = [], [], [], [], [], [0]
         width = math.ceil(self.config.context_length / self.config.block_size)
         for req, count in zip(seqs, counts):
@@ -507,6 +555,8 @@ class SingleGPURuntime:
         )
         if gpu_ids is not None:
             tensors[0].copy_(gpu_ids)
+        if stable:
+            self._decode_metadata = (signature, tuple(lengths), tensors)
         self._observe_pages()
         return tensors, max(counts), max(lengths)
 
@@ -543,8 +593,16 @@ class SingleGPURuntime:
             self._graphs[batch] = (graph, static, output)
             self.stats["graph_captures"] += 1
         graph, static, output = self._graphs[batch]
-        for dst, src in zip(static, tensors):
-            dst.copy_(src)
+        if static is tensors:
+            self.stats["graph_metadata_direct_replays"] += 1
+        else:
+            for dst, src in zip(static, tensors):
+                dst.copy_(src)
+            # Future stable steps update the graph-owned buffers on the same
+            # stream, eliminating these six metadata copies before replay.
+            if self._decode_metadata is not None and self._decode_metadata[2] is tensors:
+                signature, ends, _ = self._decode_metadata
+                self._decode_metadata = (signature, ends, static)
         graph.replay()
         self.stats["graph_replays"] += 1
         return output
@@ -567,6 +625,8 @@ class SingleGPURuntime:
         if prefill and self.config.compile_prefill:
             self.stats["compiled_prefills"] += 1
         samples = self._sample(logits, seqs)
+        if self.config.gpu_metadata and self.config.cuda_graph:
+            self._device_samples = (tuple(r.request_id for r in seqs), samples)
         if prefill and self.config.prefix_backend != "none":
             for req in seqs:
                 self.pool.prefix.publish(
@@ -690,6 +750,8 @@ class SingleGPURuntime:
         self.waiting.clear()
         self.pool.prefix.clear()
         self._graphs.clear()
+        self._decode_metadata = None
+        self._device_samples = None
         self._completed.clear()
         self.prefill_forward = None
         self._closed = True

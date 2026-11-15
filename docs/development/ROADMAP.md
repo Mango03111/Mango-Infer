@@ -152,8 +152,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | 1 | 5 | 单卡请求生命周期稳定化 | `feature/runtime-correctness` | 已完成，PR #6 |
 | 2 | 6 | Scheduler 与设备执行解耦 | `feature/scheduler-planning` | 已完成，PR #7 |
 | 3 | 7 | Hash/Radix 本地前缀缓存 | `feature/local-prefix-cache` | 已完成，PR #8 |
-| 4 | 8 | KV 容量、回收、抢占和重计算 | `feature/kv-lifecycle` | 开发中 |
-| 5 | 9 | GPU 元数据和融合执行优化 | `feature/gpu-execution-optimization` | 待开始 |
+| 4 | 8 | KV 容量、回收、抢占和重计算 | `feature/kv-lifecycle` | 已完成，PR #9 |
+| 5 | 9 | GPU 元数据和融合执行优化 | `feature/gpu-metadata-fusion` | 已完成，PR #10 |
 | 6 | 10 | 采样、流式生成和服务接口 | `feature/streaming-sampling` | 待开始 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
@@ -251,6 +251,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ### 阶段 9：GPU 元数据和融合执行优化
 
+状态：**已完成开发、审阅与验证**。PR：[#10](https://github.com/Mango03111/Mango-Infer/pull/10)；阶段分支 `feature/gpu-metadata-fusion`，以一个功能 commit 交付。
+
 最终 commit：`perf: optimize GPU execution and metadata updates`
 
 目标：减少 Python 调度、GPU 输入准备和算子提交开销。
@@ -267,6 +269,10 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 - 统一 eager、FlashAttention、compile 和 Graph 输入协议。
 
 验收：各执行模式输出 hash 一致；记录 TTFT、TPOT、端到端延迟、吞吐、显存和首次 Graph capture 成本；优化后长期请求不会产生额外历史增长。
+
+验收结果：CPU 回归（CUDA 不可见）246 passed、64 skipped；GPU 完整回归 309 passed、1 skipped。正式对照和逐项消融覆盖 126 组、630 次稳态测量，逐组验证输出、实际工作量、计时和 KV 归还。Graph 六种形状吞吐提升 30.70%～31.85%；普通 eager/Flash 未证明稳定收益。graph/combined 各 100 次请求验证历史有界、页面归还和显存稳定。
+
+实际保留：稳定 Decode 的 GPU 元数据与 Graph static inputs 复用、Q/K Norm + RoPE 融合、residual + RMSNorm 融合。元数据优化仅在 Graph 路径启用；QKV/gate-up 已有布局沿用。pinned staging、Graph padding、异步回传复用和新投影布局未获得足够收益或安全实现依据，没有加入最终执行代码。全部计划点、采用/撤回理由、完整性能表、单项消融和边界见 [PR #10 详细记录](pull_requests/0010-gpu-execution.md)。
 
 ### 阶段 10：采样、流式生成和服务接口
 

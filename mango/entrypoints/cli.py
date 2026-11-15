@@ -38,6 +38,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--prefix-backend", choices=["none", "hash", "radix"], default="none")
     parser.add_argument("--attention", choices=["sdpa", "flash"], default="sdpa")
     parser.add_argument("--fast-ops", action="store_true")
+    for name in ("gpu-metadata", "fused-norm-rope", "fused-add-norm"):
+        parser.add_argument(f"--no-{name}", action="store_false", dest=name.replace("-", "_"))
     parser.add_argument("--cuda-graph", action="store_true")
     parser.add_argument("--compile-prefill", action="store_true")
     parser.add_argument("--async-decode", action="store_true")
@@ -57,6 +59,9 @@ def _engine_args(args: argparse.Namespace) -> EngineArgs:
         token_budget=args.token_budget,
         attention_backend=args.attention,
         fast_ops=args.fast_ops,
+        gpu_metadata=args.gpu_metadata,
+        fused_norm_rope=args.fused_norm_rope,
+        fused_add_norm=args.fused_add_norm,
         cuda_graph=args.cuda_graph,
         compile_prefill=args.compile_prefill,
         async_decode=args.async_decode,

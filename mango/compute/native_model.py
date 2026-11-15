@@ -31,6 +31,14 @@ class NativeQwen3(nn.Module):
         self.pool = pool
         self.backend = backend
         self.fast_ops = fast_ops
+        self.fused_norm_rope = fast_ops
+        self.fused_add_norm = fast_ops
+        # Register optional custom ops before torch.compile traces forward.
+        if fast_ops:
+            from mango.compute.fused import add_norm, norm_rope
+
+            self._add_norm = add_norm
+            self._norm_rope = norm_rope
         self.q_heads = cfg.num_attention_heads
         self.kv_heads = cfg.num_key_value_heads
         self.head_dim = cfg.head_dim
@@ -88,19 +96,46 @@ class NativeQwen3(nn.Module):
         max_key: int,
     ):
         h = self.backbone.embed_tokens(ids)
-        cosine = self.cos[positions].to(h.dtype)[:, None]
-        sine = self.sin[positions].to(h.dtype)[:, None]
+        cosine = self.cos[positions].to(h.dtype)[:, None] if not self.fused_norm_rope else None
+        sine = self.sin[positions].to(h.dtype)[:, None] if not self.fused_norm_rope else None
+        residual = None
         for i, layer in enumerate(self.backbone.layers):
-            residual = h
-            h = self.norm(h, layer.input_layernorm)
+            if residual is None:
+                residual = h
+                h = self.norm(h, layer.input_layernorm)
+            elif self.fused_add_norm:
+                h, residual = self._add_norm(
+                    h,
+                    residual,
+                    layer.input_layernorm.weight,
+                    layer.input_layernorm.variance_epsilon,
+                )
+            else:
+                residual = h
+                h = self.norm(h, layer.input_layernorm)
             bias = self.qkv_biases[i] if len(self.qkv_biases) else None
             q, k, v = F.linear(h, self.qkv_weights[i], bias).split(
                 (self.q_size, self.kv_size, self.kv_size), dim=-1
             )
-            q = self.norm(q.reshape(-1, self.q_heads, self.head_dim), layer.self_attn.q_norm)
-            k = self.norm(k.reshape(-1, self.kv_heads, self.head_dim), layer.self_attn.k_norm)
-            q = self.rotate(q, cosine, sine)
-            k = self.rotate(k, cosine, sine)
+            q = q.reshape(-1, self.q_heads, self.head_dim)
+            k = k.reshape(-1, self.kv_heads, self.head_dim)
+            if self.fused_norm_rope:
+                q, k = self._norm_rope(
+                    q,
+                    k,
+                    layer.self_attn.q_norm.weight,
+                    layer.self_attn.k_norm.weight,
+                    self.cos,
+                    self.sin,
+                    positions,
+                    layer.self_attn.q_norm.variance_epsilon,
+                    layer.self_attn.k_norm.variance_epsilon,
+                )
+            else:
+                q = self.norm(q, layer.self_attn.q_norm)
+                k = self.norm(k, layer.self_attn.k_norm)
+                q = self.rotate(q, cosine, sine)
+                k = self.rotate(k, cosine, sine)
             v = v.reshape(-1, self.kv_heads, self.head_dim)
             attended = paged_attention(
                 q,
@@ -118,16 +153,30 @@ class NativeQwen3(nn.Module):
                 self.backend,
                 i,
             )
-            h = residual + layer.self_attn.o_proj(attended.flatten(1))
-            residual = h
-            h = self.norm(h, layer.post_attention_layernorm)
+            h = layer.self_attn.o_proj(attended.flatten(1))
+            if self.fused_add_norm:
+                h, residual = self._add_norm(
+                    h,
+                    residual,
+                    layer.post_attention_layernorm.weight,
+                    layer.post_attention_layernorm.variance_epsilon,
+                )
+            else:
+                residual = residual + h
+                h = self.norm(residual, layer.post_attention_layernorm)
             projected = F.linear(h, self.gate_up_weights[i])
             if self.fast_ops:
                 activated = fast_activation(projected)
             else:
                 gate, up = projected.chunk(2, dim=-1)
                 activated = F.silu(gate) * up
-            h = residual + layer.mlp.down_proj(activated)
+            h = layer.mlp.down_proj(activated)
+            if not self.fused_add_norm:
+                h = residual + h
+        if self.fused_add_norm:
+            return self._add_norm(
+                h, residual, self.backbone.norm.weight, self.backbone.norm.variance_epsilon
+            )[0]
         return self.norm(h, self.backbone.norm)
 
     def logits(self, hidden):

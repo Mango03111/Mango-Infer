@@ -19,6 +19,9 @@ class EngineArgs:
     token_budget: int = 512
     attention_backend: str = "sdpa"
     fast_ops: bool = False
+    gpu_metadata: bool = True
+    fused_norm_rope: bool = True
+    fused_add_norm: bool = True
     compile_prefill: bool = False
     cuda_graph: bool = False
     async_decode: bool = False

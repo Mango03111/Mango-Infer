@@ -188,5 +188,18 @@ decode. First-use compilation and graph capture are additional startup costs.
 Optimized execution requires the `optimized` extra and compatible CUDA packages.
 Use `--attention sdpa` without optimization flags for the portable reference path.
 
+Fast operators include fused Q/K normalization with RoPE and fused residual
+addition with RMSNorm. With CUDA Graphs, stable Decode steps also update token,
+position, length and physical slot metadata on the GPU and reuse Graph input
+buffers. Membership changes, page growth and history replay rebuild the metadata.
+For diagnosis or ablation, disable individual features with `--no-gpu-metadata`,
+`--no-fused-norm-rope` or `--no-fused-add-norm`. These switches preserve the request
+and scheduling interfaces. GPU metadata reuse requires Graphs; the two numerical
+fusions require `--fast-ops`.
+
+[PR #10 optimization decisions and measured comparison](docs/development/pull_requests/0010-gpu-execution.md)
+records each retained optimization, rejected candidates, per-mode results,
+individual ablations, first-use costs and correctness limits.
+
 [PR #2 implementation and benchmark record](docs/development/pull_requests/0002-runtime-execution.md)
 contains the measured configuration, limitations and raw results.

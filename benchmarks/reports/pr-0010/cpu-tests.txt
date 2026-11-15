@@ -1,0 +1,26 @@
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss........ [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 69%]
+........................................................................ [ 92%]
+......................                                                   [100%]
+=========================== short test summary info ============================
+SKIPPED [9] tests/integration/test_capacity_gpu.py:32: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [2] tests/integration/test_capacity_gpu.py:69: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [1] tests/integration/test_capacity_gpu.py:119: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [1] tests/integration/test_capacity_gpu.py:149: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [1] tests/integration/test_capacity_gpu.py:174: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [1] tests/integration/test_engine_gpu.py:45: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [1] tests/integration/test_engine_integration_gpu.py:51: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [3] tests/integration/test_engine_integration_gpu.py:77: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [3] tests/integration/test_engine_integration_gpu.py:113: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [3] tests/integration/test_engine_integration_gpu.py:150: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [12] tests/integration/test_engine_integration_gpu.py:212: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [6] tests/integration/test_engine_integration_gpu.py:257: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [6] tests/integration/test_fused_execution_gpu.py:18: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [2] tests/integration/test_fused_execution_gpu.py:52: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [2] tests/integration/test_fused_execution_gpu.py:71: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [6] tests/integration/test_runtime_gpu.py:25: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [1] tests/integration/test_runtime_gpu.py:69: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [1] tests/integration/test_runtime_gpu.py:93: set MANGO_GPU_TESTS=1 on a free CUDA device
+SKIPPED [3] tests/integration/test_runtime_gpu.py:124: set MANGO_GPU_TESTS=1 on a free CUDA device
+246 passed, 64 skipped in 8.50s

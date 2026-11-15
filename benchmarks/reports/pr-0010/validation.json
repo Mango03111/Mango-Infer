@@ -1,0 +1,75 @@
+{
+  "source_sha256": "54adac281b8f2b842adb7e022a06978d361fcc5c47000c504927f0ab72e032cb",
+  "benchmark_sha256": "f0e8c758b33fac9d2749b23ec8c081dc31e2fc8f6235b3278e4305eb6abb0596",
+  "baseline_revision": "2950cad39f84650c6ffdeb3929a21cabb15ac294",
+  "source_note": "After/ablation raw revision identifies the bootstrap commit; working_tree_dirty is true. The source fingerprint is verified against all final mango/*.py path+byte contents before the final amended commit.",
+  "cpu": {
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. python -m pytest -q --disable-warnings",
+    "passed": 246,
+    "skipped": 64,
+    "summary_file": "cpu-tests.txt"
+  },
+  "gpu": {
+    "command": "CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MANGO_GPU_TESTS=1 MANGO_TEST_MODEL=/home/antl/llm_model/Qwen3-0.6B PYTHONPATH=. python -m pytest -q --disable-warnings",
+    "passed": 309,
+    "skipped": 1,
+    "summary_file": "gpu-tests.txt"
+  },
+  "formal_benchmark": {
+    "comparison_workloads": 36,
+    "ablation_workloads": 54,
+    "baseline_workloads": 36,
+    "timed_trials": 630,
+    "checks": "provenance, exact coverage, per-trial timing arithmetic and medians, output hash, identical actual work, terminal KV and request resources"
+  },
+  "lifecycle": {
+    "graph": {
+      "requests": 100,
+      "output_tokens": 16,
+      "history_limit": 4,
+      "snapshots": 10,
+      "allocated_mib_min": 1937.68359375,
+      "allocated_mib_max": 1937.68359375,
+      "live_runtime_requests": 0,
+      "final_free_blocks": 8,
+      "final_reserved_blocks": 0
+    },
+    "combined": {
+      "requests": 100,
+      "output_tokens": 16,
+      "history_limit": 4,
+      "snapshots": 10,
+      "allocated_mib_min": 1937.68359375,
+      "allocated_mib_max": 1937.68359375,
+      "live_runtime_requests": 0,
+      "final_free_blocks": 8,
+      "final_reserved_blocks": 0
+    }
+  },
+  "review": "Developer self-review and automated validation; no claim of independent third-party review",
+  "cli": {
+    "status": "finished",
+    "output_tokens": 32,
+    "mode": "combined",
+    "metadata_updates": 30,
+    "graph_replays": 31,
+    "compiled_prefills": 1,
+    "lookahead_steps": 30
+  },
+  "all_checks_passed": true,
+  "lint": {
+    "scope": "all changed Python files",
+    "result": "passed",
+    "note": "Full-repository lint has existing issues outside this change; no claim that full-repository Ruff passes."
+  },
+  "compileall": {
+    "scope": "mango benchmarks/end_to_end tests",
+    "result": "passed"
+  },
+  "wheel_build": {
+    "command": "python -c 'from setuptools.build_meta import build_wheel; build_wheel(\"/tmp/mango-stage9/wheels\")'",
+    "wheel": "mango_infer-0.1.0.dev0-py3-none-any.whl",
+    "new_fusion_module_included": true,
+    "result": "passed"
+  }
+}

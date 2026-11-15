@@ -153,3 +153,44 @@ The comparison rejects mismatched environments, outputs, workload coverage,
 missing computation, timing inconsistencies and live-page leaks.
 [PR #9](../../docs/development/pull_requests/0009-kv-lifecycle.md) records the
 before/after results, including recomputation costs and unchanged workloads.
+
+## Execution fusion and metadata comparison
+
+`execution.py` separates first-workload costs from steady execution and measures
+per-request TTFT, TPOT, completion latency, output throughput and allocated tensor
+memory. It uses 64 KV blocks, 256-token pages, context 2048 and token budget 1024.
+Graph capture timings include two warm forwards, capture and the first replay.
+They are not pure CUDA API capture timings. Cold trials reuse any graphs and
+compiler caches created by earlier workloads in the same mode; disk JIT caches
+are retained.
+
+```bash
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
+  /home/antl/hyx/env/mangoinfer/bin/python benchmarks/end_to_end/execution.py \
+  --model /home/antl/llm_model/Qwen3-0.6B --variant all \
+  --modes eager flash fast graph compile combined --warmup 1 --repeats 5 \
+  --out /tmp/after-execution.json
+```
+
+For a matched baseline, copy this exact script outside the repository and run
+`--variant baseline` from a clean checkout of the preceding revision. The
+baseline script ignores feature fields absent from the older `EngineArgs`.
+Compare all 36 workloads using:
+
+```bash
+python benchmarks/end_to_end/compare_execution.py \
+  --before /tmp/before-execution.json --after /tmp/after-execution.json \
+  --out /tmp/comparison.json
+```
+
+Run separate `--variant no_gpu_metadata`, `--variant no_fused_norm_rope` and
+`--variant no_fused_add_norm` processes for individual ablations. The default
+modes for these runs are `fast graph combined`; all other settings must match.
+The records include source and benchmark SHA-256 fingerprints, software versions,
+output hashes, actual computation and terminal resource gauges. The comparator
+validates coverage, timing arithmetic, medians, token intervals, work and KV
+reclamation before producing a comparison.
+
+[PR #10](../../docs/development/pull_requests/0010-gpu-execution.md) provides the
+complete retained/rejected decision log and benchmark results. The raw records
+are under [`../reports/pr-0010/`](../reports/pr-0010/).
