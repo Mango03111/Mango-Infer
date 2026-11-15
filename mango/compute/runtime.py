@@ -13,6 +13,7 @@ import torch
 
 from mango.compute.model_runner import ModelRunner
 from mango.compute.native_model import NativeQwen3
+from mango.compute.sampling import sample_batch
 from mango.control.plan import (
     RequestState,
     SchedulePlan,
@@ -23,6 +24,7 @@ from mango.control.scheduler import Scheduler
 from mango.control.validation import validate_plan
 from mango.kv import KVLayout, PagedKVCache
 from mango.kv.capacity import KVCapacityError, estimate_capacity, validate_capacity_options
+from mango.sampling import SamplingParams, resolve_sampling
 
 
 @dataclass(frozen=True)
@@ -102,6 +104,8 @@ class RuntimeRequest:
     max_wait_seconds: float | None = None
     queued_at: float = field(default_factory=time.perf_counter)
     waiting_seconds: float = 0.0
+    sampling_params: SamplingParams | None = None
+    generator: torch.Generator | None = None
 
     @property
     def input_ids(self):
@@ -262,9 +266,10 @@ class SingleGPURuntime:
         self,
         token_ids,
         *,
-        max_new_tokens=32,
-        temperature=0.0,
-        ignore_eos=False,
+        max_new_tokens=None,
+        temperature=None,
+        ignore_eos=None,
+        sampling_params=None,
         request_id=None,
         priority=0,
         deadline=None,
@@ -275,6 +280,19 @@ class SingleGPURuntime:
             raise RuntimeError("runtime is closed")
         if not isinstance(priority, int):
             raise TypeError("priority must be an integer")
+        if sampling_params is None and max_new_tokens is None:
+            max_new_tokens = 32
+        params = resolve_sampling(
+            sampling_params,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+            ignore_eos=ignore_eos,
+        )
+        max_new_tokens, temperature, ignore_eos = (
+            params.max_new_tokens,
+            params.temperature,
+            params.ignore_eos,
+        )
         ids = tuple(token_ids)
         if not ids or max_new_tokens <= 0 or not math.isfinite(temperature) or temperature < 0:
             raise ValueError(
@@ -311,6 +329,12 @@ class SingleGPURuntime:
             prefill_end=len(ids),
             deadline=deadline,
             max_wait_seconds=wait_limit,
+            sampling_params=params,
+            generator=(
+                torch.Generator(device=self.device).manual_seed(params.seed)
+                if params.seed is not None
+                else None
+            ),
         )
         if self._pages(request) > self.config.num_blocks:
             self.stats["rejected_requests"] += 1
@@ -561,16 +585,7 @@ class SingleGPURuntime:
         return tensors, max(counts), max(lengths)
 
     def _sample(self, logits, seqs):
-        if all(req.temperature == 0 for req in seqs):
-            return logits.argmax(-1)
-        rows = []
-        for row, req in zip(logits, seqs):
-            rows.append(
-                row.argmax()
-                if req.temperature == 0
-                else torch.multinomial(torch.softmax(row.float() / req.temperature, -1), 1)[0]
-            )
-        return torch.stack(rows)
+        return sample_batch(logits, seqs)
 
     def _decode_graph(self, tensors, max_key):
         batch = tensors[0].numel()

@@ -1,0 +1,129 @@
+{
+  "all_checks_passed": true,
+  "requests": 100,
+  "policy_counts": {
+    "greedy": 50,
+    "filtered": 50
+  },
+  "output_tokens": 16,
+  "source_sha256": "a343ecf9ad5c81ae670494ad45ef69af96c17179c2de1d563049d96e3bd791f8",
+  "output_hashes": {
+    "greedy": "9583193979633b5dc31a90e6d38c61b76c2788ac6ea0c1064c8cb84a944530c5",
+    "filtered": "a5b3b352cfade5981b8b9316cc36fb812578aad5361bc061e55c6bbd41305afe"
+  },
+  "snapshots": [
+    {
+      "requests": 10,
+      "retained_results": 4,
+      "free_blocks": 8,
+      "allocated_mib": 1937.68359375
+    },
+    {
+      "requests": 20,
+      "retained_results": 4,
+      "free_blocks": 8,
+      "allocated_mib": 1937.68359375
+    },
+    {
+      "requests": 30,
+      "retained_results": 4,
+      "free_blocks": 8,
+      "allocated_mib": 1937.68359375
+    },
+    {
+      "requests": 40,
+      "retained_results": 4,
+      "free_blocks": 8,
+      "allocated_mib": 1937.68359375
+    },
+    {
+      "requests": 50,
+      "retained_results": 4,
+      "free_blocks": 8,
+      "allocated_mib": 1937.68359375
+    },
+    {
+      "requests": 60,
+      "retained_results": 4,
+      "free_blocks": 8,
+      "allocated_mib": 1937.68359375
+    },
+    {
+      "requests": 70,
+      "retained_results": 4,
+      "free_blocks": 8,
+      "allocated_mib": 1937.68359375
+    },
+    {
+      "requests": 80,
+      "retained_results": 4,
+      "free_blocks": 8,
+      "allocated_mib": 1937.68359375
+    },
+    {
+      "requests": 90,
+      "retained_results": 4,
+      "free_blocks": 8,
+      "allocated_mib": 1937.68359375
+    },
+    {
+      "requests": 100,
+      "retained_results": 4,
+      "free_blocks": 8,
+      "allocated_mib": 1937.68359375
+    }
+  ],
+  "final_metrics": {
+    "prefix_queries": 100,
+    "prefix_query_tokens": 1300,
+    "prefix_hit_tokens": 0,
+    "saved_prefill_tokens": 0,
+    "prefill_tokens": 1300,
+    "decode_tokens": 1500,
+    "graph_replays": 1500,
+    "graph_captures": 1,
+    "gpu_metadata_updates": 1400,
+    "metadata_rebuilds": 200,
+    "graph_metadata_direct_replays": 1400,
+    "lookahead_steps": 700,
+    "max_active": 1,
+    "compiled_prefills": 0,
+    "scheduled_steps": 1650,
+    "preemptions": 0,
+    "resumed_requests": 0,
+    "recomputed_tokens": 0,
+    "recompute_cache_hit_tokens": 0,
+    "timed_out_requests": 0,
+    "rejected_requests": 0,
+    "kv_high_water_blocks": 1,
+    "kv_released_references": 100,
+    "queue_wait_seconds": 0.06887545250356197,
+    "max_queue_wait_seconds": 0.02409106702543795,
+    "worker_requests": 0,
+    "worker_unfinished": 0,
+    "runtime_retained_results": 0,
+    "kv_free_blocks": 8,
+    "kv_reserved_blocks": 0,
+    "kv_total_blocks": 8,
+    "kv_active_blocks": 0,
+    "kv_usage_ratio": 0.0,
+    "kv_resident_usage_ratio": 0.0,
+    "kv_capacity_bytes": 234881024,
+    "kv_budget_bytes": 234881024,
+    "kv_memory_reserve_bytes": 805306368,
+    "model_parameter_bytes": 1779302400,
+    "kv_auto_capacity": 0,
+    "waiting_requests": 0,
+    "prefix_cached_blocks": 0,
+    "prefix_evictable_blocks": 0,
+    "prefix_evictions": 0,
+    "prefix_hit_ratio": 0.0,
+    "submitted_requests": 100,
+    "completed_requests": 100,
+    "failed_requests": 0,
+    "cancelled_requests": 0,
+    "control_steps": 1650,
+    "unfinished_requests": 0,
+    "retained_results": 4
+  }
+}

@@ -104,7 +104,11 @@ def test_engine_core_close_cancels_inflight_requests(tiny_dense_runner):
     request = Request("req-1", "hello", max_new_tokens=8, prompt_token_ids=(1, 2, 3))
     core.submit(request)
     core.step()
-    assert request.status in {RequestStatus.PREFILLING, RequestStatus.DECODE_READY, RequestStatus.DECODING}
+    assert request.status in {
+        RequestStatus.PREFILLING,
+        RequestStatus.DECODE_READY,
+        RequestStatus.DECODING,
+    }
     core.close()
     assert request.status == RequestStatus.CANCELLED
     assert core.metrics["cancelled_requests"] == 1
@@ -224,7 +228,7 @@ def test_cancel_is_idempotent_and_reclaims_pages(tiny_dense_runner, when):
     assert core.metrics["cancelled_requests"] == 1
 
 
-def test_admission_failure_cleans_up_previously_admitted_and_waiting(tiny_dense_runner):
+def test_invalid_admission_is_rejected_without_failing_other_requests(tiny_dense_runner):
     core = make_core(tiny_dense_runner)
     requests = [
         Request("good", "hello", prompt_token_ids=(1, 2)),
@@ -234,12 +238,13 @@ def test_admission_failure_cleans_up_previously_admitted_and_waiting(tiny_dense_
     for request in requests:
         core.submit(request)
     try:
-        with pytest.raises(ValueError, match="vocabulary"):
-            core.step()
-        assert all(r.status == RequestStatus.FAILED for r in requests)
-        assert all("vocabulary" in r.error for r in requests)
-        assert core.metrics["failed_requests"] == 3
-        assert core.metrics["completed_requests"] == 0
+        core.run()
+        assert requests[0].status == requests[2].status == RequestStatus.FINISHED
+        assert requests[1].status == RequestStatus.REJECTED
+        assert "vocabulary" in requests[1].error
+        assert core.metrics["failed_requests"] == 0
+        assert core.metrics["rejected_requests"] == 1
+        assert core.metrics["completed_requests"] == 2
         assert core.metrics["unfinished_requests"] == 0
         assert core.metrics["worker_requests"] == 0
         assert core.metrics["kv_free_blocks"] == 32
@@ -249,7 +254,7 @@ def test_admission_failure_cleans_up_previously_admitted_and_waiting(tiny_dense_
         core.submit(later)
         core.run()
         assert later.status == RequestStatus.FINISHED
-        assert core.metrics["completed_requests"] == 1
+        assert core.metrics["completed_requests"] == 3
     finally:
         core.close()
 
@@ -296,9 +301,11 @@ def test_terminal_failure_without_error_counts_as_failure(tiny_dense_runner, mon
     core = make_core(tiny_dense_runner)
     request = Request("failed", "hello", prompt_token_ids=(1,))
     core.submit(request)
-    monkeypatch.setattr(core.executor, "execute", lambda plan: (
-        WorkerResult("failed", finished=True, finish_reason="failed"),
-    ))
+    monkeypatch.setattr(
+        core.executor,
+        "execute",
+        lambda plan: (WorkerResult("failed", finished=True, finish_reason="failed"),),
+    )
     try:
         core.step()
         assert request.status == RequestStatus.FAILED
@@ -414,14 +421,22 @@ def test_close_retires_active_and_queued_work_with_small_history(tiny_dense_runn
 def test_batch_larger_than_history_preserves_current_run_results(tiny_dense_runner):
     from mango.control import Scheduler
 
-    worker = SingleGPUWorker.from_runner(tiny_dense_runner, RuntimeConfig(
-        context_length=64, block_size=2, num_blocks=32,
-        max_batch_size=4, token_budget=8, max_completed_requests=1,
-    ))
+    worker = SingleGPUWorker.from_runner(
+        tiny_dense_runner,
+        RuntimeConfig(
+            context_length=64,
+            block_size=2,
+            num_blocks=32,
+            max_batch_size=4,
+            token_budget=8,
+            max_completed_requests=1,
+        ),
+    )
     worker.runtime.eos = set()
     core = EngineCore(worker, Scheduler(max_completed_requests=1))
-    requests = [Request(str(i), "hello", max_new_tokens=1, prompt_token_ids=(i + 1,))
-                for i in range(4)]
+    requests = [
+        Request(str(i), "hello", max_new_tokens=1, prompt_token_ids=(i + 1,)) for i in range(4)
+    ]
     for request in requests:
         core.submit(request)
     try:

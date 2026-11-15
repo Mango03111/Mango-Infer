@@ -10,6 +10,7 @@ from mango.engine.engine_args import EngineArgs
 from mango.engine.engine_core import EngineCore
 from mango.engine.executor import WorkerResult
 from mango.engine.output import GenerationOutput
+from mango.sampling import SamplingParams
 
 
 class Engine:
@@ -44,8 +45,9 @@ class Engine:
         self,
         prompt: str,
         *,
-        max_new_tokens: int = 16,
-        temperature: float = 0.0,
+        max_new_tokens: int | None = None,
+        temperature: float | None = None,
+        sampling_params: SamplingParams | None = None,
         priority: int = 0,
         deadline: float | None = None,
         max_wait_seconds: float | None = None,
@@ -56,6 +58,7 @@ class Engine:
             prompt=prompt,
             max_new_tokens=max_new_tokens,
             temperature=temperature,
+            sampling_params=sampling_params,
             priority=priority,
             deadline=deadline,
             max_wait_seconds=max_wait_seconds,
@@ -68,8 +71,9 @@ class Engine:
         token_ids: tuple[int, ...] | list[int],
         *,
         prompt: str = "<tokenized prompt>",
-        max_new_tokens: int = 16,
-        temperature: float = 0.0,
+        max_new_tokens: int | None = None,
+        temperature: float | None = None,
+        sampling_params: SamplingParams | None = None,
         priority: int = 0,
         deadline: float | None = None,
         max_wait_seconds: float | None = None,
@@ -81,6 +85,7 @@ class Engine:
             prompt=prompt,
             max_new_tokens=max_new_tokens,
             temperature=temperature,
+            sampling_params=sampling_params,
             prompt_token_ids=tuple(token_ids),
             priority=priority,
             deadline=deadline,
@@ -128,17 +133,59 @@ class Engine:
         self,
         prompt: str,
         *,
-        max_new_tokens: int = 16,
-        temperature: float = 0.0,
+        max_new_tokens: int | None = None,
+        temperature: float | None = None,
+        sampling_params: SamplingParams | None = None,
     ) -> GenerationOutput:
         """Submit one prompt, execute it, and return decoded output."""
         request_id = self.submit(
             prompt,
             max_new_tokens=max_new_tokens,
             temperature=temperature,
+            sampling_params=sampling_params,
         )
         request = self.wait(request_id)
         return self.output(request.request_id)
+
+    def generate_stream(
+        self,
+        prompt: str,
+        *,
+        sampling_params: SamplingParams | None = None,
+        max_new_tokens: int | None = None,
+        temperature: float | None = None,
+    ):
+        """Drive one request and yield deltas; close the iterator to cancel early.
+
+        Other submitted requests continue to advance, but callers should use
+        AsyncEngine to consume multiple independent streams concurrently.
+        """
+        from mango.engine.stream import StreamState
+
+        rid = self.submit(
+            prompt,
+            sampling_params=sampling_params,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+        )
+        request = self.get_request(rid)
+        state = StreamState(request)
+        try:
+            while not state.finished:
+                if not request.is_finished:
+                    try:
+                        self.step()
+                    except Exception:
+                        # EngineCore records failures before raising. Deliver
+                        # that terminal notification through the stream.
+                        if not request.is_finished:
+                            raise
+                chunk = state.update(self)
+                if chunk is not None:
+                    yield chunk
+        finally:
+            if not request.is_finished:
+                self.cancel(rid)
 
     def output(self, request_id: str) -> GenerationOutput:
         request = self.get_request(request_id)
@@ -149,6 +196,8 @@ class Engine:
             token_ids=tuple(request.generated_token_ids),
             prompt_token_count=len(request.prompt_token_ids),
             status=request.status,
+            finish_reason=request.finish_reason,
+            error=request.error,
         )
 
     def cancel(self, request_id: str) -> Request:

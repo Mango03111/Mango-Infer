@@ -7,7 +7,7 @@ from collections.abc import Iterable, Mapping
 from mango.compute.model_runner import ModelRunner
 from mango.compute.runtime import RuntimeConfig, RuntimeRequest, SingleGPURuntime
 from mango.control.plan import SchedulePlan, SchedulingSnapshot
-from mango.control.request import Request
+from mango.control.request import Request, RequestValidationError
 from mango.control.scheduler import Scheduler
 from mango.engine.engine_args import EngineArgs
 from mango.engine.executor import WorkerResult
@@ -78,18 +78,23 @@ class SingleGPUWorker:
             raise ValueError(f"duplicate request_id: {request.request_id}")
         token_ids = request.prompt_token_ids or self._encode_prompt(request.prompt)
         if not token_ids:
-            raise ValueError("request prompt produced no tokens")
+            raise RequestValidationError("request prompt produced no tokens")
         request.prompt_token_ids = tuple(token_ids)
-        runtime_request = self.runtime.add_request(
-            request.prompt_token_ids,
-            max_new_tokens=request.max_new_tokens,
-            temperature=request.temperature,
-            request_id=request.request_id,
-            priority=request.priority,
-            deadline=request.deadline,
-            max_wait_seconds=request.max_wait_seconds,
-            submitted_at=request.submitted_at,
-        )
+        try:
+            runtime_request = self.runtime.add_request(
+                request.prompt_token_ids,
+                max_new_tokens=request.max_new_tokens,
+                temperature=request.temperature,
+                sampling_params=request.sampling_params,
+                request_id=request.request_id,
+                priority=request.priority,
+                deadline=request.deadline,
+                max_wait_seconds=request.max_wait_seconds,
+                submitted_at=request.submitted_at,
+            )
+        except (ValueError, TypeError) as exc:
+            # add_request validates input before adding any live Runtime state.
+            raise RequestValidationError(str(exc)) from exc
         self._requests[request.request_id] = runtime_request
 
     def scheduling_snapshot(self) -> SchedulingSnapshot:

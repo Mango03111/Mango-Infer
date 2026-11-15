@@ -7,7 +7,6 @@ from typing import Any
 
 from transformers import AutoTokenizer, PreTrainedTokenizerBase
 
-
 ChatMessage = Mapping[str, str]
 
 
@@ -23,7 +22,7 @@ class Tokenizer:
         model_path: str,
         *,
         trust_remote_code: bool = True,
-    ) -> "Tokenizer":
+    ) -> Tokenizer:
         tokenizer = AutoTokenizer.from_pretrained(
             model_path,
             trust_remote_code=trust_remote_code,
@@ -47,7 +46,9 @@ class Tokenizer:
         return self._tokenizer.encode(text, add_special_tokens=add_special_tokens)
 
     def decode(self, token_ids: Iterable[int], *, skip_special_tokens: bool = True) -> str:
-        return self._tokenizer.decode(token_ids, skip_special_tokens=skip_special_tokens)
+        return self._tokenizer.decode(
+            token_ids, skip_special_tokens=skip_special_tokens, clean_up_tokenization_spaces=False
+        )
 
     def apply_chat_template(
         self,

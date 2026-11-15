@@ -7,7 +7,7 @@ import json
 import sys
 
 from mango import __version__
-from mango.engine import Engine, EngineArgs
+from mango.engine import Engine, EngineArgs, SamplingParams
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -21,6 +21,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--prompt", default="请用一句话解释 KV Cache。")
     parser.add_argument("--max-new-tokens", type=int, default=64)
     parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--top-k", type=int, default=0)
+    parser.add_argument("--top-p", type=float, default=1.0)
+    parser.add_argument("--min-p", type=float, default=0.0)
+    parser.add_argument("--ignore-eos", action="store_true")
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--stream", action="store_true", help="emit incremental JSON lines")
     parser.add_argument("--max-batch-size", type=int, default=1)
     parser.add_argument("--context-length", type=int, default=2048)
     parser.add_argument("--block-size", type=int, default=256)
@@ -84,12 +90,27 @@ def main(argv: list[str] | None = None) -> int:
             parser.print_help()
             return 0
         parser.error("--model is required for inference")
+    try:
+        sampling = SamplingParams(
+            args.max_new_tokens,
+            args.temperature,
+            args.top_k,
+            args.top_p,
+            args.min_p,
+            args.ignore_eos,
+            args.seed,
+        )
+    except (ValueError, TypeError) as exc:
+        parser.error(str(exc))
     engine = Engine.from_pretrained(_engine_args(args))
     try:
+        if args.stream:
+            for chunk in engine.generate_stream(args.prompt, sampling_params=sampling):
+                print(json.dumps(chunk.to_dict(), ensure_ascii=False), flush=True)
+            return 0
         output = engine.generate(
             args.prompt,
-            max_new_tokens=args.max_new_tokens,
-            temperature=args.temperature,
+            sampling_params=sampling,
         )
         payload = {
             "request_id": output.request_id,
@@ -97,7 +118,8 @@ def main(argv: list[str] | None = None) -> int:
             "token_ids": list(output.token_ids),
             "prompt_tokens": output.prompt_token_count,
             "status": output.status.value,
-            "error": engine.get_request(output.request_id).error,
+            "error": output.error,
+            "finish_reason": output.finish_reason,
             "metrics": engine.metrics,
         }
         if args.as_json:

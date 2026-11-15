@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from mango.control.request import Request, RequestStatus
+from mango.control.request import Request, RequestStatus, RequestValidationError
 from mango.control.scheduler import Scheduler
 from mango.engine.executor import Executor, WorkerResult
 from mango.kv.capacity import KVCapacityError
@@ -117,7 +117,7 @@ class EngineCore:
             self.scheduler.transition(request.request_id, RequestStatus.PREFILLING)
             try:
                 self.executor.add_request(request)
-            except KVCapacityError as exc:
+            except (KVCapacityError, RequestValidationError) as exc:
                 self._finish(request, RequestStatus.REJECTED, error=str(exc))
 
     def _apply_results(self, results: Iterable[WorkerResult]) -> tuple[WorkerResult, ...]:
@@ -143,6 +143,7 @@ class EngineCore:
                 self.executor.cancel(request.request_id)
                 self._finish(request, RequestStatus.FAILED, error=result.error)
             elif result.finished:
+                request.finish_reason = result.finish_reason
                 terminal = {
                     "cancelled": RequestStatus.CANCELLED,
                     "timeout": RequestStatus.TIMED_OUT,
@@ -176,6 +177,13 @@ class EngineCore:
             return
         if error is not None:
             request.error = error
+        if request.finish_reason is None:
+            request.finish_reason = {
+                RequestStatus.CANCELLED: "cancelled",
+                RequestStatus.FAILED: "failed",
+                RequestStatus.REJECTED: "rejected",
+                RequestStatus.TIMED_OUT: "timeout",
+            }.get(status, "length")
         self.scheduler.transition(request.request_id, status)
         self._metrics[_TERMINAL_METRICS[status]] += 1
 

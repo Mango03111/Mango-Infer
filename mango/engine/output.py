@@ -16,3 +16,5 @@ class GenerationOutput:
     token_ids: tuple[int, ...] = ()
     prompt_token_count: int = 0
     status: RequestStatus = RequestStatus.FINISHED
+    finish_reason: str | None = None
+    error: str | None = None

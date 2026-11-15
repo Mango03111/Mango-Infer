@@ -1,0 +1,325 @@
+{
+  "source_sha256": "a343ecf9ad5c81ae670494ad45ef69af96c17179c2de1d563049d96e3bd791f8",
+  "all_checks_passed": true,
+  "offline": {
+    "request_id": "req-1",
+    "text": "<think>\n好的，我现在需要解释KV Cache。首先，我应该先回忆",
+    "token_ids": [
+      151667,
+      198,
+      99692,
+      3837,
+      107520,
+      85106,
+      104136,
+      82707,
+      19479,
+      1773,
+      101140,
+      3837,
+      35946,
+      99730,
+      60726,
+      104843
+    ],
+    "prompt_tokens": 13,
+    "status": "finished",
+    "error": null,
+    "finish_reason": "length",
+    "metrics": {
+      "prefix_queries": 1,
+      "prefix_query_tokens": 13,
+      "prefix_hit_tokens": 0,
+      "saved_prefill_tokens": 0,
+      "prefill_tokens": 13,
+      "decode_tokens": 15,
+      "graph_replays": 15,
+      "graph_captures": 1,
+      "gpu_metadata_updates": 14,
+      "metadata_rebuilds": 2,
+      "graph_metadata_direct_replays": 14,
+      "lookahead_steps": 0,
+      "max_active": 1,
+      "compiled_prefills": 0,
+      "scheduled_steps": 16,
+      "preemptions": 0,
+      "resumed_requests": 0,
+      "recomputed_tokens": 0,
+      "recompute_cache_hit_tokens": 0,
+      "timed_out_requests": 0,
+      "rejected_requests": 0,
+      "kv_high_water_blocks": 1,
+      "kv_released_references": 1,
+      "queue_wait_seconds": 0.025139837991446257,
+      "max_queue_wait_seconds": 0.025139837991446257,
+      "worker_requests": 0,
+      "worker_unfinished": 0,
+      "runtime_retained_results": 0,
+      "kv_free_blocks": 32,
+      "kv_reserved_blocks": 0,
+      "kv_total_blocks": 32,
+      "kv_active_blocks": 0,
+      "kv_usage_ratio": 0.0,
+      "kv_resident_usage_ratio": 0.0,
+      "kv_capacity_bytes": 939524096,
+      "kv_budget_bytes": 939524096,
+      "kv_memory_reserve_bytes": 805306368,
+      "model_parameter_bytes": 1779302400,
+      "kv_auto_capacity": 0,
+      "waiting_requests": 0,
+      "prefix_cached_blocks": 0,
+      "prefix_evictable_blocks": 0,
+      "prefix_evictions": 0,
+      "prefix_hit_ratio": 0.0,
+      "submitted_requests": 1,
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "cancelled_requests": 0,
+      "control_steps": 16,
+      "unfinished_requests": 0,
+      "retained_results": 1
+    }
+  },
+  "chunks": [
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        151667
+      ],
+      "token_offset": 0,
+      "text": "<think>",
+      "delta_text": "<think>",
+      "text_offset": 0,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        198
+      ],
+      "token_offset": 1,
+      "text": "<think>\n",
+      "delta_text": "\n",
+      "text_offset": 7,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        99692
+      ],
+      "token_offset": 2,
+      "text": "<think>\n好的",
+      "delta_text": "好的",
+      "text_offset": 8,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        3837
+      ],
+      "token_offset": 3,
+      "text": "<think>\n好的，",
+      "delta_text": "，",
+      "text_offset": 10,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        107520
+      ],
+      "token_offset": 4,
+      "text": "<think>\n好的，我现在",
+      "delta_text": "我现在",
+      "text_offset": 11,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        85106
+      ],
+      "token_offset": 5,
+      "text": "<think>\n好的，我现在需要",
+      "delta_text": "需要",
+      "text_offset": 14,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        104136
+      ],
+      "token_offset": 6,
+      "text": "<think>\n好的，我现在需要解释",
+      "delta_text": "解释",
+      "text_offset": 16,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        82707
+      ],
+      "token_offset": 7,
+      "text": "<think>\n好的，我现在需要解释KV",
+      "delta_text": "KV",
+      "text_offset": 18,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        19479
+      ],
+      "token_offset": 8,
+      "text": "<think>\n好的，我现在需要解释KV Cache",
+      "delta_text": " Cache",
+      "text_offset": 20,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        1773
+      ],
+      "token_offset": 9,
+      "text": "<think>\n好的，我现在需要解释KV Cache。",
+      "delta_text": "。",
+      "text_offset": 26,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        101140
+      ],
+      "token_offset": 10,
+      "text": "<think>\n好的，我现在需要解释KV Cache。首先",
+      "delta_text": "首先",
+      "text_offset": 27,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        3837
+      ],
+      "token_offset": 11,
+      "text": "<think>\n好的，我现在需要解释KV Cache。首先，",
+      "delta_text": "，",
+      "text_offset": 29,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        35946
+      ],
+      "token_offset": 12,
+      "text": "<think>\n好的，我现在需要解释KV Cache。首先，我",
+      "delta_text": "我",
+      "text_offset": 30,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        99730
+      ],
+      "token_offset": 13,
+      "text": "<think>\n好的，我现在需要解释KV Cache。首先，我应该",
+      "delta_text": "应该",
+      "text_offset": 31,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        60726
+      ],
+      "token_offset": 14,
+      "text": "<think>\n好的，我现在需要解释KV Cache。首先，我应该先",
+      "delta_text": "先",
+      "text_offset": 33,
+      "prompt_token_count": 13,
+      "status": "decoding",
+      "finished": false,
+      "finish_reason": null,
+      "error": null
+    },
+    {
+      "request_id": "req-1",
+      "token_ids": [
+        104843
+      ],
+      "token_offset": 15,
+      "text": "<think>\n好的，我现在需要解释KV Cache。首先，我应该先回忆",
+      "delta_text": "回忆",
+      "text_offset": 34,
+      "prompt_token_count": 13,
+      "status": "finished",
+      "finished": true,
+      "finish_reason": "length",
+      "error": null
+    }
+  ]
+}

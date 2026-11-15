@@ -154,7 +154,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | 3 | 7 | Hash/Radix 本地前缀缓存 | `feature/local-prefix-cache` | 已完成，PR #8 |
 | 4 | 8 | KV 容量、回收、抢占和重计算 | `feature/kv-lifecycle` | 已完成，PR #9 |
 | 5 | 9 | GPU 元数据和融合执行优化 | `feature/gpu-metadata-fusion` | 已完成，PR #10 |
-| 6 | 10 | 采样、流式生成和服务接口 | `feature/streaming-sampling` | 待开始 |
+| 6 | 10 | 采样、流式生成和服务接口 | `feature/streaming-sampling` | 已完成，PR #11 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
 | 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
@@ -276,6 +276,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ### 阶段 10：采样、流式生成和服务接口
 
+状态：**已完成开发、人工自审和验收**；[PR #11 开发与验收记录](pull_requests/0011-sampling-streaming.md)，全阶段通过一个功能 commit 交付。
+
 最终 commit：`feat: add sampling and streaming generation`
 
 目标：完善统一请求接口和交互式输出能力。
@@ -290,6 +292,11 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 - 统一离线 API、CLI 和服务适配层的输出协议。
 
 验收：流式和批量输出 token 一致；混合采样参数请求互不影响；取消可以及时回收 KV；服务层不会阻塞 Scheduler。
+
+验收结果：CPU 287 passed、69 skipped；GPU 355 passed、1 skipped。greedy 前后完整对照 72 组、新接口/过滤采样 16 组共 440 次稳态测量，另做 before/after/after/before 交错复测 100 次；输出、工作量、计时、KV 回收与源码指纹检查通过。性能变化和接口开销完整保留，不把功能增加计为吞吐优化。
+
+统一 SamplingParams、请求级 device RNG、同步流式、单所有者线程 AsyncEngine、有界队列和最小 ASGI JSON/NDJSON 已接入；CLI 支持流式 JSONL。真实 HTTP 的并发客户端/断连、独立 CLI 与 100 次混合采样异步请求验证通过。非法 admission 独立 REJECTED，实际执行错误继续沿用 fail/fence；详细契约、人工审阅、负面结果和原始数据见 PR #11 记录。
+
 
 ### 阶段 11：MoE 单卡模型后端
 

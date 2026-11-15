@@ -10,3 +10,4 @@
 | [#8](https://github.com/Mango03111/Mango-Infer/pull/8) | Local prefix cache backends and shared KV pages | Completed; one commit delivered through PR | [Prefix reuse, review and performance](0008-local-prefix-cache.md) |
 | [#9](https://github.com/Mango03111/Mango-Infer/pull/9) | KV capacity management, reclamation, preemption and recompute | Completed; one commit delivered through PR | [Capacity lifecycle and performance](0009-kv-lifecycle.md) |
 | [#10](https://github.com/Mango03111/Mango-Infer/pull/10) | GPU metadata reuse and fused normalization execution | Completed; one commit delivered through PR | [Optimization decisions, review and ablations](0010-gpu-execution.md) |
+| [#11](https://github.com/Mango03111/Mango-Infer/pull/11) | Sampling, synchronous/asynchronous streaming and ASGI service | Completed; one commit delivered through PR | [Contracts, review and measured overhead](0011-sampling-streaming.md) |

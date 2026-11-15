@@ -203,3 +203,67 @@ individual ablations, first-use costs and correctness limits.
 
 [PR #2 implementation and benchmark record](docs/development/pull_requests/0002-runtime-execution.md)
 contains the measured configuration, limitations and raw results.
+
+## Sampling and streaming
+
+Pass immutable `SamplingParams` through `Engine.submit`, `submit_tokens`,
+`generate` or `generate_stream`. Existing `max_new_tokens` and `temperature`
+keywords remain supported; conflicting duplicate values are rejected.
+
+```python
+from contextlib import closing
+from mango.engine import SamplingParams
+
+params = SamplingParams(max_new_tokens=64, temperature=0.8, top_k=20,
+                        top_p=0.9, min_p=0.05, seed=17)
+with closing(engine.generate_stream("请解释 KV Cache。", sampling_params=params)) as stream:
+    for chunk in stream:
+        print(chunk.text, chunk.finished)
+```
+
+Temperature zero keeps the existing greedy path. Positive-temperature requests
+filter temperature, top-k, min-p and top-p in that order on the device. A seed
+uses a request-local device RNG; unseeded requests use the global device RNG.
+`ignore_eos=True` continues until the length limit. Seeded draws skip intermediate
+chunked Prefill and recovery outputs. Cross-device numerical identity is not
+promised.
+
+`StreamOutput.text` is the complete decoded text. To reconstruct deltas, replace
+`tokens[chunk.token_offset:]` with `chunk.token_ids`, and replace
+`text[chunk.text_offset:]` with `chunk.delta_text`. Offsets handle incomplete byte
+tokens, tokenizer text rewrites and complete terminal snapshots. Closing a live
+iterator cancels its request and reclaims KV.
+
+Use `AsyncEngine.from_pretrained(args)` as an async context for concurrent
+streams. `await engine.submit(...)` returns an `AsyncStream`; consume it with
+`async for` and use `async with stream` to cancel on early exit. The model and
+all Engine operations run on one dedicated thread. Each stream has a bounded
+queue; a slow consumer cancels its own request instead of blocking other work.
+Do not access its underlying Engine from other threads.
+
+The CLI accepts `--top-k`, `--top-p`, `--min-p`, `--ignore-eos`, `--seed` and
+`--stream`. Streaming emits flushed JSON lines with the same output protocol.
+
+## Local generation service
+
+Install the optional `serve` extra and start one server worker:
+
+```bash
+uv pip install --python /home/antl/hyx/env/mangoinfer/bin/python -e '.[serve]'
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
+  /home/antl/hyx/env/mangoinfer/bin/python -m mango.entrypoints.service \
+  --model /home/antl/llm_model/Qwen3-0.6B --device cuda:0 \
+  --attention flash --fast-ops --cuda-graph --async-decode --max-batch-size 4
+```
+
+`mango-serve` is also available after installation. POST `/generate` accepts
+`{"prompt":"请解释 KV Cache。","stream":true,"sampling":{"max_new_tokens":32}}`.
+Responses are NDJSON when streaming, otherwise a complete JSON result.
+GET `/health` and `/metrics` expose readiness and Engine metrics. Disconnects
+cancel outstanding generation. This is a small local API with ASGI lifecycle
+management; OpenAI compatibility and production deployment features are outside
+its scope.
+
+[PR #11 contracts, review and measured overhead](docs/development/pull_requests/0011-sampling-streaming.md)
+documents filtering, seeds, text offsets, cancellation, backpressure, complete
+benchmark results and limitations.

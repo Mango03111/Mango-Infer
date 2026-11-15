@@ -1,0 +1,101 @@
+{
+  "all_checks_passed": true,
+  "source_sha256": "a343ecf9ad5c81ae670494ad45ef69af96c17179c2de1d563049d96e3bd791f8",
+  "execution_benchmark_sha256": "f0e8c758b33fac9d2749b23ec8c081dc31e2fc8f6235b3278e4305eb6abb0596",
+  "streaming_benchmark_sha256": "a687b86606afbc891828008f9f374039d32c937979fb66da176371cce4c7a8e0",
+  "baseline_revision": "ea07f01b36f5acce7ce78474b97b67addc2556d6",
+  "source_note": "After datasets retain their actual bootstrap revision and dirty flag. Sorted relative mango Python paths plus bytes hash to the recorded final-source fingerprint. Raw revision fields are not rewritten after the final commit amend.",
+  "cpu": {
+    "passed": 287,
+    "skipped": 69,
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. python -m pytest -q --disable-warnings"
+  },
+  "gpu": {
+    "passed": 355,
+    "skipped": 1,
+    "command": "CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MANGO_GPU_TESTS=1 PYTHONPATH=. python -m pytest -q --disable-warnings"
+  },
+  "benchmark": {
+    "greedy_before_groups": 36,
+    "greedy_after_groups": 36,
+    "interface_groups": 16,
+    "timed_trials": 440,
+    "interleaved_additional_trials": 100,
+    "interleaved_sequence": [
+      "before",
+      "after",
+      "after",
+      "before"
+    ]
+  },
+  "http": {
+    "transport": "real localhost HTTP/uvicorn",
+    "concurrent_clients": 2,
+    "disconnect_cancelled": true,
+    "terminal_KV_free_blocks": 32
+  },
+  "async_lifecycle": {
+    "requests": 100,
+    "greedy_requests": 50,
+    "filtered_requests": 50,
+    "history_limit": 4,
+    "free_blocks": 8,
+    "allocation_mib_range": [
+      1937.68359375,
+      1937.68359375
+    ]
+  },
+  "review": "Developer self-review and automated tests; no independent reviewer claimed",
+  "static_checks": {
+    "ruff": {
+      "command": "python -m ruff check <all changed Python files>",
+      "files": [
+        "benchmarks/end_to_end/compare_sampling.py",
+        "benchmarks/end_to_end/streaming.py",
+        "benchmarks/reports/pr-0011/reproduce-async-lifecycle.py",
+        "benchmarks/reports/pr-0011/reproduce-http-smoke.py",
+        "benchmarks/reports/pr-0011/reproduce-interleaved.py",
+        "mango/compute/runtime.py",
+        "mango/compute/sampling.py",
+        "mango/control/request.py",
+        "mango/engine/__init__.py",
+        "mango/engine/async_engine.py",
+        "mango/engine/engine.py",
+        "mango/engine/engine_core.py",
+        "mango/engine/output.py",
+        "mango/engine/stream.py",
+        "mango/engine/worker.py",
+        "mango/entrypoints/cli.py",
+        "mango/entrypoints/service.py",
+        "mango/models/tokenizer.py",
+        "mango/sampling.py",
+        "tests/integration/test_sampling_streaming_gpu.py",
+        "tests/unit/test_engine_core.py",
+        "tests/unit/test_sampling.py",
+        "tests/unit/test_sampling_benchmark.py",
+        "tests/unit/test_service.py",
+        "tests/unit/test_streaming.py"
+      ],
+      "passed": true
+    },
+    "compileall": {
+      "command": "python -m compileall -q mango benchmarks/end_to_end tests benchmarks/reports/pr-0011",
+      "passed": true
+    },
+    "wheel": {
+      "wheel": "mango_infer-0.1.0.dev0-py3-none-any.whl",
+      "required_modules": [
+        "mango/sampling.py",
+        "mango/compute/sampling.py",
+        "mango/engine/async_engine.py",
+        "mango/engine/stream.py",
+        "mango/entrypoints/service.py"
+      ],
+      "entrypoint": "mango-serve = mango.entrypoints.service:main",
+      "serve_extra": true
+    },
+    "entrypoint_help": "mango-serve --help",
+    "changed_document_links": true,
+    "changed_file_naming": true
+  }
+}

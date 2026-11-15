@@ -7,6 +7,12 @@ import time
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from mango.sampling import SamplingParams, resolve_sampling
+
+
+class RequestValidationError(ValueError):
+    """Invalid request data detected before Runtime admission mutates state."""
+
 
 class RequestStatus(StrEnum):
     """States shared by the scheduler and the PD coordinator."""
@@ -30,8 +36,8 @@ class Request:
 
     request_id: str
     prompt: str
-    max_new_tokens: int = 16
-    temperature: float = 0.0
+    max_new_tokens: int | None = None
+    temperature: float | None = None
     status: RequestStatus = RequestStatus.WAITING
     prompt_token_ids: tuple[int, ...] = ()
     generated_token_ids: list[int] = field(default_factory=list)
@@ -41,7 +47,15 @@ class Request:
     max_wait_seconds: float | None = None
     submitted_at: float = field(default_factory=time.perf_counter)
 
+    finish_reason: str | None = None
+    sampling_params: SamplingParams | None = None
+
     def __post_init__(self) -> None:
+        self.sampling_params = resolve_sampling(
+            self.sampling_params, max_new_tokens=self.max_new_tokens, temperature=self.temperature
+        )
+        self.max_new_tokens = self.sampling_params.max_new_tokens
+        self.temperature = self.sampling_params.temperature
         if self.deadline is not None and not math.isfinite(self.deadline):
             raise ValueError("deadline must be finite")
         if self.max_wait_seconds is not None and (

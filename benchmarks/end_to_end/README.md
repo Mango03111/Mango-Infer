@@ -194,3 +194,37 @@ reclamation before producing a comparison.
 [PR #10](../../docs/development/pull_requests/0010-gpu-execution.md) provides the
 complete retained/rejected decision log and benchmark results. The raw records
 are under [`../reports/pr-0010/`](../reports/pr-0010/).
+
+## Sampling and streaming overhead
+
+`streaming.py` compares offline generation, synchronous streaming, AsyncEngine
+and in-process ASGI streaming for the same templated Chinese prompt and fixed
+32-token outputs. Both greedy and seeded filtered policies are measured. Default
+modes are graph/combined, with one initial trial, one warmup and five timed
+repeats. Initialization is excluded. Stream timing includes per-update decoding
+and consumer handling; ASGI timing also includes JSON/NDJSON, without TCP or HTTP
+parser costs. The output token/text hashes must match offline for each policy.
+
+```bash
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
+  /home/antl/hyx/env/mangoinfer/bin/python benchmarks/end_to_end/streaming.py \
+  --model /home/antl/llm_model/Qwen3-0.6B --out /tmp/streaming.json
+```
+
+To check regressions on the existing greedy path, run the identical
+`execution.py --variant all --modes eager flash fast graph compile combined`
+from the clean preceding checkout and the new checkout. Both must retain the
+preceding optimization flags. Do not use `--variant baseline`, which disables
+features already present in the preceding implementation.
+
+```bash
+PYTHONPATH=. python benchmarks/end_to_end/compare_sampling.py \
+  --before /tmp/before-execution.json --after /tmp/after-execution.json \
+  --interfaces /tmp/streaming.json --out /tmp/comparison.json
+```
+
+The check verifies environment, workload, output, actual work, timing arithmetic,
+medians, KV reclamation and common current-source fingerprints. New interface
+costs are compared with current offline generation, rather than fabricating an
+older streaming baseline. [PR #11](../../docs/development/pull_requests/0011-sampling-streaming.md)
+records all results and the real HTTP smoke separately.

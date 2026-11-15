@@ -1,0 +1,182 @@
+"""Small ASGI JSON/NDJSON generation service using AsyncEngine."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from contextlib import suppress
+
+from mango.sampling import SamplingParams
+
+
+class GenerationService:
+    """POST /generate, GET /health and GET /metrics; no OpenAI API emulation.
+
+    ASGI lifespan owns the supplied AsyncEngine. Each HTTP connection observes
+    disconnects concurrently with submission/generation/sending. No socket or
+    model work runs in the scheduler's owner thread.
+    """
+
+    def __init__(self, engine, *, max_body_bytes=65536):
+        self.engine = engine
+        self.max_body_bytes = max_body_bytes
+
+    @staticmethod
+    async def _json(send, status, payload):
+        await send(
+            {
+                "type": "http.response.start",
+                "status": status,
+                "headers": [(b"content-type", b"application/json; charset=utf-8")],
+            }
+        )
+        await send(
+            {
+                "type": "http.response.body",
+                "body": json.dumps(payload, ensure_ascii=False).encode(),
+                "more_body": False,
+            }
+        )
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "lifespan":
+            while True:
+                event = await receive()
+                if event["type"] == "lifespan.startup":
+                    try:
+                        await self.engine.start()
+                        await send({"type": "lifespan.startup.complete"})
+                    except Exception as exc:  # noqa: BLE001 - report ASGI startup failure
+                        await send({"type": "lifespan.startup.failed", "message": str(exc)})
+                        return
+                elif event["type"] == "lifespan.shutdown":
+                    await self.engine.aclose()
+                    await send({"type": "lifespan.shutdown.complete"})
+                    return
+        if scope["type"] != "http":
+            return
+        method, path = scope["method"], scope["path"]
+        if (method, path) == ("GET", "/health"):
+            await self._json(
+                send,
+                200 if self.engine.is_ready else 503,
+                {"status": "ok" if self.engine.is_ready else "unavailable"},
+            )
+            return
+        if (method, path) == ("GET", "/metrics"):
+            await self._json(send, 200, await self.engine.metrics())
+            return
+        if (method, path) != ("POST", "/generate"):
+            await self._json(send, 404, {"error": "unknown endpoint"})
+            return
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            body.extend(message.get("body", b""))
+            if len(body) > self.max_body_bytes:
+                await self._json(send, 413, {"error": "request body too large"})
+                return
+            if not message.get("more_body", False):
+                break
+        try:
+            payload = json.loads(body)
+            if not isinstance(payload, dict) or set(payload) - {"prompt", "sampling", "stream"}:
+                raise ValueError("expected prompt, sampling and optional stream fields")
+            prompt = payload["prompt"]
+            if not isinstance(prompt, str) or not prompt:
+                raise ValueError("prompt must be a non-empty string")
+            streaming = payload.get("stream", False)
+            if type(streaming) is not bool:
+                raise ValueError("stream must be a boolean")
+            params = SamplingParams(**payload.get("sampling", {}))
+        except (ValueError, TypeError, KeyError) as exc:
+            await self._json(send, 400, {"error": str(exc)})
+            return
+
+        async def disconnected():
+            while (await receive())["type"] != "http.disconnect":
+                pass
+
+        async def produce():
+            try:
+                stream = await self.engine.submit(prompt, sampling_params=params)
+            except RuntimeError as exc:
+                await self._json(send, 503, {"error": str(exc)})
+                return
+            try:
+                if streaming:
+                    await send(
+                        {
+                            "type": "http.response.start",
+                            "status": 200,
+                            "headers": [(b"content-type", b"application/x-ndjson")],
+                        }
+                    )
+                tokens = []
+                async for chunk in stream:
+                    tokens[chunk.token_offset :] = chunk.token_ids
+                    if streaming:
+                        await send(
+                            {
+                                "type": "http.response.body",
+                                "body": (
+                                    json.dumps(chunk.to_dict(), ensure_ascii=False) + "\n"
+                                ).encode(),
+                                "more_body": not chunk.finished,
+                            }
+                        )
+                    elif chunk.finished:
+                        result = chunk.to_dict()
+                        result["token_ids"] = tokens
+                        result["token_offset"] = 0
+                        result["text_offset"] = 0
+                        result["delta_text"] = chunk.text
+                        await self._json(send, 200, result)
+            finally:
+                await stream.aclose()
+
+        producer = asyncio.create_task(produce())
+        watcher = asyncio.create_task(disconnected())
+        try:
+            done, _ = await asyncio.wait((producer, watcher), return_when=asyncio.FIRST_COMPLETED)
+            if producer in done:
+                await producer
+        finally:
+            for task in (producer, watcher):
+                if not task.done():
+                    task.cancel()
+            for task in (producer, watcher):
+                with suppress(asyncio.CancelledError):
+                    await task
+
+
+def main(argv=None):
+    """Run the optional HTTP server using the same runtime flags as the CLI."""
+    from mango.engine import AsyncEngine
+    from mango.entrypoints.cli import _engine_args, build_parser
+
+    parser = build_parser()
+    parser.prog = "mango-serve"
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--max-requests", type=int, default=128)
+    parser.add_argument("--stream-buffer-size", type=int, default=64)
+    args = parser.parse_args(argv)
+    if not args.model:
+        parser.error("--model is required")
+    try:
+        import uvicorn
+    except ImportError:
+        parser.error("install the 'serve' extra to run HTTP: uv pip install -e '.[serve]'")
+    engine = AsyncEngine.from_pretrained(
+        _engine_args(args),
+        max_requests=args.max_requests,
+        stream_buffer_size=args.stream_buffer_size,
+    )
+    uvicorn.run(GenerationService(engine), host=args.host, port=args.port, lifespan="on")
+
+
+if __name__ == "__main__":
+    main()
