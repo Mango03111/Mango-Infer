@@ -1,0 +1,11 @@
+{
+  "client_text": true,
+  "client_legacy": true,
+  "client_jsonl": true,
+  "cli_text": true,
+  "cli_jsonl": true,
+  "cli_legacy-jsonl": true,
+  "port": 35995,
+  "tokens": 32,
+  "all_match_full_json": true
+}

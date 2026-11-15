@@ -1,6 +1,8 @@
 import asyncio
 import json
 
+import pytest
+
 from mango.engine import AsyncEngine
 from mango.entrypoints.service import GenerationService
 from tests.unit.test_streaming import make_engine
@@ -116,7 +118,8 @@ def test_disconnect_before_submit_and_lifespan(tiny_dense_runner):
     asyncio.run(asyncio.wait_for(run(), 10))
 
 
-def test_slow_http_sender_does_not_block_other_requests(tiny_dense_runner):
+@pytest.mark.parametrize("interval", [1, 4])
+def test_slow_http_sender_does_not_block_other_requests(tiny_dense_runner, interval):
     async def run():
         async with AsyncEngine(
             lambda: make_engine(tiny_dense_runner), stream_buffer_size=2
@@ -130,6 +133,7 @@ def test_slow_http_sender_does_not_block_other_requests(tiny_dense_runner):
                         {
                             "prompt": "slow network",
                             "stream": True,
+                            "stream_options": {"interval": interval},
                             "sampling": {"max_new_tokens": 16},
                         }
                     ).encode(),
@@ -184,3 +188,46 @@ def test_out_of_context_request_is_rejected_without_poisoning_other_streams(tiny
             assert metrics["kv_free_blocks"] == 32
 
     asyncio.run(asyncio.wait_for(run(), 10))
+
+
+def test_stream_versions_and_intervals_match_full_result(tiny_dense_runner):
+    async def run():
+        async with AsyncEngine(lambda: make_engine(tiny_dense_runner)) as engine:
+            app = GenerationService(engine)
+            payload = {
+                "prompt": "hello", "sampling": {"max_new_tokens": 10, "ignore_eos": True},
+            }
+            expected = json.loads((await request(app, payload))[-1]["body"])
+            for format in ("delta", "legacy"):
+                for interval in (1, 4, 100):
+                    messages = await request(app, {
+                        **payload, "stream": True,
+                        "stream_options": {"format": format, "interval": interval},
+                    })
+                    headers = dict(messages[0]["headers"])
+                    assert headers[b"x-mango-stream-version"] == (
+                        b"1" if format == "legacy" else b"2"
+                    )
+                    events = [json.loads(m["body"]) for m in messages[1:]]
+                    tokens, text = [], ""
+                    for event in events:
+                        assert ("text" in event) == (format == "legacy")
+                        if format == "delta":
+                            assert event["version"] == 2
+                        tokens[event["token_offset"]:] = event["token_ids"]
+                        text = text[:event["text_offset"]] + event["delta_text"]
+                    assert tokens == expected["token_ids"] and text == expected["text"]
+                    assert events[0]["token_ids"] == tokens[:1]
+                    assert sum(e["finished"] for e in events) == 1
+                    if interval == 100:
+                        assert len(events) == 2
+            for options in ({"format": "sse"}, {"interval": 0}, {"interval": True},
+                            {"interval": 1.2}, {"unknown": 1}, None, []):
+                response = await request(app, {
+                    **payload, "stream": True, "stream_options": options,
+                })
+                assert response[0]["status"] == 400
+            assert (await request(app, {**payload, "stream_options": {}}))[0]["status"] == 400
+            assert (await engine.metrics())["kv_free_blocks"] == 32
+
+    asyncio.run(asyncio.wait_for(run(), 15))

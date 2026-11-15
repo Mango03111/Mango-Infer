@@ -5,9 +5,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from contextlib import closing
 
 from mango import __version__
 from mango.engine import Engine, EngineArgs, SamplingParams
+from mango.engine.stream import StreamCoalescer
+from mango.entrypoints.streaming import TextRenderer, TextRewriteError, encode_event
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,7 +29,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--min-p", type=float, default=0.0)
     parser.add_argument("--ignore-eos", action="store_true")
     parser.add_argument("--seed", type=int)
-    parser.add_argument("--stream", action="store_true", help="emit incremental JSON lines")
+    parser.add_argument("--stream", action="store_true", help="stream generation updates")
+    parser.add_argument(
+        "--stream-format", choices=["text", "jsonl", "legacy-jsonl"], default="legacy-jsonl",
+        help="text for terminals, versioned jsonl, or compatible legacy-jsonl (default)",
+    )
+    parser.add_argument("--stream-interval", type=int, default=1, help="tokens per update after first")
     parser.add_argument("--max-batch-size", type=int, default=1)
     parser.add_argument("--context-length", type=int, default=2048)
     parser.add_argument("--block-size", type=int, default=256)
@@ -90,6 +98,10 @@ def main(argv: list[str] | None = None) -> int:
             parser.print_help()
             return 0
         parser.error("--model is required for inference")
+    if args.stream_interval < 1:
+        parser.error("--stream-interval must be positive")
+    if args.stream and args.as_json:
+        parser.error("--json and --stream are mutually exclusive")
     try:
         sampling = SamplingParams(
             args.max_new_tokens,
@@ -105,8 +117,25 @@ def main(argv: list[str] | None = None) -> int:
     engine = Engine.from_pretrained(_engine_args(args))
     try:
         if args.stream:
-            for chunk in engine.generate_stream(args.prompt, sampling_params=sampling):
-                print(json.dumps(chunk.to_dict(), ensure_ascii=False), flush=True)
+            coalescer = StreamCoalescer(args.stream_interval)
+            renderer = TextRenderer(sys.stdout)
+            with closing(engine.generate_stream(args.prompt, sampling_params=sampling)) as stream:
+                for update in stream:
+                    chunk = coalescer.push(update)
+                    if chunk is None:
+                        continue
+                    if args.stream_format == "text":
+                        renderer.update(chunk.text, finished=chunk.finished)
+                    else:
+                        format = "legacy" if args.stream_format == "legacy-jsonl" else "delta"
+                        sys.stdout.write(encode_event(chunk, format=format))
+                        sys.stdout.flush()
+                    if chunk.finished and chunk.status != "finished":
+                        print(
+                            f"generation ended: {chunk.finish_reason}: {chunk.error}",
+                            file=sys.stderr,
+                        )
+                        return 1
             return 0
         output = engine.generate(
             args.prompt,
@@ -127,6 +156,9 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(output.text)
             print(json.dumps(payload["metrics"], ensure_ascii=False))
+    except TextRewriteError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     finally:
         engine.close()
     return 0

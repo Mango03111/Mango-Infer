@@ -6,6 +6,8 @@ import asyncio
 import json
 from contextlib import suppress
 
+from mango.engine.stream import StreamCoalescer
+from mango.entrypoints.streaming import StreamOptions, encode_event
 from mango.sampling import SamplingParams
 
 
@@ -82,14 +84,19 @@ class GenerationService:
                 break
         try:
             payload = json.loads(body)
-            if not isinstance(payload, dict) or set(payload) - {"prompt", "sampling", "stream"}:
-                raise ValueError("expected prompt, sampling and optional stream fields")
+            if not isinstance(payload, dict) or set(payload) - {
+                "prompt", "sampling", "stream", "stream_options"
+            }:
+                raise ValueError("expected prompt, sampling, stream and optional stream_options fields")
             prompt = payload["prompt"]
             if not isinstance(prompt, str) or not prompt:
                 raise ValueError("prompt must be a non-empty string")
             streaming = payload.get("stream", False)
             if type(streaming) is not bool:
                 raise ValueError("stream must be a boolean")
+            if "stream_options" in payload and not streaming:
+                raise ValueError("stream_options requires stream=true")
+            options = StreamOptions(**payload.get("stream_options", {}))
             params = SamplingParams(**payload.get("sampling", {}))
         except (ValueError, TypeError, KeyError) as exc:
             await self._json(send, 400, {"error": str(exc)})
@@ -111,19 +118,24 @@ class GenerationService:
                         {
                             "type": "http.response.start",
                             "status": 200,
-                            "headers": [(b"content-type", b"application/x-ndjson")],
+                            "headers": [
+                                (b"content-type", b"application/x-ndjson; charset=utf-8"),
+                                (b"x-mango-stream-version", str(options.version).encode()),
+                            ],
                         }
                     )
+                coalescer = StreamCoalescer(options.interval)
                 tokens = []
                 async for chunk in stream:
                     tokens[chunk.token_offset :] = chunk.token_ids
                     if streaming:
+                        chunk = coalescer.push(chunk)
+                        if chunk is None:
+                            continue
                         await send(
                             {
                                 "type": "http.response.body",
-                                "body": (
-                                    json.dumps(chunk.to_dict(), ensure_ascii=False) + "\n"
-                                ).encode(),
+                                "body": encode_event(chunk, format=options.format).encode(),
                                 "more_body": not chunk.finished,
                             }
                         )

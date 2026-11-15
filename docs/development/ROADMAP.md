@@ -29,6 +29,7 @@ Mango-Infer 当前首先面向单卡 Qwen3 推理，并逐步扩展到 MoE、多
   → KV 容量管理
   → GPU 执行优化
   → 采样和流式输出
+  → 在线接口、日志、指标与容器部署（10.1～10.5）
   → MoE
   → TP / PP / DP
   → FP8 / NVFP4
@@ -145,7 +146,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ## 后续开发阶段
 
-下表中的阶段 5～14 对应“当前缺口表”的相对阶段 1～10。这样既保留历史阶段 0～4，也避免阶段编号重复。
+下表中的整数阶段 5～14 对应“当前缺口表”的相对阶段 1～10。阶段 10 与阶段 11 之间插入 10.1～10.5 五个在线服务小阶段，历史阶段和 MoE 等后续整数阶段不重新编号。五个小阶段分别创建分支和 Draft PR，各以一个最终功能 commit 合入，共五个 PR、五个最终功能 commit。
 
 | 当前缺口表阶段 | 全局阶段 | 主题 | 分支 | 状态 |
 |---:|---:|---|---|---|
@@ -155,6 +156,11 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | 4 | 8 | KV 容量、回收、抢占和重计算 | `feature/kv-lifecycle` | 已完成，PR #9 |
 | 5 | 9 | GPU 元数据和融合执行优化 | `feature/gpu-metadata-fusion` | 已完成，PR #10 |
 | 6 | 10 | 采样、流式生成和服务接口 | `feature/streaming-sampling` | 已完成，PR #11 |
+| — | 10.1 | 流式输出与终端体验 | `feature/stream-output` | 已完成，PR #12 |
+| — | 10.2 | 标准在线接口与对话输入 | `feature/openai-serving` | 待开始 |
+| — | 10.3 | 统一日志与请求触发的在线统计 | `feature/service-logging` | 待开始 |
+| — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 待开始 |
+| — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 待开始 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
 | 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
@@ -298,6 +304,186 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 统一 SamplingParams、请求级 device RNG、同步流式、单所有者线程 AsyncEngine、有界队列和最小 ASGI JSON/NDJSON 已接入；CLI 支持流式 JSONL。真实 HTTP 的并发客户端/断连、独立 CLI 与 100 次混合采样异步请求验证通过。非法 admission 独立 REJECTED，实际执行错误继续沿用 fail/fence；详细契约、人工审阅、负面结果和原始数据见 PR #11 记录。
 
 
+### 阶段 10.1～10.5：在线服务能力补充计划
+
+状态：**阶段 10.1 已完成（PR #12），10.2～10.5 待实施**。完成五个小阶段后继续阶段 11 的 MoE 单卡模型后端。
+
+目标：在现有单卡 Engine、采样、AsyncEngine 和本地缓存基础上，完善在线调用、流式阅读、请求诊断、在线观测和容器启动。功能参考 vLLM 的常用文本服务接口、增量流式、日志、指标与容器部署方式；实施时在各 PR 记录中注明具体参考版本或 commit、采用内容和适配边界。
+
+目录遵循 [仓库与架构规划](../../ARCHITECTURE_PLAN.md)：
+
+| 位置 | 本轮职责 |
+|---|---|
+| `mango/entrypoints/cli.py` | 命令入口、参数与终端输出 |
+| `mango/entrypoints/api_server.py` | 共用 ASGI 应用、服务生命周期与入口组装 |
+| `mango/entrypoints/openai/` | 文本服务协议、请求校验、完整响应与 SSE 适配 |
+| `mango/engine/` | 统一输入、生成、取消和内部流式状态 |
+| `mango/models/tokenizer.py` | 对话模板、模板参数和分词语义 |
+| `mango/utils/logging.py` | 日志配置、级别、格式及输出通道 |
+| `mango/observability/` | 指标口径、请求事件、统计快照和周期摘要 |
+| `configs/serving/` | 服务启动配置与本机示例 |
+| `examples/serving/` | 文本流、HTTP 与标准客户端示例 |
+| `benchmarks/end_to_end/`、`benchmarks/throughput/` | 真实 HTTP、并发及接口开销对比 |
+| `docker/`、`scripts/` | 运行/开发镜像、Compose 与启动辅助 |
+| `tests/unit/`、`tests/integration/`、`tests/e2e/` | 协议、生命周期、真实模型与部署验证 |
+
+以上是逐阶段落地的目标位置，不一次性创建占位实现。HTTP 协议类型限制在 entrypoints；日志和指标不反向决定 Scheduler 的调度策略，沿用既有控制面与计算面边界。
+
+五个小阶段共同执行既定贡献流程：从最新 master 创建独立分支和 Draft PR；开发、审阅、正确性和性能验收后，整理为一个最终功能 commit；在同一 commit 更新本文状态、PR 索引及 `docs/development/pull_requests/` 下的 PR 编号记录；原始结果存入 `benchmarks/reports/`。实际 PR 编号以创建结果为准，不预占编号。
+
+从 10.1 起固定最小真实 HTTP 对照负载，逐阶段比较上一主分支与当前实现；10.4 再扩展为通用压测工具。每阶段记录功能、采用/未采用方案、使用方式、基线、输出与资源正确性、收益、开销和已知限制。接口功能按正确性和需求验收；性能优化必须有测量依据，未证明有效的优化原型不加入最终实现，不将功能增加计为吞吐提升。
+
+### 阶段 10.1：流式输出与终端体验
+
+状态：**已完成开发、自审和验收**；[PR #12 特性、兼容与真实 HTTP 对照](pull_requests/0012-stream-output.md)。通过一个最终功能 commit 交付。
+
+分支：`feature/stream-output`
+
+最终 commit：`feat: improve streaming output and terminal rendering`
+
+目标：让终端能直接阅读逐步生成的回答，并减少流式响应重复携带历史文本的成本。
+
+工作内容：
+
+- 分离内部 StreamOutput 状态与对外传输对象；内部可保留完整文本和替换 offset，对外默认传递精简增量，避免每块重发累计全文。
+- 为现有 NDJSON 提供明确的协议版本或兼容选项，给出旧客户端迁移方式；不静默改变字段含义。
+- CLI 提供明确的文本流与 JSONL 模式；文本模式渲染正文，JSONL 模式保留机器可解析事件，日志与结果分通道。
+- 提供可配置的 token 合并发送策略，说明首块、合并块与最终 flush 规则，比较响应块数量、带宽、TTFT 和延迟。
+- 明确可回写 offset 的 NDJSON 与只能追加正文的 SSE 的边界；完整终态快照不得直接作为新的追加正文发送。慢消费者的重置或错误结束按协议处理，不造成重复输出。
+- 覆盖中文未完成字节、特殊 token、文本回写、空增量、最后一块 flush、单次终态、提前取消与背压。
+- 测量反复 decode 完整生成序列的 CPU 成本；仅在稳定前缀、输出正确性和长输出基准证明收益后保留增量解码优化。
+- 增加 `examples/serving/` 客户端示例和最小真实 HTTP 对照，供后续阶段持续使用。
+
+主要位置：`mango/engine/stream.py`、`mango/entrypoints/cli.py`、服务输出适配与 `examples/serving/`。
+
+验收：流式重建与同参数完整生成的 token/text 一致；Unicode、回写和慢消费者场景无重复或丢失；CLI 可直接阅读且 JSONL 可解析；真实 HTTP 记录响应字节、块数量、CPU 开销、TTFT 和完成延迟；比较短/长输出及不同合并粒度。协议压缩效果与模型执行吞吐分开报告。
+
+### 阶段 10.2：标准在线接口与对话输入
+
+状态：**待开始**
+
+分支：`feature/openai-serving`
+
+最终 commit：`feat: add compatible text generation endpoints`
+
+目标：提供定义明确的常用文本服务兼容子集，统一对话、模板、采样、完整响应和 SSE。
+
+工作内容：
+
+- 在 `mango/entrypoints/openai/` 实现 `/v1/models`、`/v1/chat/completions`、`/v1/completions`，支持完整响应和 SSE、结束事件及错误事件。
+- 支持 system/user/assistant 文本 messages，通过统一输入处理接口渲染 chat template；多轮上下文由客户端提供，原始 completion prompt 保持原始文本语义，避免重复套模板。
+- 增加服务模型别名、请求 ID、usage、finish reason，以及已有 SamplingParams 的协议映射；明确默认值、参数覆盖及不支持字段的错误。
+- 提供服务默认及请求级 thinking 配置，向 tokenizer 传递模板参数；本机 Qwen3 示例明确提供关闭 thinking 的用法。为 Qwen3 定义思考内容与正文的解析边界，覆盖跨块标签，不将未实现的其他解析器宣称为已支持。
+- 增加 stop、stop_token_ids，处理跨响应块停止条件及最终 usage，避免将停止字符串提前泄漏到不可回写的 SSE 正文。
+- 规范非法模型、上下文超限、容量拒绝、执行失败和超时；响应头发送前使用明确 HTTP 错误，开流后使用协议内错误并只终止一次。
+- 首期限定纯文本、单候选 n=1，明确拒绝未实现的多候选、多模态和工具调用能力，提供兼容范围表。
+- 拆分服务解析器与离线 CLI；服务默认生成参数和运行时配置分开，消除接受但不起作用的离线参数，保留现有入口的明确兼容路径。
+- 沿用 Engine 所有者线程、取消与回收契约；协议转换不直接访问跨线程 Runtime 状态。
+
+主要位置：`mango/entrypoints/api_server.py`、`mango/entrypoints/openai/api_server.py`、`mango/entrypoints/openai/protocol.py`、Engine 统一输入接口与 `mango/models/tokenizer.py`。
+
+验收：标准客户端的完整与流式文本调用通过；messages、原始 completion、模板参数、thinking、停止条件及 usage 有正确性覆盖；错误及断连不影响其他请求；SSE 无完整快照重复追加；同输入模板、采样和输出条件下测量协议适配开销。
+
+### 阶段 10.3：统一日志与请求触发的在线统计
+
+状态：**待开始**
+
+分支：`feature/service-logging`
+
+最终 commit：`feat: add structured serving logs`
+
+目标：使启动配置、请求行为和在线负载可以直接从日志判断；在线指标日志只在生成请求触发的活动期间输出。
+
+工作内容：
+
+- 在 `mango/utils/logging.py` 统一文本/JSON 格式、级别、访问日志和请求日志开关；Uvicorn、模型加载及依赖库提示使用清晰通道，不污染 CLI JSON/JSONL。
+- 启动日志记录模型、dtype、物理/逻辑设备映射、实际 Attention/Graph/compile 配置、KV 容量、监听地址和后端回退；保留必要的版本不匹配及加载失败诊断。
+- 贯通 HTTP 与 Engine 的请求标识，记录接收、完成、取消、拒绝、超时及失败事件；结束摘要包含输入/输出 token、耗时、结束原因和缓存命中。默认关闭正文日志，显式开启时支持截断。
+- 在 `mango/observability/` 建立统计数据源与 CPU 快照，供请求日志、周期统计和 10.4 的指标导出共用；各层不得另起一套矛盾计数。
+- 提供在线周期统计开关和可配置间隔，计划默认 1 秒；默认不逐 token 打日志，不新增 GPU 同步或逐 token GPU→CPU 拷贝。
+
+**请求触发与静默规则（必须验收）：**
+
+```text
+启动完成、尚无生成请求：IDLE，不输出在线指标
+  → 有效生成请求登记：输出首条统计，进入 ACTIVE
+  → 存在待提交、待准入、排队或运行的生成请求：按统计间隔输出
+  → 最后一个请求进入终态：输出最终汇总，回到 IDLE
+  → 下一个有效生成请求登记：开启新的活动窗口
+```
+
+- 模型加载、启动配置、访问与异常日志按各自设置保留；本规则限制的是在线指标统计行，不要求屏蔽正常启动和错误诊断。
+- 启动后不打印周期性零负载行；`/health`、`/metrics`、模型列表、无效路径以及校验未通过的请求不激活在线统计。
+- 活动边界以已登记生成请求的生命周期为准，覆盖等待提交、准入和调度；不能用 TCP 连接数或缓存驻留判断服务仍在推理。
+- 最后一个请求结束时及时 flush 活动窗口的完成数、吞吐、缓存等统计；无论正常完成、取消、拒绝、超时或失败，终态只计一次。短于一个周期的请求也必须有最终统计，不漏掉整次请求。
+- 进入 IDLE 后停止在线指标输出，统计任务等待新请求；不周期打印全零记录。下次请求到来时重新计算活动窗口吞吐，避免把两轮之间的空闲时长混入当前吞吐。
+- 窗口计数重置不清空进程累计指标、前缀缓存或模型状态；请求在最后一次汇总附近到来时，不丢事件、不重复统计、不出现多个并行统计循环。
+- 活动期间关闭服务时输出一次最终汇总并停止任务；从未收到生成请求的服务关闭时不额外生成在线统计记录。
+
+**在线统计字段与口径：**
+
+| 字段 | 口径 |
+|---|---|
+| Running / Waiting | 来自调度状态，明确待提交、待准入与 Runtime 等待队列的边界，避免遗漏或重复计数 |
+| Prompt throughput | 窗口内实际 Prefill 计算量除以窗口时长；缓存复用和重计算分别说明 |
+| Generation throughput | 窗口内已提交的生成 token 数除以窗口时长，不用字符数或未提交的异步候选替代 |
+| Finished / Failed / Cancelled / Timed out / Rejected | 分别记录窗口增量和进程累计值，含超时在内的终态不得重复计数 |
+| KV usage | 区分活跃请求占用与包含前缀缓存驻留的占用，记录容量与水位 |
+| Prefix cache hit rate | 命中 token / 查询 token，提供窗口值和累计值；禁用显示 disabled，无查询窗口显示 N/A，不平均各请求命中率 |
+| Preemptions / Recomputed tokens | 记录窗口增量和累计值，反映容量压力与重计算 |
+
+主要位置：`mango/utils/logging.py`、`mango/observability/`、服务与 Engine 生命周期事件。
+
+验收：使用可控时钟和捕获日志验证“无请求静默 → 请求触发 → 活动期间周期输出 → 最终汇总 → 空闲静默 → 再次触发”；覆盖极短请求、多个重叠请求、仅健康检查、无效请求、各终态和退出竞态。日志与指标数据一致、请求终态只记录一次、结果通道可解析；比较关闭日志、默认日志与 JSON 日志的真实 HTTP 开销。
+
+### 阶段 10.4：在线指标与真实 HTTP benchmark
+
+状态：**待开始**
+
+分支：`feature/serving-observability`
+
+最终 commit：`feat: add serving metrics and online benchmarks`
+
+目标：在 10.3 的统一数据源上完善可导出指标、在线延迟统计和真实网络对照工具，不重复实现周期日志。
+
+工作内容：
+
+- 在 `mango/observability/metrics.py` 统一 Counter、Gauge、Histogram，覆盖请求终态、运行/等待数量、输入/输出 token、KV 使用、缓存命中、抢占和重计算。
+- 增加排队时间、TTFT、完成延迟和 TPOT 等统计，明确服务端与客户端、首个生成 token 与首段可见正文的边界；thinking、停止条件和合并发送不得混淆口径。
+- 提供 Prometheus 导出，现有 JSON 指标通过明确兼容入口保留；导出和抓取不激活在线统计日志。
+- 使用有界聚合与快照，日志和导出共享计数；请求 ID 用于日志，不作为指标标签；取样不得阻塞调度或新增 GPU 同步。
+- 将 10.1 的最小真实 HTTP 对照扩展为通用工具，覆盖原生/标准接口、完整/流式、并发与请求到达率、长短输入输出、冷暖前缀、慢消费者、断连及超载。
+- 同时记录响应字节、响应块数量、实际 token 数和失败原因；区分块间隔与 token 间隔，不把多 token 合并块的间隔直接当成逐 token ITL。
+- 报告 req/s、输出 tok/s、TTFT/TPOT/完成延迟分布及样本量；冷启动、预热和稳态分别记录，不用少量 trial 冒充可靠的 tail latency。
+
+主要位置：`mango/observability/metrics.py`、`benchmarks/end_to_end/`、`benchmarks/throughput/` 及对应测试。
+
+验收：客户端重建、统计算术与计数正确，结束后请求历史有界且 KV 正确回收；Prometheus 抓取与请求触发日志相互独立；按相同配置比较指标关闭/开启及上一版本的真实 HTTP 表现，保留负面结果和原始数据。
+
+### 阶段 10.5：统一启动配置与 Docker 部署
+
+状态：**待开始**
+
+分支：`feature/docker-serving`
+
+最终 commit：`feat: add reproducible container serving`
+
+目标：提供可复现的本机与容器启动方式，让端口、GPU、模型、日志和统计行为可配置且一致。
+
+工作内容：
+
+- 提供统一服务启动命令和 `configs/serving/` 示例，明确默认值、配置文件、CLI 的覆盖关系及请求参数边界；保留既有命令的明确兼容路径。
+- 配置模型、设备、端口、运行时、日志级别/格式、在线统计开关/间隔及可选预热；启动时校验并打印实际生效配置。
+- 构建 Mango-Infer 运行与开发镜像，固定经过验证的 Python、CUDA、PyTorch、FlashInfer 等依赖组合，记录依赖和镜像信息。
+- 实现 `docker/Dockerfile`、`docker/Dockerfile.dev`、`docker/compose.yaml` 及根 `.dockerignore`；排除模型权重、本地虚拟环境、缓存和无关实验文件。
+- 权重通过只读挂载使用，编译/模型工具缓存分别持久化；GPU、宿主机端口和模型位置可配置。本机示例使用物理 GPU 2、宿主机端口 8003，明确容器内逻辑设备与监听地址。
+- 增加健康与就绪检查、可选预热、信号转发、SIGTERM 优雅退出和在途请求清理；避免容器停止后遗留模型进程。
+- 提供启动、日志查看、停止及开发挂载说明；Docker 保持 10.3 的请求触发统计规则，不因健康检查周期性输出空载在线指标。
+
+主要位置：`docker/`、`configs/serving/`、`scripts/` 和服务入口。
+
+验收：镜像可构建、指定 GPU 隔离有效、权重挂载与离线本地加载可用，完整/流式接口和请求触发日志通过，停止后无残留进程和请求资源。记录首次启动、缓存后启动及稳态性能，在相同软件、模型、模板和推理配置下比较宿主机/容器，不能直接将容器化视为性能提升。
+
 ### 阶段 11：MoE 单卡模型后端
 
 最终 commit：`feat: add mixture of experts model backend`
@@ -394,7 +580,13 @@ KV_READY
 | 抢占、重计算、显存预算 | 阶段 8 |
 | GPU 元数据更新和融合算子 | 阶段 9 |
 | top-k/top-p/min-p 采样 | 阶段 10 |
-| 流式生成和服务接口 | 阶段 10 |
+| 基础流式生成和服务接口 | 阶段 10 |
+| 精简增量流式、终端渲染与发送粒度 | 阶段 10.1 |
+| 标准文本接口、messages、thinking 与停止条件 | 阶段 10.2 |
+| 服务参数拆分与规范错误响应 | 阶段 10.2 |
+| 统一日志、请求诊断与请求触发的在线统计 | 阶段 10.3 |
+| Prometheus、延迟分布与真实 HTTP benchmark | 阶段 10.4 |
+| 统一启动配置、运行/开发镜像与 Compose | 阶段 10.5 |
 | MoE | 阶段 11 |
 | TP | 阶段 12 |
 | PP | 阶段 12 |
@@ -409,7 +601,8 @@ KV_READY
 完成阶段 14 后，Mango-Infer 应具备：
 
 ```text
-统一 Engine / CLI
+统一 Engine / CLI / 文本服务接口
+  → 请求触发的在线日志、指标与容器启动
   → Scheduler 生成执行计划
   → Executor / Worker 执行
   → 稠密模型和 MoE 后端

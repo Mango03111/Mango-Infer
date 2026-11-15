@@ -242,7 +242,22 @@ queue; a slow consumer cancels its own request instead of blocking other work.
 Do not access its underlying Engine from other threads.
 
 The CLI accepts `--top-k`, `--top-p`, `--min-p`, `--ignore-eos`, `--seed` and
-`--stream`. Streaming emits flushed JSON lines with the same output protocol.
+`--stream`. Select `--stream-format text` for readable text or `jsonl` for
+versioned delta events. The default `legacy-jsonl` preserves existing CLI scripts.
+`--stream-interval 4` emits the first update immediately, then combines up to four
+new tokens between writes and always flushes the final update:
+
+```bash
+CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. python -m mango.entrypoints.cli \
+  --model /home/antl/llm_model/Qwen3-0.6B --device cuda:0 \
+  --attention flash --fast-ops --cuda-graph --async-decode \
+  --stream --stream-format text --stream-interval 4 \
+  --prompt '请解释 KV Cache。' --max-new-tokens 256
+```
+
+Text mode writes generated text to stdout; errors use stderr. A text pipe cannot
+undo a tokenizer rewrite and reports an error rather than appending duplicate
+history. Use offset-aware JSONL when arbitrary replacements must be preserved.
 
 ## Local generation service
 
@@ -253,12 +268,35 @@ uv pip install --python /home/antl/hyx/env/mangoinfer/bin/python -e '.[serve]'
 CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
   /home/antl/hyx/env/mangoinfer/bin/python -m mango.entrypoints.service \
   --model /home/antl/llm_model/Qwen3-0.6B --device cuda:0 \
-  --attention flash --fast-ops --cuda-graph --async-decode --max-batch-size 4
+  --attention flash --fast-ops --cuda-graph --async-decode --max-batch-size 4 \
+  --host 127.0.0.1 --port 8003
 ```
 
 `mango-serve` is also available after installation. POST `/generate` accepts
 `{"prompt":"请解释 KV Cache。","stream":true,"sampling":{"max_new_tokens":32}}`.
-Responses are NDJSON when streaming, otherwise a complete JSON result.
+Responses are version 2 NDJSON when streaming, otherwise an unchanged complete
+JSON result. Version 2 includes `version: 2`, replacement offsets and token/text
+deltas, and omits the cumulative `text` field. The response header
+`X-Mango-Stream-Version: 2` makes the format explicit.
+
+```bash
+curl -N http://127.0.0.1:8003/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"请解释 KV Cache。","stream":true,"stream_options":{"format":"delta","interval":4},"sampling":{"max_new_tokens":256,"temperature":0}}'
+
+# Render text rather than displaying raw JSON events:
+PYTHONPATH=. python examples/serving/stream_client.py --interval 4
+```
+
+Omitting `stream_options` uses `delta` with interval 1. Existing consumers that
+require the old cumulative `text` field can request
+`"stream_options":{"format":"legacy","interval":1}` (version 1 header).
+Apply `tokens[token_offset:] = token_ids` and
+`text = text[:text_offset] + delta_text` in either version. Offsets count Python
+Unicode code points, not UTF-8 bytes. A terminal snapshot may replace prior
+content; it is not additional text to append. These options require `stream:true`.
+A server already running an older source version must be restarted to load these
+changes; the example client's `--legacy` works with that older server.
 GET `/health` and `/metrics` expose readiness and Engine metrics. Disconnects
 cancel outstanding generation. This is a small local API with ASGI lifecycle
 management; OpenAI compatibility and production deployment features are outside
@@ -267,3 +305,7 @@ its scope.
 [PR #11 contracts, review and measured overhead](docs/development/pull_requests/0011-sampling-streaming.md)
 documents filtering, seeds, text offsets, cancellation, backpressure, complete
 benchmark results and limitations.
+
+[PR #12 streaming protocol, terminal usage and real HTTP measurements](docs/development/pull_requests/0012-stream-output.md)
+records compatibility, coalescing, tokenizer limits and the before/after results.
+The [native client example](examples/serving/README.md) also supports older servers.

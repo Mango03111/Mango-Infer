@@ -1,0 +1,166 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "repeats": 10,
+  "warmup": 1,
+  "benchmark_sha256": "07c1d922f03a55cd0e0853bbdda92af92483150690a8a04d2754ae32d16e6056",
+  "input_sha256": "cb437352bb1f5bfca9980b3d26c6a37f05ac3193ec78cc8498a568186e7fee84",
+  "measurement": "CPU-only replay; thread_time CPU and perf_counter wall; no model steps",
+  "records": [
+    {
+      "output_tokens": 32,
+      "decode_calls": 32,
+      "wall_ms": 0.24179252795875072,
+      "thread_cpu_ms": 0.242955499999864,
+      "prefix_rewrites": 0,
+      "empty_text_updates": 0,
+      "text_sha256": "da6371184c296b22a944800a3ca644ec4c64418fe1b883712254f133d16b1dde",
+      "token_sha256": "ce9f9f272163f4f5e2dbb425f8facd5380a10cb0b338efd347078c70b2a0da44",
+      "samples": [
+        {
+          "wall_ms": 0.2468320308253169,
+          "thread_cpu_ms": 0.24913699999995487
+        },
+        {
+          "wall_ms": 0.24262408260256052,
+          "thread_cpu_ms": 0.24379699999999005
+        },
+        {
+          "wall_ms": 0.24978804867714643,
+          "thread_cpu_ms": 0.2509100000001041
+        },
+        {
+          "wall_ms": 0.24096097331494093,
+          "thread_cpu_ms": 0.24211399999973793
+        },
+        {
+          "wall_ms": 0.23930799216032028,
+          "thread_cpu_ms": 0.24036100000035532
+        },
+        {
+          "wall_ms": 0.24080101866275072,
+          "thread_cpu_ms": 0.24187399999986425
+        },
+        {
+          "wall_ms": 0.2497680252417922,
+          "thread_cpu_ms": 0.2508009999999672
+        },
+        {
+          "wall_ms": 0.24034001398831606,
+          "thread_cpu_ms": 0.24137199999962888
+        },
+        {
+          "wall_ms": 0.24478801060467958,
+          "thread_cpu_ms": 0.24583099999997415
+        },
+        {
+          "wall_ms": 0.23929798044264317,
+          "thread_cpu_ms": 0.24033100000009355
+        }
+      ]
+    },
+    {
+      "output_tokens": 256,
+      "decode_calls": 256,
+      "wall_ms": 10.071197990328074,
+      "thread_cpu_ms": 10.072560999999869,
+      "prefix_rewrites": 0,
+      "empty_text_updates": 0,
+      "text_sha256": "a1fa8422dfde598bd002aaa1bcbd94862b7a14540cc3911207b05cefcfb1c40b",
+      "token_sha256": "251438235f340fd407b70ea3705d45ed00c15a6cd648067a1fd1f120d2c71246",
+      "samples": [
+        {
+          "wall_ms": 17.647045897319913,
+          "thread_cpu_ms": 17.64929999999998
+        },
+        {
+          "wall_ms": 10.14465105254203,
+          "thread_cpu_ms": 10.146093999999994
+        },
+        {
+          "wall_ms": 10.089586954563856,
+          "thread_cpu_ms": 10.091100999999991
+        },
+        {
+          "wall_ms": 10.081141022965312,
+          "thread_cpu_ms": 10.082464999999985
+        },
+        {
+          "wall_ms": 10.059822001494467,
+          "thread_cpu_ms": 10.061174000000062
+        },
+        {
+          "wall_ms": 10.049812961369753,
+          "thread_cpu_ms": 10.051346000000017
+        },
+        {
+          "wall_ms": 10.044933995231986,
+          "thread_cpu_ms": 10.04656699999984
+        },
+        {
+          "wall_ms": 10.047789080999792,
+          "thread_cpu_ms": 10.049212000000196
+        },
+        {
+          "wall_ms": 10.080751031637192,
+          "thread_cpu_ms": 10.08210399999987
+        },
+        {
+          "wall_ms": 10.061644949018955,
+          "thread_cpu_ms": 10.063017999999868
+        }
+      ]
+    },
+    {
+      "output_tokens": 512,
+      "decode_calls": 512,
+      "wall_ms": 38.028464012313634,
+      "thread_cpu_ms": 38.02578150000024,
+      "prefix_rewrites": 0,
+      "empty_text_updates": 4,
+      "text_sha256": "f2788144f98083f57c69aae2d9ce6878e49cccaa9599ebe048fb36d792bb08a4",
+      "token_sha256": "baf212c17f8e4c7bdaee97ef43ba76b4a89f471eb0bd7292e3117980516fdc32",
+      "samples": [
+        {
+          "wall_ms": 38.0446600029245,
+          "thread_cpu_ms": 38.04657500000008
+        },
+        {
+          "wall_ms": 38.03694504313171,
+          "thread_cpu_ms": 38.03860099999979
+        },
+        {
+          "wall_ms": 38.01563510205597,
+          "thread_cpu_ms": 38.0171899999997
+        },
+        {
+          "wall_ms": 38.00410404801369,
+          "thread_cpu_ms": 38.00577900000013
+        },
+        {
+          "wall_ms": 38.01998298149556,
+          "thread_cpu_ms": 38.021549000000206
+        },
+        {
+          "wall_ms": 38.00791094545275,
+          "thread_cpu_ms": 38.0094350000002
+        },
+        {
+          "wall_ms": 38.059957907535136,
+          "thread_cpu_ms": 38.0616840000001
+        },
+        {
+          "wall_ms": 38.124980055727065,
+          "thread_cpu_ms": 38.03001400000028
+        },
+        {
+          "wall_ms": 37.95496199745685,
+          "thread_cpu_ms": 37.95675700000034
+        },
+        {
+          "wall_ms": 38.0728030577302,
+          "thread_cpu_ms": 38.07450799999978
+        }
+      ]
+    }
+  ]
+}

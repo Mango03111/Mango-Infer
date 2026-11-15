@@ -11,3 +11,4 @@
 | [#9](https://github.com/Mango03111/Mango-Infer/pull/9) | KV capacity management, reclamation, preemption and recompute | Completed; one commit delivered through PR | [Capacity lifecycle and performance](0009-kv-lifecycle.md) |
 | [#10](https://github.com/Mango03111/Mango-Infer/pull/10) | GPU metadata reuse and fused normalization execution | Completed; one commit delivered through PR | [Optimization decisions, review and ablations](0010-gpu-execution.md) |
 | [#11](https://github.com/Mango03111/Mango-Infer/pull/11) | Sampling, synchronous/asynchronous streaming and ASGI service | Completed; one commit delivered through PR | [Contracts, review and measured overhead](0011-sampling-streaming.md) |
+| [#12](https://github.com/Mango03111/Mango-Infer/pull/12) | Versioned delta streaming, readable terminal output and configurable writes | Completed; one commit delivered through PR | [Protocol, review and real HTTP comparison](0012-stream-output.md) |

@@ -228,3 +228,54 @@ medians, KV reclamation and common current-source fingerprints. New interface
 costs are compared with current offline generation, rather than fabricating an
 older streaming baseline. [PR #11](../../docs/development/pull_requests/0011-sampling-streaming.md)
 records all results and the real HTTP smoke separately.
+
+## Native streaming over real HTTP
+
+`serving.py` starts a temporary single-worker Uvicorn server from `--repo` on an
+unused localhost port. It uses FlashAttention, fast operators, CUDA Graphs and
+async decode, with prefix caching disabled. It does not stop an existing service.
+It also checks full JSON against seeded streams, simultaneous clients and socket
+cancellation before measuring serial requests. The benchmark-only profiling
+route measures tokenizer decode time and server process CPU; it is not exposed
+by the production app. Timing includes real HTTP and client reconstruction;
+body bytes exclude HTTP headers and transfer framing.
+
+Run the **same harness file** against a clean baseline checkout and the candidate
+checkout, in before/after/after/before order. Reverse candidate case order on the
+second pass. For example, replace `/tmp/mango-serving-baseline` with a clean
+checkout of the previous master revision:
+
+```bash
+CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. python benchmarks/end_to_end/serving.py \
+  --repo /tmp/mango-serving-baseline --model /home/antl/llm_model/Qwen3-0.6B \
+  --cases baseline --out /tmp/before-a.json
+CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. python benchmarks/end_to_end/serving.py \
+  --repo . --model /home/antl/llm_model/Qwen3-0.6B \
+  --cases delta:1 delta:4 delta:8 legacy:1 --out /tmp/after-a.json
+CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. python benchmarks/end_to_end/serving.py \
+  --repo . --model /home/antl/llm_model/Qwen3-0.6B \
+  --cases legacy:1 delta:8 delta:4 delta:1 --out /tmp/after-b.json
+CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. python benchmarks/end_to_end/serving.py \
+  --repo /tmp/mango-serving-baseline --model /home/antl/llm_model/Qwen3-0.6B \
+  --cases baseline --out /tmp/before-b.json
+PYTHONPATH=. python benchmarks/end_to_end/compare_serving.py \
+  --baseline /tmp/before-a.json /tmp/before-b.json \
+  --candidate /tmp/after-a.json /tmp/after-b.json \
+  --baseline-root /tmp/mango-serving-baseline --candidate-root . --out /tmp/summary.json
+```
+
+Defaults are prompt repetitions 1/32 (actual token counts are recorded), output
+32/256/512, one excluded warmup and five timed repeats per case and process.
+Model EOS is ignored for equal work. The comparator checks source/harness hashes,
+software/runtime environment, case and sample coverage, matching output hashes,
+terminal counts and KV reclamation before reporting medians. Raw reports retain
+warmups, startup and both actual Git revisions, even when candidate source is
+measured before its final documentation commit. Verify that the committed source
+hash matches the measured candidate hash.
+
+The tool snapshots submitted requests on an existing localhost:8003 service,
+if available, and refuses results when its count changes. This only detects
+traffic on that service: inspect GPU processes separately for other users.
+Use a dedicated GPU for measurements. This minimal serial benchmark does not
+measure offered load, concurrent capacity, WAN behavior or latency percentiles;
+the broader online benchmark remains a later stage.

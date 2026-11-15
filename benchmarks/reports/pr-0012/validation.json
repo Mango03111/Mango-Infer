@@ -1,0 +1,24 @@
+{
+  "source_sha256": "fc580922c10c6fb7c28e61bc538e71f6390c6895486a2e9f616fd9ce546935ff",
+  "cpu_make_check": "323 passed, 69 skipped",
+  "gpu_suite": "381 passed, 1 skipped; same mango source; 10 later CPU-only comparison tests covered by final CPU suite",
+  "real_http_timed_requests": 300,
+  "warmup_requests": 60,
+  "all_output_hashes_match": true,
+  "external_8003_requests_before_after": 8,
+  "cli_client_checks": "cli-client-checks.json",
+  "ruff_changed_files": "passed",
+  "compileall": "passed",
+  "wheel_new_module_check": "passed",
+  "decode_profile_matches_http_token_and_text_hashes": true,
+  "report_sha256": {
+    "after-b.json": "bd71d2a425315f0344d5b31075d17d189f8bce63ae3e2a83168e307d0dd876e1",
+    "before-b.json": "b412e1c43aafc51a861bcd40e1ea0787bed23b55b83440fe75552f5992672228",
+    "summary.json": "a4c2f6eac0da27b453e363d11034d2954636994da38815fa7f2225e6477506f7",
+    "before-a.json": "075c870d7f7a07370f3485a4ef2ed904c187ec5b09b2ea64c877313daf09dcaf",
+    "decode-profile.json": "6f4b1d2a30ed540a493121e380c55553178ad4893b779e13efa5ed0a052f412c",
+    "decode-input.json": "cb437352bb1f5bfca9980b3d26c6a37f05ac3193ec78cc8498a568186e7fee84",
+    "after-a.json": "3284925066acb6af2cf00ed3a16306d550cc94cac94221e2cea1cd5408dc6381",
+    "cli-client-checks.json": "613dc855441d46422cd7d23066a693b14b06a6cca218e9c11298b2f71f4b015e"
+  }
+}
