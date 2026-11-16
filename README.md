@@ -309,3 +309,32 @@ benchmark results and limitations.
 [PR #12 streaming protocol, terminal usage and real HTTP measurements](docs/development/pull_requests/0012-stream-output.md)
 records compatibility, coalescing, tokenizer limits and the before/after results.
 The [native client example](examples/serving/README.md) also supports older servers.
+
+## Standard text API (stage 10.2)
+
+The service also exposes a small text-only compatibility subset:
+
+```bash
+curl http://127.0.0.1:8004/v1/models
+
+curl http://127.0.0.1:8004/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"Qwen3-0.6B","messages":[{"role":"user","content":"请解释 KV Cache。"}],"thinking":false,"max_tokens":64,"temperature":0}'
+
+curl -N http://127.0.0.1:8004/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"Qwen3-0.6B","messages":[{"role":"user","content":"请解释 KV Cache。"}],"thinking":false,"stream":true,"max_tokens":64,"temperature":0}'
+```
+
+`/v1/chat/completions` applies the model chat template to `messages`; use
+`thinking:false` for Qwen3 requests when only the final answer is wanted. The
+standard completion endpoint `/v1/completions` encodes its raw `prompt` directly
+and does not apply a chat template. Both endpoints support `temperature`, `top_p`,
+`top_k`, `seed`, `stop`, `stop_token_ids`, `max_tokens`, `stream` and `usage`.
+Only text messages and `n=1` are supported. Tools, multimodal content, logprobs,
+custom response formats and suffixes return a structured 400 error. A stop string
+is buffered across SSE chunks so it is not leaked to the client; a stop token ID
+is removed from the visible completion before the final result.
+
+The server model alias is the model directory name. Start a new worker to load the
+current source; an existing worker on port 8003 keeps its old code until restarted.

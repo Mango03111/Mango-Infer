@@ -279,3 +279,23 @@ traffic on that service: inspect GPU processes separately for other users.
 Use a dedicated GPU for measurements. This minimal serial benchmark does not
 measure offered load, concurrent capacity, WAN behavior or latency percentiles;
 the broader online benchmark remains a later stage.
+
+## Standard text API comparison
+
+`openai.py` starts an isolated service and compares native `/generate` with
+`/v1/chat/completions` complete and SSE responses using the same prompt and greedy
+length. It checks equal visible text between standard complete JSON and standard SSE, and records
+wall time, first SSE byte, response bytes and event count. The native endpoint is a
+latency/transport reference; its default chat-template thinking behavior can differ
+from the explicit `thinking:false` standard request:
+
+```bash
+CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. \
+  /home/antl/hyx/env/mangoinfer/bin/python benchmarks/end_to_end/openai.py \
+  --model /home/antl/llm_model/Qwen3-0.6B --tokens 32 --repeats 3 \
+  --out /tmp/mango-openai-10.2.json
+```
+
+This is an adapter overhead smoke test, not a throughput claim. It measures isolated
+serial requests and excludes model startup from each request. Use the same GPU and
+quiet workload when comparing revisions.

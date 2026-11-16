@@ -41,6 +41,21 @@ class Engine:
             scheduler = Scheduler(max_completed_requests=args.max_completed_requests)
         return cls(args, core=EngineCore(worker, scheduler))
 
+    def decode_tokens(self, token_ids) -> str:
+        if self.core is None or not hasattr(self.core.executor, "decode"):
+            raise RuntimeError("engine tokenizer is unavailable")
+        return self.core.executor.decode(token_ids)
+
+    def encode_text(self, prompt: str) -> tuple[int, ...]:
+        if self.core is None or not hasattr(self.core.executor, "encode_text"):
+            raise RuntimeError("engine tokenizer is unavailable")
+        return self.core.executor.encode_text(prompt)
+
+    def encode_chat(self, messages, **template_kwargs) -> tuple[int, ...]:
+        if self.core is None or not hasattr(self.core.executor, "encode_chat"):
+            raise RuntimeError("engine tokenizer is unavailable")
+        return self.core.executor.encode_chat(messages, **template_kwargs)
+
     def submit(
         self,
         prompt: str,

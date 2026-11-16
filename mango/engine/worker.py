@@ -184,8 +184,15 @@ class SingleGPUWorker:
         metrics["prefix_hit_ratio"] = metrics["prefix_hit_tokens"] / queries if queries else 0.0
         return metrics
 
-    def _encode_prompt(self, prompt: str) -> tuple[int, ...]:
+    def encode_text(self, prompt: str) -> tuple[int, ...]:
         if self.tokenizer is None:
             raise ValueError("tokenizer is required when prompt_token_ids are not provided")
-        messages: Iterable[Mapping[str, str]] = ({"role": "user", "content": prompt},)
-        return tuple(self.tokenizer.encode_chat(messages))
+        return tuple(self.tokenizer.encode(prompt))
+
+    def encode_chat(self, messages: Iterable[Mapping[str, str]], **template_kwargs) -> tuple[int, ...]:
+        if self.tokenizer is None:
+            raise ValueError("tokenizer is required when prompt_token_ids are not provided")
+        return tuple(self.tokenizer.encode_chat(messages, **template_kwargs))
+
+    def _encode_prompt(self, prompt: str) -> tuple[int, ...]:
+        return self.encode_chat(({"role": "user", "content": prompt},))

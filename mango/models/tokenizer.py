@@ -56,6 +56,7 @@ class Tokenizer:
         *,
         add_generation_prompt: bool = True,
         tokenize: bool = False,
+        **template_kwargs: Any,
     ) -> str | list[int]:
         if self.chat_template is None:
             raise ValueError("model tokenizer does not define a chat template")
@@ -63,10 +64,15 @@ class Tokenizer:
             list(messages),
             add_generation_prompt=add_generation_prompt,
             tokenize=tokenize,
+            **template_kwargs,
         )
 
-    def encode_chat(self, messages: Iterable[ChatMessage]) -> list[int]:
-        rendered = self.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+    def encode_chat(
+        self, messages: Iterable[ChatMessage], **template_kwargs: Any
+    ) -> list[int]:
+        rendered = self.apply_chat_template(
+            messages, add_generation_prompt=True, tokenize=False, **template_kwargs
+        )
         assert isinstance(rendered, str)
         return self.encode(rendered, add_special_tokens=False)
 

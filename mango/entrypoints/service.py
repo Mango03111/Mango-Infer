@@ -7,6 +7,7 @@ import json
 from contextlib import suppress
 
 from mango.engine.stream import StreamCoalescer
+from mango.entrypoints.openai.api_server import OpenAIService
 from mango.entrypoints.streaming import StreamOptions, encode_event
 from mango.sampling import SamplingParams
 
@@ -19,9 +20,10 @@ class GenerationService:
     model work runs in the scheduler's owner thread.
     """
 
-    def __init__(self, engine, *, max_body_bytes=65536):
+    def __init__(self, engine, *, max_body_bytes=65536, model_name="mango-model"):
         self.engine = engine
         self.max_body_bytes = max_body_bytes
+        self.openai = OpenAIService(engine, model_name=model_name)
 
     @staticmethod
     async def _json(send, status, payload):
@@ -58,6 +60,9 @@ class GenerationService:
         if scope["type"] != "http":
             return
         method, path = scope["method"], scope["path"]
+        if path.startswith("/v1/"):
+            await self.openai(scope, receive, send)
+            return
         if (method, path) == ("GET", "/health"):
             await self._json(
                 send,
@@ -187,7 +192,14 @@ def main(argv=None):
         max_requests=args.max_requests,
         stream_buffer_size=args.stream_buffer_size,
     )
-    uvicorn.run(GenerationService(engine), host=args.host, port=args.port, lifespan="on")
+    import pathlib
+    model_name = pathlib.Path(args.model).name
+    uvicorn.run(
+        GenerationService(engine, model_name=model_name),
+        host=args.host,
+        port=args.port,
+        lifespan="on",
+    )
 
 
 if __name__ == "__main__":

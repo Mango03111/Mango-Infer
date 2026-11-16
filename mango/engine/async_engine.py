@@ -114,13 +114,28 @@ class AsyncEngine:
                 self._pump = asyncio.create_task(self._run())
         return self
 
+    async def decode_tokens(self, token_ids) -> str:
+        await self.start()
+        async with self._lock:
+            return await self._call(self._engine.decode_tokens, token_ids)
+
+    async def encode_text(self, prompt: str) -> tuple[int, ...]:
+        await self.start()
+        async with self._lock:
+            return await self._call(self._engine.encode_text, prompt)
+
+    async def encode_chat(self, messages, **template_kwargs) -> tuple[int, ...]:
+        await self.start()
+        async with self._lock:
+            return await self._call(self._engine.encode_chat, messages, **template_kwargs)
+
     async def submit(self, prompt, **kwargs) -> AsyncStream:
         return await self._submit("submit", prompt, **kwargs)
 
     async def submit_tokens(self, token_ids, **kwargs) -> AsyncStream:
         return await self._submit("submit_tokens", token_ids, **kwargs)
 
-    async def _submit(self, method, prompt, **kwargs):
+    async def _submit(self, method, input_data, **kwargs):
         await self.start()
 
         async def transaction():
@@ -131,7 +146,7 @@ class AsyncEngine:
                     raise RuntimeError("async request capacity exceeded")
 
                 def create():
-                    rid = getattr(self._engine, method)(prompt, **kwargs)
+                    rid = getattr(self._engine, method)(input_data, **kwargs)
                     return StreamState(self._engine.get_request(rid))
 
                 state = await self._call(create)

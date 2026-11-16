@@ -157,7 +157,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | 5 | 9 | GPU 元数据和融合执行优化 | `feature/gpu-metadata-fusion` | 已完成，PR #10 |
 | 6 | 10 | 采样、流式生成和服务接口 | `feature/streaming-sampling` | 已完成，PR #11 |
 | — | 10.1 | 流式输出与终端体验 | `feature/stream-output` | 已完成，PR #12 |
-| — | 10.2 | 标准在线接口与对话输入 | `feature/openai-serving` | 待开始 |
+| — | 10.2 | 标准在线接口与对话输入 | `feature/openai-serving` | 已完成开发与验证，PR #13 |
 | — | 10.3 | 统一日志与请求触发的在线统计 | `feature/service-logging` | 待开始 |
 | — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 待开始 |
 | — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 待开始 |
@@ -360,7 +360,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ### 阶段 10.2：标准在线接口与对话输入
 
-状态：**待开始**
+状态：**开发中**
 
 分支：`feature/openai-serving`
 
