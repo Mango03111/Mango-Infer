@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+pid_file=${MANGO_PID_FILE:-/tmp/mango-serve.pid}
+if [[ ! -s "$pid_file" ]]; then
+  echo "no Mango-Infer PID file: $pid_file"
+  exit 0
+fi
+pid=$(cat "$pid_file")
+if ! kill -0 "$pid" 2>/dev/null; then
+  echo "Mango-Infer process $pid is not running"
+  exit 0
+fi
+kill -TERM "$pid"
+for _ in $(seq 1 50); do
+  kill -0 "$pid" 2>/dev/null || exit 0
+  sleep 0.2
+done
+echo "process $pid did not stop gracefully" >&2
+exit 1

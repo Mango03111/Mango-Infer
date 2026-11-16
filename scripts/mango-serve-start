@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+python_bin=${MANGO_PYTHON:-python}
+config=${MANGO_CONFIG:-"$repo_dir/configs/serving/default.toml"}
+pid_file=${MANGO_PID_FILE:-/tmp/mango-serve.pid}
+exec "$python_bin" -m mango.entrypoints.service --config "$config" --pid-file "$pid_file" "$@"

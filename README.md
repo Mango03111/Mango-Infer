@@ -297,6 +297,39 @@ Unicode code points, not UTF-8 bytes. A terminal snapshot may replace prior
 content; it is not additional text to append. These options require `stream:true`.
 A server already running an older source version must be restarted to load these
 changes; the example client's `--legacy` works with that older server.
+
+For repeatable launches, use the TOML defaults under [`configs/serving/`](configs/serving/).
+The precedence is built-in defaults, TOML values, then explicit CLI flags. Environment
+variables can be expanded in TOML with `${NAME:-fallback}`:
+
+```bash
+MANGO_PYTHON=/home/antl/hyx/env/mangoinfer/bin/python \
+MANGO_CONFIG=$PWD/configs/serving/default.toml \
+MANGO_PID_FILE=/tmp/mango-serve.pid \
+CUDA_VISIBLE_DEVICES=2 scripts/mango-serve-start
+
+scripts/mango-serve-logs
+scripts/mango-serve-stop
+```
+
+The container image exposes port 8003, mounts model weights read-only, forwards
+SIGTERM, and waits for `/health` before becoming healthy. The Compose example
+uses host GPU 2 and the local model directory shown above:
+
+```bash
+MANGO_MODEL_DIR=/home/antl/llm_model \
+NVIDIA_VISIBLE_DEVICES=2 \
+docker compose -f docker/compose.yaml up --build
+
+curl http://127.0.0.1:8003/health
+```
+
+`docker/Dockerfile.dev` reuses the runtime image and mounts the checkout for
+interactive development. The image stores no model weights; `MANGO_MODEL_DIR`
+and `MANGO_CACHE_DIR` control host mounts. `--warmup-prompt` plus
+`--warmup-tokens` performs an optional readiness warmup before the startup
+notification, while warmup requests are excluded from online request counters.
+
 GET `/health` exposes readiness. `/metrics` keeps the existing JSON Engine
 metrics and adds bounded serving counters, gauges and latency histograms under
 `serving`; `/metrics/prometheus` exports the same serving data in Prometheus

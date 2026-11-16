@@ -1,0 +1,34 @@
+services:
+  mango-infer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: mango-infer:runtime
+    restart: unless-stopped
+    gpus: all
+    init: true
+    ports:
+      - "${MANGO_PORT:-8003}:8003"
+    environment:
+      MANGO_MODEL: ${MANGO_MODEL:-/models/Qwen3-0.6B}
+      MANGO_DEVICE: ${MANGO_DEVICE:-cuda:0}
+      MANGO_HOST: 0.0.0.0
+      MANGO_LOG_FORMAT: ${MANGO_LOG_FORMAT:-json}
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-2}
+    volumes:
+      - "${MANGO_MODEL_DIR:-/home/antl/llm_model}:/models:ro"
+      - "${MANGO_CACHE_DIR:-./.cache/mango}:/root/.cache/mango"
+    command: ["--config", "/opt/mango/configs/serving/docker.toml"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8003/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

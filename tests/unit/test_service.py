@@ -250,3 +250,24 @@ def test_json_and_prometheus_metrics_exports(tiny_dense_runner):
             assert b"mango_request_duration_seconds_bucket" in prometheus[-1]["body"]
 
     asyncio.run(asyncio.wait_for(run(), 10))
+
+
+def test_lifespan_warmup_runs_before_startup_complete(tiny_dense_runner):
+    async def run():
+        engine = AsyncEngine(lambda: make_engine(tiny_dense_runner))
+        app = GenerationService(engine, warmup_prompt="warm up", warmup_tokens=1)
+        inbox = asyncio.Queue()
+        messages = []
+
+        async def send(message):
+            messages.append(message)
+
+        await inbox.put({"type": "lifespan.startup"})
+        await inbox.put({"type": "lifespan.shutdown"})
+        await app({"type": "lifespan"}, inbox.get, send)
+        assert [message["type"] for message in messages] == [
+            "lifespan.startup.complete", "lifespan.shutdown.complete",
+        ]
+        assert engine._closed
+
+    asyncio.run(asyncio.wait_for(run(), 15))

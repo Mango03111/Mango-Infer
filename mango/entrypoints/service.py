@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import tomllib
 from contextlib import suppress
 
 from mango.engine.stream import StreamCoalescer
+from mango.entrypoints.config import find_config, load_config_defaults
 from mango.entrypoints.openai.api_server import OpenAIService
 from mango.entrypoints.streaming import StreamOptions, encode_event
 from mango.observability import ServingStats
@@ -22,10 +25,14 @@ class GenerationService:
     """
 
     def __init__(self, engine, *, max_body_bytes=65536, model_name="mango-model",
-                 stats=None):
+                 stats=None, warmup_prompt=None, warmup_tokens=0):
         self.engine = engine
         self.max_body_bytes = max_body_bytes
+        if warmup_tokens < 0:
+            raise ValueError("warmup_tokens must be non-negative")
         self.stats = stats or ServingStats(engine)
+        self.warmup_prompt = warmup_prompt
+        self.warmup_tokens = int(warmup_tokens)
         self.openai = OpenAIService(engine, model_name=model_name, stats=self.stats)
 
     @staticmethod
@@ -52,6 +59,15 @@ class GenerationService:
                 if event["type"] == "lifespan.startup":
                     try:
                         await self.engine.start()
+                        if self.warmup_tokens:
+                            if not self.warmup_prompt:
+                                raise ValueError("warmup_prompt is required when warmup_tokens is set")
+                            await self.engine.generate(
+                                self.warmup_prompt,
+                                sampling_params=SamplingParams(
+                                    max_new_tokens=self.warmup_tokens, ignore_eos=True
+                                ),
+                            )
                         await send({"type": "lifespan.startup.complete"})
                     except Exception as exc:  # noqa: BLE001 - report ASGI startup failure
                         await send({"type": "lifespan.startup.failed", "message": str(exc)})
@@ -206,13 +222,28 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--max-requests", type=int, default=128)
     parser.add_argument("--stream-buffer-size", type=int, default=64)
+    parser.add_argument("--config", help="optional TOML defaults file")
+    parser.add_argument("--pid-file", default=None, help="write the serving process PID here")
     parser.add_argument("--log-level", choices=["DEBUG", "INFO", "WARNING", "ERROR"], default="INFO")
     parser.add_argument("--log-format", choices=["text", "json"], default="text")
     parser.add_argument("--online-stats-interval", type=float, default=1.0)
     parser.add_argument("--disable-online-stats", action="store_true")
+    parser.add_argument("--warmup-prompt", default=None)
+    parser.add_argument("--warmup-tokens", type=int, default=0)
+    argv = list(__import__("sys").argv[1:] if argv is None else argv)
+    config_path = find_config(argv)
+    if config_path is not None:
+        try:
+            parser.set_defaults(config=str(config_path), **load_config_defaults(config_path))
+        except (OSError, tomllib.TOMLDecodeError, ValueError) as exc:
+            parser.error(f"invalid config: {exc}")
     args = parser.parse_args(argv)
     if not args.model:
         parser.error("--model is required")
+    if args.warmup_tokens < 0:
+        parser.error("--warmup-tokens must be non-negative")
+    if args.warmup_tokens and not args.warmup_prompt:
+        parser.error("--warmup-prompt is required when --warmup-tokens is set")
     from mango.utils.logging import configure_logging, get_logger, log_fields
     configure_logging(level=args.log_level, format=args.log_format)
     logger = get_logger("service")
@@ -227,19 +258,31 @@ def main(argv=None):
     )
     import pathlib
     model_name = pathlib.Path(args.model).name
+    pid_path = pathlib.Path(args.pid_file).expanduser() if args.pid_file else None
+    if pid_path is not None:
+        pid_path.parent.mkdir(parents=True, exist_ok=True)
+        pid_path.write_text(str(os.getpid()) + "\n", encoding="ascii")
     stats = ServingStats(engine, interval=args.online_stats_interval,
                          enabled=not args.disable_online_stats)
     log_fields(logger, 20, "service configuration", model=args.model, device=args.device,
                attention=args.attention, fast_ops=args.fast_ops, cuda_graph=args.cuda_graph,
                compile_prefill=args.compile_prefill, async_decode=args.async_decode,
                host=args.host, port=args.port, online_stats=not args.disable_online_stats,
-               online_stats_interval=args.online_stats_interval)
-    uvicorn.run(
-        GenerationService(engine, model_name=model_name, stats=stats),
-        host=args.host,
-        port=args.port,
-        lifespan="on",
-    )
+               online_stats_interval=args.online_stats_interval, config=args.config,
+               warmup_tokens=args.warmup_tokens)
+    try:
+        uvicorn.run(
+            GenerationService(engine, model_name=model_name, stats=stats,
+                              warmup_prompt=args.warmup_prompt, warmup_tokens=args.warmup_tokens),
+            host=args.host,
+            port=args.port,
+            lifespan="on",
+        )
+    finally:
+        if pid_path is not None:
+            with suppress(FileNotFoundError):
+                if pid_path.read_text(encoding="ascii").strip() == str(os.getpid()):
+                    pid_path.unlink()
 
 
 if __name__ == "__main__":

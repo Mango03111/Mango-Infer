@@ -160,7 +160,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.2 | 标准在线接口与对话输入 | `feature/openai-serving` | 已完成，PR #13 |
 | — | 10.3 | 统一日志与请求触发的在线统计 | `feature/service-logging` | 已完成，PR #16 |
 | — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 已完成，PR #17 |
-| — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 待开始 |
+| — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 开发完成，待 PR 合并 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
 | 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
@@ -473,11 +473,13 @@ PR：[#17](https://github.com/Mango03111/Mango-Infer/pull/17)（最终合入一�
 
 ### 阶段 10.5：统一启动配置与 Docker 部署
 
-状态：**待开始**
+状态：**开发完成，待 Draft PR 合并**
 
 分支：`feature/docker-serving`
 
 最终 commit：`feat: add reproducible container serving`
+
+PR：[#18](https://github.com/Mango03111/Mango-Infer/pull/18)（Draft）
 
 目标：提供可复现的本机与容器启动方式，让端口、GPU、模型、日志和统计行为可配置且一致。
 
@@ -493,7 +495,16 @@ PR：[#17](https://github.com/Mango03111/Mango-Infer/pull/17)（最终合入一�
 
 主要位置：`docker/`、`configs/serving/`、`scripts/` 和服务入口。
 
-验收：镜像可构建、指定 GPU 隔离有效、权重挂载与离线本地加载可用，完整/流式接口和请求触发日志通过，停止后无残留进程和请求资源。记录首次启动、缓存后启动及稳态性能，在相同软件、模型、模板和推理配置下比较宿主机/容器，不能直接将容器化视为性能提升。
+当前实现：
+
+- `mango.entrypoints.config` 读取 `[service]` 与 `[runtime]` TOML 表，支持 `${NAME}` 和 `${NAME:-fallback}` 展开；未知表和键会在加载时拒绝，显式 CLI 参数覆盖配置文件值。
+- `configs/serving/default.toml` 面向本机单卡，默认端口 8003、逻辑设备 `cuda:0`；`docker.toml` 监听 `0.0.0.0`，模型从 `/models` 只读挂载。
+- 服务入口支持可选预热、启动时配置日志和 PID 文件；ASGI lifespan 先加载模型并完成预热，再报告 ready，关闭时等待在途请求清理并转发 SIGTERM。
+- `scripts/mango-serve-start/stop/logs` 覆盖本机启动、优雅停止和日志跟踪；停止脚本通过服务写入的 PID 文件避免误杀其他进程。
+- `docker/Dockerfile` 固定 Python 3.12、CUDA 版 PyTorch 基线和服务依赖；`Dockerfile.dev` 提供挂载源码的开发镜像；Compose 声明 GPU、只读权重、缓存卷、宿主端口和健康检查。
+- Docker 健康检查只请求 `/health`，不会触发请求到达后才输出的在线统计日志；预热请求也不计入在线请求统计。
+
+验收：配置展开、未知键拒绝、服务预热和 lifespan 生命周期测试通过；镜像/Compose 文件完成静态校验，实际 GPU 镜像构建与容器吞吐需在具备 Docker GPU runtime 的节点执行。启动、流式接口、健康检查和停止流程应在相同模型与运行参数下分别记录宿主机和容器结果，容器化本身不作为性能提升结论。
 
 ### 阶段 11：MoE 单卡模型后端
 
