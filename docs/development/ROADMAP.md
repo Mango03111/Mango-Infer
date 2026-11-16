@@ -160,7 +160,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.2 | 标准在线接口与对话输入 | `feature/openai-serving` | 已完成，PR #13 |
 | — | 10.3 | 统一日志与请求触发的在线统计 | `feature/service-logging` | 已完成，PR #16 |
 | — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 已完成，PR #17 |
-| — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 开发完成，待 PR 合并 |
+| — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 已完成，PR #18 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
 | 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
@@ -473,13 +473,13 @@ PR：[#17](https://github.com/Mango03111/Mango-Infer/pull/17)（最终合入一�
 
 ### 阶段 10.5：统一启动配置与 Docker 部署
 
-状态：**开发完成，待 Draft PR 合并**
+状态：**已完成并合入 master**
 
 分支：`feature/docker-serving`
 
 最终 commit：`feat: add reproducible container serving`
 
-PR：[#18](https://github.com/Mango03111/Mango-Infer/pull/18)（Draft）
+PR：[#18](https://github.com/Mango03111/Mango-Infer/pull/18)（已合并）
 
 目标：提供可复现的本机与容器启动方式，让端口、GPU、模型、日志和统计行为可配置且一致。
 

@@ -1,6 +1,6 @@
 # PR #18：统一启动配置与 Docker 部署
 
-状态：Draft，待合并
+状态：已合并
 
 PR：[#18](https://github.com/Mango03111/Mango-Infer/pull/18)
 
