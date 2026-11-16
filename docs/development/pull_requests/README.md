@@ -13,3 +13,4 @@
 | [#11](https://github.com/Mango03111/Mango-Infer/pull/11) | Sampling, synchronous/asynchronous streaming and ASGI service | Completed; one commit delivered through PR | [Contracts, review and measured overhead](0011-sampling-streaming.md) |
 | [#12](https://github.com/Mango03111/Mango-Infer/pull/12) | Versioned delta streaming, readable terminal output and configurable writes | Completed; one commit delivered through PR | [Protocol, review and real HTTP comparison](0012-stream-output.md) |
 | [#13](https://github.com/Mango03111/Mango-Infer/pull/13) | Standard text endpoints, messages, thinking and stop conditions | Completed; implementation and validation complete | [API, protocol and validation](0013-openai-serving.md) |
+| [#16](https://github.com/Mango03111/Mango-Infer/pull/16) | Unified request logs and request-triggered online statistics | Completed; one commit delivered through PR | [Logging and serving statistics](0014-service-logging.md) |

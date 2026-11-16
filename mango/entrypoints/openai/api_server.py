@@ -52,9 +52,10 @@ def _done() -> bytes:
 class OpenAIService:
     """Protocol adapter; model execution remains owned by AsyncEngine."""
 
-    def __init__(self, engine, *, model_name: str):
+    def __init__(self, engine, *, model_name: str, stats=None):
         self.engine = engine
         self.model_name = model_name
+        self.stats = stats
 
     @staticmethod
     def error_payload(exc: ProtocolError | Exception) -> dict:
@@ -141,10 +142,15 @@ class OpenAIService:
             return
         request_id = ("chatcmpl-" if messages is not None else "cmpl-") + uuid.uuid4().hex[:24]
         created = int(time.time())
+        if self.stats is not None:
+            await self.stats.begin(request_id, kind="chat" if messages is not None else "completion",
+                                   prompt_tokens=len(token_ids))
         try:
             stream = await self.engine.submit_tokens(token_ids, prompt=prompt_text,
                                                      sampling_params=request.sampling())
         except (RuntimeError, ValueError) as exc:
+            if self.stats is not None:
+                await self.stats.finish(request_id, status="rejected", error=str(exc))
             body, status = self.error_payload(exc)
             await self._json(send, status, body)
             return
@@ -187,6 +193,9 @@ class OpenAIService:
         try:
             async for chunk in stream:
                 tokens[chunk.token_offset:] = chunk.token_ids
+                if self.stats is not None:
+                    await self.stats.observe(request_id, token_count=len(tokens),
+                                             prompt_tokens=chunk.prompt_token_count)
                 text = text[:chunk.text_offset] + chunk.delta_text
                 value = visible.update(text, include_thinking=request.thinking is not False)
                 terminal = chunk
@@ -213,8 +222,12 @@ class OpenAIService:
                 result = self._completion_base(request_id, created)
                 result.update({"choices": [{"index": 0, "text": value, "logprobs": None, "finish_reason": terminal_reason}], "usage": usage})
             await self._json(send, 200, result)
+            if self.stats is not None:
+                await self.stats.finish(request_id, status="finished", finish_reason=terminal_reason)
         finally:
             await stream.aclose()
+            if self.stats is not None and (terminal is None or not terminal.finished):
+                await self.stats.finish(request_id, status="cancelled", error="stream closed before terminal event")
 
     async def _stream(self, scope, receive, send, stream, request, request_id, created, is_chat):
         headers = [(b"content-type", b"text/event-stream; charset=utf-8"),
@@ -243,6 +256,9 @@ class OpenAIService:
         try:
             async for chunk in stream:
                 tokens[chunk.token_offset:] = chunk.token_ids
+                if self.stats is not None:
+                    await self.stats.observe(request_id, token_count=len(tokens),
+                                             prompt_tokens=chunk.prompt_token_count)
                 full = last_text[:chunk.text_offset] + chunk.delta_text
                 last_text = full
                 value = visible.update(full, include_thinking=request.thinking is not False)
@@ -289,11 +305,15 @@ class OpenAIService:
                         final["usage"] = usage
                     await send({"type": "http.response.body", "body": _sse(final), "more_body": True})
                     await send({"type": "http.response.body", "body": _done(), "more_body": False})
+                    if self.stats is not None:
+                        await self.stats.finish(request_id, status="finished", finish_reason=reason)
                     return
         except Exception as exc:  # noqa: BLE001 - convert stream failures to SSE errors
             body, _ = self.error_payload(exc)
             await send({"type": "http.response.body", "body": _sse(body), "more_body": True})
             await send({"type": "http.response.body", "body": _done(), "more_body": False})
+            if self.stats is not None:
+                await self.stats.finish(request_id, status="failed", error=str(exc))
 
     @staticmethod
     async def _watch_disconnect(receive):
