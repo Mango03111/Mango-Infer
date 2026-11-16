@@ -1,0 +1,77 @@
+{
+  "url": "http://127.0.0.1:8003",
+  "interface": "native",
+  "stream": false,
+  "workload": {
+    "requests": 3,
+    "concurrency": 1,
+    "warmup": 1,
+    "arrival_interval_ms": 0.0,
+    "prompt_repeats": 1,
+    "output_tokens": 16,
+    "slow_consumer_ms": 0.0,
+    "disconnect_after_chunks": null
+  },
+  "wall_seconds": 0.1692165410004236,
+  "summary": {
+    "requests": 3,
+    "successful": 3,
+    "failed": 0,
+    "sample_count_with_tokens": 3,
+    "throughput_req_s": 17.728633061260354,
+    "throughput_output_tok_s": 283.65812898016566,
+    "mean_output_tokens": 16,
+    "latency_s": {
+      "p50": 0.055410229999324656,
+      "p90": 0.05664274499940802,
+      "p99": 0.05664274499940802
+    },
+    "ttft_s": {
+      "p50": null,
+      "p90": null,
+      "p99": null
+    },
+    "tpot_s": {
+      "p50": null,
+      "p90": null,
+      "p99": null
+    },
+    "response_bytes": 1410,
+    "response_chunks": 3
+  },
+  "samples": [
+    {
+      "ok": true,
+      "status_code": 200,
+      "latency_s": 0.05664274499940802,
+      "ttft_s": null,
+      "tpot_s": null,
+      "output_tokens": 16,
+      "response_bytes": 470,
+      "response_chunks": 1,
+      "error": null
+    },
+    {
+      "ok": true,
+      "status_code": 200,
+      "latency_s": 0.05512944600013725,
+      "ttft_s": null,
+      "tpot_s": null,
+      "output_tokens": 16,
+      "response_bytes": 470,
+      "response_chunks": 1,
+      "error": null
+    },
+    {
+      "ok": true,
+      "status_code": 200,
+      "latency_s": 0.055410229999324656,
+      "ttft_s": null,
+      "tpot_s": null,
+      "output_tokens": 16,
+      "response_bytes": 470,
+      "response_chunks": 1,
+      "error": null
+    }
+  ]
+}

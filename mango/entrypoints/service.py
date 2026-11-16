@@ -74,7 +74,16 @@ class GenerationService:
             )
             return
         if (method, path) == ("GET", "/metrics"):
-            await self._json(send, 200, await self.engine.metrics())
+            await self._json(send, 200, await self.stats.metrics_snapshot())
+            return
+        if (method, path) == ("GET", "/metrics/prometheus"):
+            body = (await self.stats.prometheus()).encode()
+            await send({
+                "type": "http.response.start",
+                "status": 200,
+                "headers": [(b"content-type", b"text/plain; version=0.0.4; charset=utf-8")],
+            })
+            await send({"type": "http.response.body", "body": body, "more_body": False})
             return
         if (method, path) != ("POST", "/generate"):
             await self._json(send, 404, {"error": "unknown endpoint"})
