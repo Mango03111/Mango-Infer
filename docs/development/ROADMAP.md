@@ -157,8 +157,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | 5 | 9 | GPU 元数据和融合执行优化 | `feature/gpu-metadata-fusion` | 已完成，PR #10 |
 | 6 | 10 | 采样、流式生成和服务接口 | `feature/streaming-sampling` | 已完成，PR #11 |
 | — | 10.1 | 流式输出与终端体验 | `feature/stream-output` | 已完成，PR #12 |
-| — | 10.2 | 标准在线接口与对话输入 | `feature/openai-serving` | 已完成开发与验证，PR #13 |
-| — | 10.3 | 统一日志与请求触发的在线统计 | `feature/service-logging` | 待开始 |
+| — | 10.2 | 标准在线接口与对话输入 | `feature/openai-serving` | 已完成，PR #13 |
+| — | 10.3 | 统一日志与请求触发的在线统计 | `feature/service-logging` | 已完成，PR #16 |
 | — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 待开始 |
 | — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 待开始 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
@@ -306,7 +306,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ### 阶段 10.1～10.5：在线服务能力补充计划
 
-状态：**阶段 10.1 已完成（PR #12），10.2～10.5 待实施**。完成五个小阶段后继续阶段 11 的 MoE 单卡模型后端。
+状态：**阶段 10.1、10.2 已完成（PR #12、#13），10.3 已完成（PR #16），10.4～10.5 待实施**。完成五个小阶段后继续阶段 11 的 MoE 单卡模型后端。
 
 目标：在现有单卡 Engine、采样、AsyncEngine 和本地缓存基础上，完善在线调用、流式阅读、请求诊断、在线观测和容器启动。功能参考 vLLM 的常用文本服务接口、增量流式、日志、指标与容器部署方式；实施时在各 PR 记录中注明具体参考版本或 commit、采用内容和适配边界。
 
@@ -360,7 +360,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ### 阶段 10.2：标准在线接口与对话输入
 
-状态：**开发中**
+状态：**已完成开发与验证**；PR：[#13](pull_requests/0013-openai-serving.md)。
 
 分支：`feature/openai-serving`
 
@@ -386,7 +386,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ### 阶段 10.3：统一日志与请求触发的在线统计
 
-状态：**待开始**
+状态：**已完成开发与验证**；[PR #16 记录](pull_requests/0014-service-logging.md)
 
 分支：`feature/service-logging`
 

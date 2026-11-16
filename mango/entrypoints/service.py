@@ -9,6 +9,7 @@ from contextlib import suppress
 from mango.engine.stream import StreamCoalescer
 from mango.entrypoints.openai.api_server import OpenAIService
 from mango.entrypoints.streaming import StreamOptions, encode_event
+from mango.observability import ServingStats
 from mango.sampling import SamplingParams
 
 
@@ -20,10 +21,12 @@ class GenerationService:
     model work runs in the scheduler's owner thread.
     """
 
-    def __init__(self, engine, *, max_body_bytes=65536, model_name="mango-model"):
+    def __init__(self, engine, *, max_body_bytes=65536, model_name="mango-model",
+                 stats=None):
         self.engine = engine
         self.max_body_bytes = max_body_bytes
-        self.openai = OpenAIService(engine, model_name=model_name)
+        self.stats = stats or ServingStats(engine)
+        self.openai = OpenAIService(engine, model_name=model_name, stats=self.stats)
 
     @staticmethod
     async def _json(send, status, payload):
@@ -112,8 +115,10 @@ class GenerationService:
                 pass
 
         async def produce():
+            finished = False
             try:
                 stream = await self.engine.submit(prompt, sampling_params=params)
+                await self.stats.begin(stream.request_id, kind="generate")
             except RuntimeError as exc:
                 await self._json(send, 503, {"error": str(exc)})
                 return
@@ -133,7 +138,13 @@ class GenerationService:
                 tokens = []
                 async for chunk in stream:
                     tokens[chunk.token_offset :] = chunk.token_ids
+                    await self.stats.observe(chunk.request_id, token_count=len(tokens),
+                                             prompt_tokens=chunk.prompt_token_count)
                     if streaming:
+                        if chunk.finished:
+                            finished = True
+                            await self.stats.finish(chunk.request_id, status=chunk.status.value,
+                                                    finish_reason=chunk.finish_reason, error=chunk.error)
                         chunk = coalescer.push(chunk)
                         if chunk is None:
                             continue
@@ -145,6 +156,9 @@ class GenerationService:
                             }
                         )
                     elif chunk.finished:
+                        finished = True
+                        await self.stats.finish(chunk.request_id, status=chunk.status.value,
+                                                finish_reason=chunk.finish_reason, error=chunk.error)
                         result = chunk.to_dict()
                         result["token_ids"] = tokens
                         result["token_offset"] = 0
@@ -153,6 +167,9 @@ class GenerationService:
                         await self._json(send, 200, result)
             finally:
                 await stream.aclose()
+                if not finished and "stream" in locals():
+                    await self.stats.finish(stream.request_id, status="cancelled",
+                                            error="connection closed before terminal event")
 
         producer = asyncio.create_task(produce())
         watcher = asyncio.create_task(disconnected())
@@ -180,9 +197,16 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--max-requests", type=int, default=128)
     parser.add_argument("--stream-buffer-size", type=int, default=64)
+    parser.add_argument("--log-level", choices=["DEBUG", "INFO", "WARNING", "ERROR"], default="INFO")
+    parser.add_argument("--log-format", choices=["text", "json"], default="text")
+    parser.add_argument("--online-stats-interval", type=float, default=1.0)
+    parser.add_argument("--disable-online-stats", action="store_true")
     args = parser.parse_args(argv)
     if not args.model:
         parser.error("--model is required")
+    from mango.utils.logging import configure_logging, get_logger, log_fields
+    configure_logging(level=args.log_level, format=args.log_format)
+    logger = get_logger("service")
     try:
         import uvicorn
     except ImportError:
@@ -194,8 +218,15 @@ def main(argv=None):
     )
     import pathlib
     model_name = pathlib.Path(args.model).name
+    stats = ServingStats(engine, interval=args.online_stats_interval,
+                         enabled=not args.disable_online_stats)
+    log_fields(logger, 20, "service configuration", model=args.model, device=args.device,
+               attention=args.attention, fast_ops=args.fast_ops, cuda_graph=args.cuda_graph,
+               compile_prefill=args.compile_prefill, async_decode=args.async_decode,
+               host=args.host, port=args.port, online_stats=not args.disable_online_stats,
+               online_stats_interval=args.online_stats_interval)
     uvicorn.run(
-        GenerationService(engine, model_name=model_name),
+        GenerationService(engine, model_name=model_name, stats=stats),
         host=args.host,
         port=args.port,
         lifespan="on",
