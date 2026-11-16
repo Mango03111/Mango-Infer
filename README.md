@@ -297,9 +297,21 @@ Unicode code points, not UTF-8 bytes. A terminal snapshot may replace prior
 content; it is not additional text to append. These options require `stream:true`.
 A server already running an older source version must be restarted to load these
 changes; the example client's `--legacy` works with that older server.
-GET `/health` and `/metrics` expose readiness and Engine metrics. Disconnects
-cancel outstanding generation. This is a small local API with ASGI lifecycle
-management; OpenAI compatibility and production deployment features are outside
+GET `/health` exposes readiness. `/metrics` keeps the existing JSON Engine
+metrics and adds bounded serving counters, gauges and latency histograms under
+`serving`; `/metrics/prometheus` exports the same serving data in Prometheus
+text format. Scraping either metrics endpoint does not start request-triggered
+online-stat logs. Serving metrics include request status, prompt/output tokens,
+KV/cache pressure, TTFT, TPOT and completion latency; TTFT is measured to the
+first generated token before stream coalescing, while client network time is
+measured separately by the online benchmark.
+
+The reusable real-HTTP harness is documented in
+[`benchmarks/throughput/README.md`](benchmarks/throughput/README.md):
+`benchmarks/throughput/online.py` covers native and OpenAI-compatible complete
+or streaming requests, concurrency, arrival intervals, slow consumers and early
+disconnects. Disconnects cancel outstanding generation. This is a small local
+API with ASGI lifecycle management; production deployment features are outside
 its scope.
 
 [PR #11 contracts, review and measured overhead](docs/development/pull_requests/0011-sampling-streaming.md)

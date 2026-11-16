@@ -231,3 +231,22 @@ def test_stream_versions_and_intervals_match_full_result(tiny_dense_runner):
             assert (await engine.metrics())["kv_free_blocks"] == 32
 
     asyncio.run(asyncio.wait_for(run(), 15))
+
+
+def test_json_and_prometheus_metrics_exports(tiny_dense_runner):
+    async def run():
+        async with AsyncEngine(lambda: make_engine(tiny_dense_runner)) as engine:
+            app = GenerationService(engine)
+            response = await request(app, {"prompt": "hello", "sampling": {"max_new_tokens": 3}})
+            assert json.loads(response[-1]["body"])["status"] == "finished"
+            payload = json.loads((await request(app, {}, path="/metrics", method="GET"))[-1]["body"])
+            assert payload["kv_free_blocks"] == 32
+            assert payload["serving"]["counters"][
+                'requests_total{kind="generate",status="finished"}'
+            ] == 1
+            prometheus = await request(app, {}, path="/metrics/prometheus", method="GET")
+            assert prometheus[0]["status"] == 200
+            assert b"mango_requests_total" in prometheus[-1]["body"]
+            assert b"mango_request_duration_seconds_bucket" in prometheus[-1]["body"]
+
+    asyncio.run(asyncio.wait_for(run(), 10))

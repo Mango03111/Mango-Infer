@@ -1,0 +1,77 @@
+{
+  "url": "http://127.0.0.1:8003",
+  "interface": "chat",
+  "stream": true,
+  "workload": {
+    "requests": 3,
+    "concurrency": 2,
+    "warmup": 1,
+    "arrival_interval_ms": 0.0,
+    "prompt_repeats": 1,
+    "output_tokens": 16,
+    "slow_consumer_ms": 0.0,
+    "disconnect_after_chunks": null
+  },
+  "wall_seconds": 0.20776897999894572,
+  "summary": {
+    "requests": 3,
+    "successful": 3,
+    "failed": 0,
+    "sample_count_with_tokens": 3,
+    "throughput_req_s": 14.439063882409963,
+    "throughput_output_tok_s": 231.0250221185594,
+    "mean_output_tokens": 16,
+    "latency_s": {
+      "p50": 0.14732618600100977,
+      "p90": 0.1494974569995975,
+      "p99": 0.1494974569995975
+    },
+    "ttft_s": {
+      "p50": 0.026704732001235243,
+      "p90": 0.050832892000471475,
+      "p99": 0.050832892000471475
+    },
+    "tpot_s": {
+      "p50": 0.006577637666608401,
+      "p90": 0.008041430266651635,
+      "p99": 0.008041430266651635
+    },
+    "response_bytes": 10332,
+    "response_chunks": 54
+  },
+  "samples": [
+    {
+      "ok": true,
+      "status_code": 200,
+      "latency_s": 0.14732618600100977,
+      "ttft_s": 0.026704732001235243,
+      "tpot_s": 0.008041430266651635,
+      "output_tokens": 16,
+      "response_bytes": 3444,
+      "response_chunks": 18,
+      "error": null
+    },
+    {
+      "ok": true,
+      "status_code": 200,
+      "latency_s": 0.1494974569995975,
+      "ttft_s": 0.050832892000471475,
+      "tpot_s": 0.006577637666608401,
+      "output_tokens": 16,
+      "response_bytes": 3444,
+      "response_chunks": 18,
+      "error": null
+    },
+    {
+      "ok": true,
+      "status_code": 200,
+      "latency_s": 0.057406497000556556,
+      "ttft_s": 0.026432263000970124,
+      "tpot_s": 0.002064948933305762,
+      "output_tokens": 16,
+      "response_bytes": 3444,
+      "response_chunks": 18,
+      "error": null
+    }
+  ]
+}

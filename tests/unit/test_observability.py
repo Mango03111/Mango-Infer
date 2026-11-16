@@ -45,3 +45,21 @@ def test_invalid_or_non_generation_activity_does_not_enter_stats():
         assert stats.active_count == 0
 
     asyncio.run(run())
+
+
+def test_serving_metrics_are_bounded_and_exportable():
+    from mango.observability.metrics import ServingMetrics
+
+    metrics = ServingMetrics()
+    metrics.begin_request()
+    metrics.finish_request(
+        kind="chat", status="finished", prompt_tokens=4, generation_tokens=3,
+        duration_seconds=0.2, ttft_seconds=0.03, tpot_seconds=0.08,
+    )
+    snapshot = metrics.snapshot()
+    assert snapshot["counters"]["requests_total{kind=\"chat\",status=\"finished\"}"] == 1
+    assert snapshot["gauges"]["active_requests"] == 0
+    assert snapshot["histograms"]["request_duration_seconds"]["count"] == 1
+    exposition = metrics.prometheus()
+    assert 'mango_requests_total{kind="chat",status="finished"} 1' in exposition
+    assert "mango_time_to_first_token_seconds_bucket" in exposition

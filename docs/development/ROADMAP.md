@@ -159,7 +159,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.1 | 流式输出与终端体验 | `feature/stream-output` | 已完成，PR #12 |
 | — | 10.2 | 标准在线接口与对话输入 | `feature/openai-serving` | 已完成，PR #13 |
 | — | 10.3 | 统一日志与请求触发的在线统计 | `feature/service-logging` | 已完成，PR #16 |
-| — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 待开始 |
+| — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 已完成，PR #17 |
 | — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 待开始 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
@@ -438,9 +438,11 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ### 阶段 10.4：在线指标与真实 HTTP benchmark
 
-状态：**待开始**
+状态：**开发完成，待 PR 合并**
 
 分支：`feature/serving-observability`
+
+PR：[#17](https://github.com/Mango03111/Mango-Infer/pull/17)（最终合入一个 commit）
 
 最终 commit：`feat: add serving metrics and online benchmarks`
 
@@ -456,7 +458,16 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 - 同时记录响应字节、响应块数量、实际 token 数和失败原因；区分块间隔与 token 间隔，不把多 token 合并块的间隔直接当成逐 token ITL。
 - 报告 req/s、输出 tok/s、TTFT/TPOT/完成延迟分布及样本量；冷启动、预热和稳态分别记录，不用少量 trial 冒充可靠的 tail latency。
 
-主要位置：`mango/observability/metrics.py`、`benchmarks/end_to_end/`、`benchmarks/throughput/` 及对应测试。
+主要位置：`mango/observability/metrics.py`、`mango/observability/serving.py`、`benchmarks/throughput/` 及对应测试。
+
+当前实现：
+
+- `ServingMetrics` 使用固定标签集合和固定延迟桶，统一保存 Counter、Gauge、Histogram；请求 ID 不进入指标标签。
+- `/metrics` 保留原有 Engine JSON 字段，并在 `serving` 下增加请求终态、token、活动/等待、KV、前缀命中、抢占/重计算和延迟直方图。
+- `/metrics/prometheus` 提供独立 Prometheus 文本导出；抓取指标不会启动或刷新请求触发的在线日志任务。
+- TTFT 定义为服务端首次观察到生成 token 的时间；TPOT 为首 token 之后到完成的平均 token 间隔；客户端 HTTP 首字节/完成时间由 `benchmarks/throughput/online.py` 单独记录。
+- 新的在线 benchmark 支持 native、Chat Completions 和 Completions，完整/流式、并发、到达间隔、长输入、慢消费者和提前断连；输出保存原始样本、字节数、块数、token 数和失败原因。
+- 原始 smoke 报告保存在 `benchmarks/reports/pr-0017/`；这些数据用于验证工具和统计边界，不作为跨配置吞吐结论。
 
 验收：客户端重建、统计算术与计数正确，结束后请求历史有界且 KV 正确回收；Prometheus 抓取与请求触发日志相互独立；按相同配置比较指标关闭/开启及上一版本的真实 HTTP 表现，保留负面结果和原始数据。
 
