@@ -8,7 +8,7 @@ from mango.entrypoints.service import GenerationService
 from tests.unit.test_streaming import make_engine
 
 
-async def request(app, payload, *, disconnect_after=None, path="/generate", method="POST"):
+async def request(app, payload, *, disconnect_after=None, path="/generate", method="POST", headers=None):
     inbox = asyncio.Queue()
     await inbox.put({"type": "http.request", "body": json.dumps(payload).encode()})
     messages = []
@@ -21,7 +21,7 @@ async def request(app, payload, *, disconnect_after=None, path="/generate", meth
         if disconnect_after is not None and len(messages) >= disconnect_after:
             await inbox.put({"type": "http.disconnect"})
 
-    await app({"type": "http", "path": path, "method": method}, receive, send)
+    await app({"type": "http", "path": path, "method": method, "headers": headers or []}, receive, send)
     return messages
 
 
@@ -271,3 +271,51 @@ def test_lifespan_warmup_runs_before_startup_complete(tiny_dense_runner):
         assert engine._closed
 
     asyncio.run(asyncio.wait_for(run(), 15))
+
+
+def test_service_probes_request_ids_auth_and_cors(tiny_dense_runner):
+    async def run():
+        engine = AsyncEngine(lambda: make_engine(tiny_dense_runner))
+        app = GenerationService(
+            engine, model_name="Qwen3-0.6B", api_keys=("secret",),
+            cors_origins=("https://client.example",),
+        )
+        live = await request(app, {}, path="/health/live", method="GET")
+        assert live[0]["status"] == 200
+        assert dict(live[0]["headers"])[b"x-request-id"].startswith(b"req-")
+        ready = await request(app, {}, path="/health/ready", method="GET")
+        assert ready[0]["status"] == 503
+        version = await request(app, {}, path="/version", method="GET")
+        assert json.loads(version[-1]["body"])["model"] == "Qwen3-0.6B"
+        await engine.start()
+        unauthorized = await request(app, {"prompt": "hello"})
+        assert unauthorized[0]["status"] == 401
+        authorized = await request(
+            app, {"prompt": "hello", "sampling": {"max_new_tokens": 1}},
+            headers=[(b"authorization", b"Bearer secret"), (b"x-request-id", b"client-42")],
+        )
+        assert authorized[0]["status"] == 200
+        assert dict(authorized[0]["headers"])[b"x-request-id"] == b"client-42"
+        preflight = await request(
+            app, {}, path="/generate", method="OPTIONS",
+            headers=[(b"origin", b"https://client.example"),
+                     (b"access-control-request-headers", b"authorization")],
+        )
+        assert preflight[0]["status"] == 204
+        assert dict(preflight[0]["headers"])[b"access-control-allow-origin"] == b"https://client.example"
+        await engine.aclose()
+
+    asyncio.run(asyncio.wait_for(run(), 10))
+
+
+def test_http_timeout_and_shutdown_timeout_are_bounded(tiny_dense_runner):
+    async def run():
+        async with AsyncEngine(lambda: make_engine(tiny_dense_runner)) as engine:
+            app = GenerationService(engine, http_timeout_seconds=0.0001)
+            response = await request(
+                app, {"prompt": "timeout", "sampling": {"max_new_tokens": 64}}
+            )
+            assert response[0]["status"] == 504
+            assert json.loads(response[-1]["body"])["type"] == "timeout_error"
+
+    asyncio.run(asyncio.wait_for(run(), 10))

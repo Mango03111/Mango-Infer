@@ -15,7 +15,7 @@ PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)
 - 将模型、Hugging Face、Torch、TorchInductor 和 Triton 缓存统一映射到 `/cache`，由 `MANGO_CACHE_DIR` 持久化。
 - Compose 增加 host IPC、共享内存、memlock、stack 和可覆盖的 NCCL 诊断参数，为后续 TP/PP/DP 和多进程执行保留运行时条件。
 - 本机启动脚本默认用 `tee` 保存 stdout/stderr；日志脚本支持本机日志文件和 `docker logs` 两种方式，避免跟踪不存在的日志文件。
-- README 和路线图移除容器示例中的特定宿主机路径/GPU 编号，并记录后续三个在线服务小阶段：服务探针、HTTP 控制和工具/结构化接口。
+- README 和路线图移除容器示例中的特定宿主机路径/GPU 编号，并记录后续在线服务小阶段：服务探针与 HTTP 控制。
 
 ## 参数约定
 
@@ -44,5 +44,4 @@ docker compose -f docker/compose.yaml up --build
 本 PR 不实现以下功能，只在路线图中登记：
 
 - 独立 liveness/readiness、版本和服务信息接口；
-- API Key、TLS/CORS、request ID、访问日志和请求超时；
-- 工具调用、结构化输出和 Responses API。
+- API Key、CORS、request ID、访问日志和请求超时。
