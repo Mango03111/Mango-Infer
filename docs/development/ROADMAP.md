@@ -161,7 +161,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.3 | 统一日志与请求触发的在线统计 | `feature/service-logging` | 已完成，PR #16 |
 | — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 已完成，PR #17 |
 | — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 已完成，PR #18 |
-| — | 10.5.1 | Docker 运行时通用化 | `feature/docker-runtime-hardening` | 开发中 |
+| — | 10.5.1 | Docker 运行时通用化 | `feature/docker-runtime-hardening` | 已完成，PR #19 |
 | — | 10.6 | 健康、就绪、版本与服务探针 | `feature/service-probes` | 待开始 |
 | — | 10.7 | HTTP 安全、请求标识与超时控制 | `feature/http-controls` | 待开始 |
 | — | 10.8 | 工具调用、结构化输出与 Responses API | `feature/structured-serving` | 待开始 |
@@ -513,13 +513,13 @@ PR：[#18](https://github.com/Mango03111/Mango-Infer/pull/18)（已合并）
 
 ### 阶段 10.5.1：Docker 运行时通用化
 
-状态：**开发完成，待 Draft PR 合并**
+状态：**已完成并合入 master**
 
 分支：`feature/docker-runtime-hardening`
 
 最终 commit：`feat: harden generic docker runtime`
 
-PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（Draft）
+PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（已合并）
 
 目标：删除宿主机路径和物理 GPU 固化，统一 GPU 可见性、优化依赖、缓存、共享内存、NCCL 和日志行为。
 

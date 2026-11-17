@@ -1,6 +1,6 @@
 # PR #19：通用 Docker 运行时加固
 
-状态：Draft，待合并
+状态：已合并
 
 PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)
 
