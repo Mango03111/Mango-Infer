@@ -146,7 +146,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ## 后续开发阶段
 
-下表中的整数阶段 5～14 对应“当前缺口表”的相对阶段 1～10。阶段 10 与阶段 11 之间插入 10.1～10.5 五个在线服务小阶段，历史阶段和 MoE 等后续整数阶段不重新编号。五个小阶段分别创建分支和 Draft PR，各以一个最终功能 commit 合入，共五个 PR、五个最终功能 commit。
+下表中的整数阶段 5～14 对应“当前缺口表”的相对阶段 1～10。阶段 10 与阶段 11 之间插入 10.1～10.8 在线服务小阶段，历史阶段和 MoE 等后续整数阶段不重新编号。每个小阶段分别创建分支和 Draft PR，各以一个最终功能 commit 合入。
 
 | 当前缺口表阶段 | 全局阶段 | 主题 | 分支 | 状态 |
 |---:|---:|---|---|---|
@@ -161,6 +161,10 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.3 | 统一日志与请求触发的在线统计 | `feature/service-logging` | 已完成，PR #16 |
 | — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 已完成，PR #17 |
 | — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 已完成，PR #18 |
+| — | 10.5.1 | Docker 运行时通用化 | `feature/docker-runtime-hardening` | 开发中 |
+| — | 10.6 | 健康、就绪、版本与服务探针 | `feature/service-probes` | 待开始 |
+| — | 10.7 | HTTP 安全、请求标识与超时控制 | `feature/http-controls` | 待开始 |
+| — | 10.8 | 工具调用、结构化输出与 Responses API | `feature/structured-serving` | 待开始 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
 | 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
@@ -489,7 +493,7 @@ PR：[#18](https://github.com/Mango03111/Mango-Infer/pull/18)（已合并）
 - 配置模型、设备、端口、运行时、日志级别/格式、在线统计开关/间隔及可选预热；启动时校验并打印实际生效配置。
 - 构建 Mango-Infer 运行与开发镜像，固定经过验证的 Python、CUDA、PyTorch、FlashInfer 等依赖组合，记录依赖和镜像信息。
 - 实现 `docker/Dockerfile`、`docker/Dockerfile.dev`、`docker/compose.yaml` 及根 `.dockerignore`；排除模型权重、本地虚拟环境、缓存和无关实验文件。
-- 权重通过只读挂载使用，编译/模型工具缓存分别持久化；GPU、宿主机端口和模型位置可配置。本机示例使用物理 GPU 2、宿主机端口 8003，明确容器内逻辑设备与监听地址。
+- 权重通过只读挂载使用，编译/模型工具缓存分别持久化；GPU、宿主机端口和模型位置均由环境变量配置，容器内统一使用可见设备的逻辑编号。
 - 增加健康与就绪检查、可选预热、信号转发、SIGTERM 优雅退出和在途请求清理；避免容器停止后遗留模型进程。
 - 提供启动、日志查看、停止及开发挂载说明；Docker 保持 10.3 的请求触发统计规则，不因健康检查周期性输出空载在线指标。
 
@@ -498,13 +502,40 @@ PR：[#18](https://github.com/Mango03111/Mango-Infer/pull/18)（已合并）
 当前实现：
 
 - `mango.entrypoints.config` 读取 `[service]` 与 `[runtime]` TOML 表，支持 `${NAME}` 和 `${NAME:-fallback}` 展开；未知表和键会在加载时拒绝，显式 CLI 参数覆盖配置文件值。
-- `configs/serving/default.toml` 面向本机单卡，默认端口 8003、逻辑设备 `cuda:0`；`docker.toml` 监听 `0.0.0.0`，模型从 `/models` 只读挂载。
+- `configs/serving/default.toml` 面向本机单卡，默认端口 8003、逻辑设备 `cuda:0`；`docker.toml` 监听 `0.0.0.0`，模型从 `/models` 只读挂载，宿主机模型路径和 GPU 编号由启动环境注入。
 - 服务入口支持可选预热、启动时配置日志和 PID 文件；ASGI lifespan 先加载模型并完成预热，再报告 ready，关闭时等待在途请求清理并转发 SIGTERM。
-- `scripts/mango-serve-start/stop/logs` 覆盖本机启动、优雅停止和日志跟踪；停止脚本通过服务写入的 PID 文件避免误杀其他进程。
-- `docker/Dockerfile` 固定 Python 3.12、CUDA 版 PyTorch 基线和服务依赖；`Dockerfile.dev` 提供挂载源码的开发镜像；Compose 声明 GPU、只读权重、缓存卷、宿主端口和健康检查。
+- `scripts/mango-serve-start/stop/logs` 覆盖本机启动、优雅停止和日志跟踪；本机启动默认使用 tee 保存 stderr/stdout，容器场景使用 Docker logging driver。
+- `docker/Dockerfile` 通过 `MANGO_EXTRAS` 选择 `serve` 或 `serve,optimized` 依赖；Compose 不包含宿主机路径或固定 GPU，使用 `MANGO_MODEL_DIR`、`MANGO_GPU_IDS` 和容器内 `cuda:0` 统一设备语义。
+- Compose 显式配置只读模型挂载、Torch/Triton/Inductor/Hugging Face 缓存、IPC、共享内存、memlock、stack 和可覆盖的 NCCL 诊断参数。
 - Docker 健康检查只请求 `/health`，不会触发请求到达后才输出的在线统计日志；预热请求也不计入在线请求统计。
 
 验收：配置展开、未知键拒绝、服务预热和 lifespan 生命周期测试通过；镜像/Compose 文件完成静态校验，实际 GPU 镜像构建与容器吞吐需在具备 Docker GPU runtime 的节点执行。启动、流式接口、健康检查和停止流程应在相同模型与运行参数下分别记录宿主机和容器结果，容器化本身不作为性能提升结论。
+
+### 阶段 10.5.1：Docker 运行时通用化
+
+状态：**开发完成，待 Draft PR 合并**
+
+分支：`feature/docker-runtime-hardening`
+
+最终 commit：`feat: harden generic docker runtime`
+
+PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（Draft）
+
+目标：删除宿主机路径和物理 GPU 固化，统一 GPU 可见性、优化依赖、缓存、共享内存、NCCL 和日志行为。
+
+主要位置：`docker/Dockerfile`、`docker/compose.yaml`、`scripts/mango-serve-start`、`scripts/mango-serve-logs` 和 Docker 运行时测试。
+
+验收：Compose 必须由外部注入模型目录，GPU 通过 `MANGO_GPU_IDS` 选择；默认优化依赖和配置匹配；Torch/Triton/Inductor/Hugging Face 缓存可持久化；共享内存和 NCCL 参数可覆盖；本机和容器日志路径清晰；不将宿主机路径、用户名和物理 GPU 编号写入仓库。
+
+### 阶段 10.6～10.8：在线服务后续能力
+
+这三个阶段先记录为后续工作，不在当前 Docker 运行时加固中实现：
+
+- **阶段 10.6：健康、就绪、版本与服务探针**。新增 liveness/readiness、`/version` 和服务信息接口，区分进程存活、模型加载完成和 Engine 可接受请求；接入 Docker、Compose 和 Kubernetes 探针。
+- **阶段 10.7：HTTP 安全、请求标识与超时控制**。增加 API Key、TLS/CORS/root path、请求 ID、访问日志控制、请求体限制、排队超时、生成超时和可配置优雅退出。
+- **阶段 10.8：工具调用、结构化输出与 Responses API**。增加工具调用协议、结构化输出和 JSON Schema，扩展流式事件与 reasoning/content 分离，并保持模型适配器和协议层可插拔。
+
+三个阶段均需要独立分支、Draft PR、完整测试和一个最终功能 commit，完成后再进入阶段 11 的 MoE 开发。
 
 ### 阶段 11：MoE 单卡模型后端
 

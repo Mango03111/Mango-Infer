@@ -3,10 +3,17 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    image: mango-infer:runtime
+      args:
+        MANGO_EXTRAS: ${MANGO_EXTRAS:-serve,optimized}
+    image: ${MANGO_IMAGE:-mango-infer:cuda}
     restart: unless-stopped
     gpus: all
     init: true
+    ipc: host
+    shm_size: ${MANGO_SHM_SIZE:-8gb}
+    ulimits:
+      memlock: -1
+      stack: 67108864
     ports:
       - "${MANGO_PORT:-8003}:8003"
     environment:
@@ -14,10 +21,18 @@ services:
       MANGO_DEVICE: ${MANGO_DEVICE:-cuda:0}
       MANGO_HOST: 0.0.0.0
       MANGO_LOG_FORMAT: ${MANGO_LOG_FORMAT:-json}
-      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-2}
+      NVIDIA_VISIBLE_DEVICES: ${MANGO_GPU_IDS:-all}
+      NVIDIA_DRIVER_CAPABILITIES: ${NVIDIA_DRIVER_CAPABILITIES:-compute,utility}
+      NCCL_DEBUG: ${NCCL_DEBUG:-WARN}
+      NCCL_ASYNC_ERROR_HANDLING: ${NCCL_ASYNC_ERROR_HANDLING:-1}
+      XDG_CACHE_HOME: /cache
+      TORCH_HOME: /cache/torch
+      TORCHINDUCTOR_CACHE_DIR: /cache/torchinductor
+      TRITON_CACHE_DIR: /cache/triton
+      HF_HOME: /cache/huggingface
     volumes:
-      - "${MANGO_MODEL_DIR:-/home/antl/llm_model}:/models:ro"
-      - "${MANGO_CACHE_DIR:-./.cache/mango}:/root/.cache/mango"
+      - "${MANGO_MODEL_DIR:?MANGO_MODEL_DIR must point to a host model directory}:/models:ro"
+      - "${MANGO_CACHE_DIR:-./.cache/mango}:/cache"
     command: ["--config", "/opt/mango/configs/serving/docker.toml"]
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://127.0.0.1:8003/health"]
@@ -25,10 +40,3 @@ services:
       timeout: 5s
       retries: 18
       start_period: 30s
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
