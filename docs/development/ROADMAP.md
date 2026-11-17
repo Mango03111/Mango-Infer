@@ -146,7 +146,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ## 后续开发阶段
 
-下表中的整数阶段 5～14 对应“当前缺口表”的相对阶段 1～10。阶段 10 与阶段 11 之间插入 10.1～10.8 在线服务小阶段，历史阶段和 MoE 等后续整数阶段不重新编号。每个小阶段分别创建分支和 Draft PR，各以一个最终功能 commit 合入。
+下表中的整数阶段 5～14 对应“当前缺口表”的相对阶段 1～10。阶段 10 与阶段 11 之间插入 10.1～10.7 在线服务小阶段，历史阶段和 MoE 等后续整数阶段不重新编号。每个小阶段分别创建分支和 Draft PR，各以一个最终功能 commit 合入。
 
 | 当前缺口表阶段 | 全局阶段 | 主题 | 分支 | 状态 |
 |---:|---:|---|---|---|
@@ -162,9 +162,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 已完成，PR #17 |
 | — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 已完成，PR #18 |
 | — | 10.5.1 | Docker 运行时通用化 | `feature/docker-runtime-hardening` | 已完成，PR #19 |
-| — | 10.6 | 健康、就绪、版本与服务探针 | `feature/service-probes` | 待开始 |
-| — | 10.7 | HTTP 安全、请求标识与超时控制 | `feature/http-controls` | 待开始 |
-| — | 10.8 | 工具调用、结构化输出与 Responses API | `feature/structured-serving` | 待开始 |
+| — | 10.6～10.7 | 服务探针与 HTTP 控制 | `feature/service-probes-controls` | Draft PR #20，待合入 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
 | 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
@@ -527,15 +525,14 @@ PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（已合并）
 
 验收：Compose 必须由外部注入模型目录，GPU 通过 `MANGO_GPU_IDS` 选择；默认优化依赖和配置匹配；Torch/Triton/Inductor/Hugging Face 缓存可持久化；共享内存和 NCCL 参数可覆盖；本机和容器日志路径清晰；不将宿主机路径、用户名和物理 GPU 编号写入仓库。
 
-### 阶段 10.6～10.8：在线服务后续能力
+### 阶段 10.6～10.7：在线服务后续能力
 
-这三个阶段先记录为后续工作，不在当前 Docker 运行时加固中实现：
+阶段 10.6～10.7 合并为一个独立交付，作为进入阶段 11 之前的在线服务基础能力：
 
-- **阶段 10.6：健康、就绪、版本与服务探针**。新增 liveness/readiness、`/version` 和服务信息接口，区分进程存活、模型加载完成和 Engine 可接受请求；接入 Docker、Compose 和 Kubernetes 探针。
-- **阶段 10.7：HTTP 安全、请求标识与超时控制**。增加 API Key、TLS/CORS/root path、请求 ID、访问日志控制、请求体限制、排队超时、生成超时和可配置优雅退出。
-- **阶段 10.8：工具调用、结构化输出与 Responses API**。增加工具调用协议、结构化输出和 JSON Schema，扩展流式事件与 reasoning/content 分离，并保持模型适配器和协议层可插拔。
+- **阶段 10.6：健康、就绪、版本与服务探针**。新增 liveness/readiness、`/version` 和服务信息接口，区分进程存活、模型加载完成和 Engine 可接受请求；Compose 健康检查使用 readiness 探针。
+- **阶段 10.7：HTTP 安全、请求标识与超时控制**。增加 API Key、CORS/root path、请求 ID、访问日志控制、请求体限制、HTTP 请求超时和可配置优雅退出。
 
-三个阶段均需要独立分支、Draft PR、完整测试和一个最终功能 commit，完成后再进入阶段 11 的 MoE 开发。
+两个阶段共用一个分支、一个 Draft PR 和一个最终功能 commit，完成后再进入阶段 11 的 MoE 开发。
 
 ### 阶段 11：MoE 单卡模型后端
 

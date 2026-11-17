@@ -20,6 +20,8 @@ _CONFIG_KEYS = {
     "fused_add_norm", "cuda_graph", "compile_prefill", "async_decode", "as_json", "host",
     "port", "max_requests", "stream_buffer_size", "pid_file", "log_level", "log_format",
     "online_stats_interval", "disable_online_stats", "warmup_prompt", "warmup_tokens",
+    "root_path", "max_body_bytes", "api_keys", "cors_origins", "http_timeout_seconds",
+    "shutdown_timeout_seconds", "disable_access_log",
 }
 
 
