@@ -162,7 +162,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 已完成，PR #17 |
 | — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 已完成，PR #18 |
 | — | 10.5.1 | Docker 运行时通用化 | `feature/docker-runtime-hardening` | 已完成，PR #19 |
-| — | 10.6～10.7 | 服务探针与 HTTP 控制 | `feature/service-probes-controls` | Draft PR #20，待合入 |
+| — | 10.6～10.7 | 服务探针与 HTTP 控制 | `feature/service-probes-controls` | 已完成，PR #20 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
 | 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
@@ -527,7 +527,7 @@ PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（已合并）
 
 ### 阶段 10.6～10.7：在线服务后续能力
 
-阶段 10.6～10.7 合并为一个独立交付，作为进入阶段 11 之前的在线服务基础能力：
+阶段 10.6～10.7 已完成并合并为一个独立交付（PR #20），作为进入阶段 11 之前的在线服务基础能力：
 
 - **阶段 10.6：健康、就绪、版本与服务探针**。新增 liveness/readiness、`/version` 和服务信息接口，区分进程存活、模型加载完成和 Engine 可接受请求；Compose 健康检查使用 readiness 探针。
 - **阶段 10.7：HTTP 安全、请求标识与超时控制**。增加 API Key、CORS/root path、请求 ID、访问日志控制、请求体限制、HTTP 请求超时和可配置优雅退出。

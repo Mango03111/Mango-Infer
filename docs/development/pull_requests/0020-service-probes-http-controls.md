@@ -1,6 +1,6 @@
 # PR #20：在线服务探针与 HTTP 控制
 
-状态：Draft PR，待合并
+状态：已合并
 
 ## 目标
 
@@ -80,5 +80,5 @@ curl -i http://127.0.0.1:8003/v1/models \
 
 - 分支：`feature/service-probes-controls`
 - PR：[#20](https://github.com/Mango03111/Mango-Infer/pull/20)
-- 最终功能提交：`feat: add service probes and HTTP controls`（待合入）
-- 合并策略：完成审阅后以一个 commit 合入 `master`。
+- 最终功能提交：`88a1375 feat: add service probes and HTTP controls`
+- 合并策略：PR #20 已以一个 squash commit 合入 `master`。
