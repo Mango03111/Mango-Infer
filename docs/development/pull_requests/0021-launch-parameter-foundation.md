@@ -1,6 +1,6 @@
 # PR #21 · 统一启动参数与兼容别名
 
-阶段 10.5.2，状态为 Draft PR，分支 `feature/launch-parameter-foundation`，基线 `22c909d`。[GitHub PR #21](https://github.com/Mango03111/Mango-Infer/pull/21)
+阶段 10.5.2，已以单一 commit `c01faff` 合入 `master`，分支 `feature/launch-parameter-foundation`，基线 `22c909d`。[GitHub PR #21](https://github.com/Mango03111/Mango-Infer/pull/21)
 
 此前服务入口通过 TOML 覆盖命令行默认值，离线入口只读 CLI，直接设置环境变量需要配置文件显式引用。现在两种入口共用参数解析，顺序为 CLI → TOML → `MANGO_*` → 代码默认值。每层先将别名映射到统一字段。同层两种拼写的值相同即可同时使用，值不同时会报错。CLI 中重复指定列表项会合成该层的列表，并覆盖低优先级列表。
 

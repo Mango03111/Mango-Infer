@@ -15,4 +15,5 @@
 | [#13](https://github.com/Mango03111/Mango-Infer/pull/13) | Standard text endpoints, messages, thinking and stop conditions | Completed; implementation and validation complete | [API, protocol and validation](0013-openai-serving.md) |
 | [#16](https://github.com/Mango03111/Mango-Infer/pull/16) | Unified request logs and request-triggered online statistics | Completed; one commit delivered through PR | [Logging and serving statistics](0014-service-logging.md) |
 | [#20](https://github.com/Mango03111/Mango-Infer/pull/20) | Service probes, request controls and bounded HTTP lifecycle | Completed; one commit merged | [Probes, controls and validation](0020-service-probes-http-controls.md) |
-| [#21](https://github.com/Mango03111/Mango-Infer/pull/21) | Unified launch configuration and compatibility aliases | Development complete; draft PR awaiting review and merge | [Launch parameters and validation](0021-launch-parameter-foundation.md) |
+| [#21](https://github.com/Mango03111/Mango-Infer/pull/21) | Unified launch configuration and compatibility aliases | Merged | [Launch parameters and validation](0021-launch-parameter-foundation.md) |
+| [#22](https://github.com/Mango03111/Mango-Infer/pull/22) | Parameterized Docker build and runtime | Completed through one commit | [Build, runtime and GPU validation](0022-parameterized-docker-runtime.md) |

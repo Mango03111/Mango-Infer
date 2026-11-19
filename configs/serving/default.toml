@@ -1,8 +1,7 @@
-# Mango-Infer local/container serving defaults.
+# Optional Mango-Infer serving preset. Provide the model separately.
 # Values may reference environment variables with ${NAME:-fallback}.
 
 [service]
-model = "${MANGO_MODEL:-/models/Qwen3-0.6B}"
 device = "${MANGO_DEVICE:-cuda:0}"
 host = "${MANGO_HOST:-127.0.0.1}"
 port = 8003

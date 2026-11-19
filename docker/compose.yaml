@@ -1,42 +1,56 @@
 services:
   mango-infer:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
-      args:
-        MANGO_EXTRAS: ${MANGO_EXTRAS:-serve,optimized}
-    image: ${MANGO_IMAGE:-mango-infer:cuda}
+    image: ${MANGO_IMAGE:?MANGO_IMAGE must be set to an existing Mango-Infer image}
     restart: unless-stopped
-    gpus: all
     init: true
-    ipc: host
-    shm_size: ${MANGO_SHM_SIZE:-8gb}
+    ipc: ${MANGO_IPC_MODE:-private}
+    shm_size: ${MANGO_SHM_SIZE:-1gb}
+    stop_grace_period: ${MANGO_STOP_GRACE_PERIOD:-40s}
     ulimits:
-      memlock: -1
-      stack: 67108864
+      memlock: ${MANGO_MEMLOCK_LIMIT:--1}
+      stack: ${MANGO_STACK_LIMIT:-67108864}
     ports:
-      - "${MANGO_PORT:-8003}:8003"
+      - "${MANGO_PUBLISH_HOST:-127.0.0.1}:${MANGO_PORT:-8003}:${MANGO_CONTAINER_PORT:-8003}"
     environment:
-      MANGO_MODEL: ${MANGO_MODEL:-/models/Qwen3-0.6B}
+      MANGO_MODEL: ${MANGO_MODEL:?MANGO_MODEL must be set to a path inside the container}
       MANGO_DEVICE: ${MANGO_DEVICE:-cuda:0}
+      MANGO_PORT: ${MANGO_CONTAINER_PORT:-8003}
       MANGO_HOST: 0.0.0.0
       MANGO_LOG_FORMAT: ${MANGO_LOG_FORMAT:-json}
-      NVIDIA_VISIBLE_DEVICES: ${MANGO_GPU_IDS:-all}
       NVIDIA_DRIVER_CAPABILITIES: ${NVIDIA_DRIVER_CAPABILITIES:-compute,utility}
       NCCL_DEBUG: ${NCCL_DEBUG:-WARN}
-      NCCL_ASYNC_ERROR_HANDLING: ${NCCL_ASYNC_ERROR_HANDLING:-1}
-      XDG_CACHE_HOME: /cache
-      TORCH_HOME: /cache/torch
-      TORCHINDUCTOR_CACHE_DIR: /cache/torchinductor
-      TRITON_CACHE_DIR: /cache/triton
-      HF_HOME: /cache/huggingface
+      TORCH_NCCL_ASYNC_ERROR_HANDLING: ${TORCH_NCCL_ASYNC_ERROR_HANDLING:-1}
+      NCCL_SOCKET_IFNAME:
+      NCCL_IB_DISABLE:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids:
+                - "${MANGO_GPU_ID:?MANGO_GPU_ID must be set to one physical GPU ID}"
+              capabilities: [gpu]
     volumes:
-      - "${MANGO_MODEL_DIR:?MANGO_MODEL_DIR must point to a host model directory}:/models:ro"
-      - "${MANGO_CACHE_DIR:-./.cache/mango}:/cache"
-    command: ["--config", "/opt/mango/configs/serving/docker.toml"]
+      - type: bind
+        source: ${MANGO_MODEL_DIR:?MANGO_MODEL_DIR must point to a host model directory}
+        target: /models
+        read_only: true
+        bind:
+          create_host_path: false
+      - mango-cache:/cache
     healthcheck:
-      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8003/health/ready"]
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import os, urllib.request;
+          urllib.request.urlopen('http://127.0.0.1:' + os.environ['MANGO_PORT'] + '/health/ready', timeout=3).close()
       interval: 10s
       timeout: 5s
       retries: 18
       start_period: 30s
+
+volumes:
+  mango-cache:
+    name: ${MANGO_CACHE_VOLUME:-${COMPOSE_PROJECT_NAME}-mango-cache}

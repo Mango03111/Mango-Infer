@@ -1,20 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+timeout=${MANGO_STOP_TIMEOUT:-40}
+if [[ ! "$timeout" =~ ^(0|[1-9][0-9]{0,8})$ ]]; then
+  echo "MANGO_STOP_TIMEOUT must be a non-negative number of seconds" >&2
+  exit 2
+fi
+
+if [[ -n "${MANGO_CONTAINER_NAME:-}" ]]; then
+  exec docker stop -t "$timeout" "$MANGO_CONTAINER_NAME"
+fi
+
 pid_file=${MANGO_PID_FILE:-/tmp/mango-serve.pid}
 if [[ ! -s "$pid_file" ]]; then
   echo "no Mango-Infer PID file: $pid_file"
   exit 0
 fi
 pid=$(cat "$pid_file")
+if [[ ! "$pid" =~ ^[1-9][0-9]*$ || "$pid" == 1 ]]; then
+  echo "invalid PID in $pid_file" >&2
+  exit 2
+fi
 if ! kill -0 "$pid" 2>/dev/null; then
   echo "Mango-Infer process $pid is not running"
   exit 0
 fi
 kill -TERM "$pid"
-for _ in $(seq 1 50); do
+for ((attempt = 0; attempt < timeout * 5; attempt++)); do
   kill -0 "$pid" 2>/dev/null || exit 0
   sleep 0.2
 done
+kill -0 "$pid" 2>/dev/null || exit 0
 echo "process $pid did not stop gracefully" >&2
 exit 1
