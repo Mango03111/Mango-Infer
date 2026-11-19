@@ -1,9 +1,12 @@
-ARG BASE_IMAGE=mango-infer:runtime
+# check=skip=InvalidDefaultArgInFrom
+ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 
+ARG PIP_INDEX_URL
 RUN python -m pip install --no-cache-dir -e '.[dev,serve]' \
     && python -m pip install --no-cache-dir ipython
 
 ENV PYTHONPATH=/workspace
 WORKDIR /workspace
+ENTRYPOINT []
 CMD ["bash"]

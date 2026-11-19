@@ -162,8 +162,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 已完成，PR #17 |
 | — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 已完成，PR #18 |
 | — | 10.5.1 | Docker 运行时通用化 | `feature/docker-runtime-hardening` | 已完成，PR #19 |
-| — | 10.5.2 | 统一启动参数与 vLLM 风格兼容层 | `feature/launch-parameter-foundation` | 开发完成，Draft PR #21 待审阅/合并 |
-| — | 10.5.3 | 手动 Docker 构建、GPU 运行与验证 | `feature/parameterized-docker-runtime` | 待开始 |
+| — | 10.5.2 | 统一启动参数与 vLLM 风格兼容层 | `feature/launch-parameter-foundation` | 已合入（PR #21） |
+| — | 10.5.3 | 手动 Docker 构建、GPU 运行与验证 | `feature/parameterized-docker-runtime` | 已完成（PR #22） |
 | — | 10.6～10.7 | 服务探针与 HTTP 控制 | `feature/service-probes-controls` | 已完成，PR #20 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
@@ -310,7 +310,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ### 阶段 10.x：在线服务能力补充计划
 
-状态：**阶段 10.1～10.5 已完成（PR #12、#13、#16、#17、#18）**。阶段 10.6～10.7 已完成（PR #20）。阶段 10.5.2 已完成开发，Draft PR #21 待审阅/合并。合入后完成阶段 10.5.3，再进入阶段 11 的 MoE 单卡模型后端。
+状态：**阶段 10.1～10.5 已完成（PR #12、#13、#16、#17、#18）**。阶段 10.6～10.7 已完成（PR #20）。阶段 10.5.2～10.5.3 已完成（PR #21、#22）。下一阶段为阶段 11 的 MoE 单卡模型后端。
 
 目标：在现有单卡 Engine、采样、AsyncEngine 和本地缓存基础上，完善在线调用、流式阅读、请求诊断、在线观测和容器启动。功能参考 vLLM 的常用文本服务接口、增量流式、日志、指标与容器部署方式；实施时在各 PR 记录中注明具体参考版本或 commit、采用内容和适配边界。
 
@@ -529,7 +529,7 @@ PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（已合并）
 
 ### 阶段 10.5.2：统一启动参数与 vLLM 风格兼容层
 
-状态：**已完成开发和验证，待 PR 合并**。[PR #21 参数映射、用法与验收记录](pull_requests/0021-launch-parameter-foundation.md)。
+状态：**已合入 `master`**。[PR #21 参数映射、用法与验收记录](pull_requests/0021-launch-parameter-foundation.md)。
 
 分支：`feature/launch-parameter-foundation`
 
@@ -554,7 +554,7 @@ PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（已合并）
 
 ### 阶段 10.5.3：手动 Docker 构建、GPU 运行与验证
 
-状态：**待开始**。本阶段依赖阶段 10.5.2 的参数底座，并通过独立 Draft PR 合入一个最终功能 commit。
+状态：**已完成开发与服务镜像验收**。[PR #22 容器启动、GPU 验证和性能记录](pull_requests/0022-parameterized-docker-runtime.md)。本阶段依赖阶段 10.5.2，并以一个功能 commit 交付。
 
 分支：`feature/parameterized-docker-runtime`
 

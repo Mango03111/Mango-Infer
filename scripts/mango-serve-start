@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 python_bin=${MANGO_PYTHON:-python}
-config=${MANGO_CONFIG:-"$repo_dir/configs/serving/default.toml"}
 pid_file=${MANGO_PID_FILE:-/tmp/mango-serve.pid}
 log_file=${MANGO_LOG_FILE:-/tmp/mango-serve.log}
+config_args=()
+if [[ -n "${MANGO_CONFIG:-}" ]]; then
+  config_args=(--config "$MANGO_CONFIG")
+fi
 mkdir -p "$(dirname "$log_file")"
 
 # Keep host launches inspectable while preserving stderr/stdout for terminals.
 exec > >(tee -a "$log_file") 2>&1
-exec "$python_bin" -m mango.entrypoints.service --config "$config" --pid-file "$pid_file" "$@"
+printf 'Mango-Infer log: %s\n' "$log_file"
+exec "$python_bin" -m mango.entrypoints.service "${config_args[@]}" --pid-file "$pid_file" "$@"

@@ -323,33 +323,17 @@ Use the presets in [`configs/serving/`](configs/serving/) for repeatable service
 MANGO_PYTHON=/path/to/python \
 MANGO_CONFIG=$PWD/configs/serving/default.toml \
 MANGO_PID_FILE=/tmp/mango-serve.pid \
-scripts/mango-serve-start
+scripts/mango-serve-start --model /path/to/checkpoint
 
 scripts/mango-serve-logs
 scripts/mango-serve-stop
 ```
 
-The container image exposes port 8003, mounts model weights read-only, forwards
-SIGTERM, and waits for `/health` before becoming healthy. Model and GPU selection
-are supplied by the caller; the repository contains no host-specific path or GPU
-number:
-
-```bash
-MANGO_MODEL_DIR=/path/to/model-root \
-MANGO_GPU_IDS=0 \
-MANGO_MODEL=/models/Qwen3-0.6B \
-docker compose -f docker/compose.yaml up --build
-
-curl http://127.0.0.1:8003/health
-```
-
-`docker/Dockerfile.dev` reuses the runtime image and mounts the checkout for
-interactive development. The image stores no model weights; `MANGO_MODEL_DIR`,
-`MANGO_GPU_IDS`, and `MANGO_CACHE_DIR` control host resources. The Compose
-service exposes `/cache` to Torch, Triton, Inductor, and Hugging Face caches and
-uses host IPC/shared memory settings suitable for future multi-process execution. `--warmup-prompt` plus
-`--warmup-tokens` performs an optional readiness warmup before the startup
-notification, while warmup requests are excluded from online request counters.
+Build an image explicitly, then supply the model, GPU and service options at
+launch. The [Docker guide](docker/README.md) covers `docker run`, Compose,
+optimized dependencies, cache mounts and interactive development.
+`--warmup-prompt` and `--warmup-tokens` run an optional warmup before readiness.
+Warmup requests are excluded from online request counters.
 
 GET `/health` exposes readiness. `/metrics` keeps the existing JSON Engine
 metrics and adds bounded serving counters, gauges and latency histograms under

@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+lines=${MANGO_LOG_LINES:-100}
+if [[ ! "$lines" =~ ^[0-9]+$ ]]; then
+  echo "MANGO_LOG_LINES must be a non-negative integer" >&2
+  exit 2
+fi
+
+if [[ -n "${MANGO_CONTAINER_NAME:-}" ]]; then
+  exec docker logs -f --tail "$lines" "$MANGO_CONTAINER_NAME"
+fi
+
 log_file=${MANGO_LOG_FILE:-/tmp/mango-serve.log}
 if [[ -f "$log_file" ]]; then
-  exec tail -n "${MANGO_LOG_LINES:-100}" -f "$log_file"
+  exec tail -n "$lines" -f "$log_file"
 fi
-if [[ -n "${MANGO_CONTAINER_NAME:-}" ]]; then
-  exec docker logs -f --tail "${MANGO_LOG_LINES:-100}" "$MANGO_CONTAINER_NAME"
-fi
+
 echo "log file does not exist: $log_file" >&2
-echo "set MANGO_LOG_FILE or use MANGO_CONTAINER_NAME for docker logs" >&2
+echo "set MANGO_CONTAINER_NAME for Docker logs or MANGO_LOG_FILE for host logs" >&2
 exit 1

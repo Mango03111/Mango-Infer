@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-19",
+  "gpu": "RTX 4090",
+  "physical_gpu_index": 2,
+  "model": "Qwen3-0.6B",
+  "docker_engine": "29.9.2",
+  "compose": "5.6.1",
+  "payload": {
+    "prompt": "Explain KV cache in one sentence.",
+    "max_new_tokens": 32,
+    "temperature": 0,
+    "ignore_eos": true
+  },
+  "launch_settings": {
+    "dtype": "bfloat16",
+    "max_model_len": 1024,
+    "max_num_seqs": 1,
+    "token_budget": 128,
+    "num_blocks": 8,
+    "prefix_backend": "hash",
+    "attention": "sdpa"
+  },
+  "samples": [
+    {
+      "case": "host",
+      "model": "Qwen3-0.6B",
+      "prompt_tokens": 16,
+      "output_tokens": 32,
+      "token_ids_sha256": "277e590d3253ce78a73bce7f804e9ebcfc2e6f1c7c3ce35e222f526955593d9a",
+      "samples_seconds": [
+        1.2231383490143344,
+        1.2209698740043677,
+        1.217525640007807,
+        1.2203457319992594,
+        1.188419232988963,
+        1.1813875710067805,
+        1.1800405940157361
+      ],
+      "median_ms": 1217.525640007807,
+      "aggregate_output_tokens_per_second": 26.566009974466095,
+      "torch": "2.13.0+cu130"
+    },
+    {
+      "case": "docker",
+      "model": "Qwen3-0.6B",
+      "prompt_tokens": 16,
+      "output_tokens": 32,
+      "token_ids_sha256": "277e590d3253ce78a73bce7f804e9ebcfc2e6f1c7c3ce35e222f526955593d9a",
+      "samples_seconds": [
+        1.1327256139775272,
+        1.1303679039992858,
+        1.1368309030076489,
+        1.1336718689999543,
+        1.1422607289860025,
+        1.1308508969959803,
+        1.1354427530022804
+      ],
+      "median_ms": 1133.6718689999543,
+      "aggregate_output_tokens_per_second": 28.203947436455184,
+      "torch": "2.6.0+cu124"
+    },
+    {
+      "case": "compose",
+      "model": "models",
+      "prompt_tokens": 16,
+      "output_tokens": 32,
+      "token_ids_sha256": "277e590d3253ce78a73bce7f804e9ebcfc2e6f1c7c3ce35e222f526955593d9a",
+      "samples_seconds": [
+        1.1761237850005273
+      ],
+      "median_ms": 1176.1237850005273,
+      "aggregate_output_tokens_per_second": 27.20802045507961,
+      "torch": "2.6.0+cu124",
+      "note": "Compose readiness and runtime smoke, with default service settings, one measured request."
+    }
+  ]
+}
