@@ -1,0 +1,58 @@
+{
+  "model": "Qwen3-0.6B",
+  "gpu": "RTX 4090",
+  "dtype": "bfloat16",
+  "attention": "sdpa",
+  "tokens_per_request": 128,
+  "warmup_requests": 2,
+  "runs": [
+    {
+      "version": "before",
+      "latency_seconds": [
+        4.828430435009068,
+        4.814483016001759,
+        4.8248888369998895,
+        4.825593910005409,
+        4.838275524991332
+      ],
+      "median_tokens_per_second": 26.525232414315717,
+      "token_ids_sha256": "064dfeeee9a14fe2f81efb99ac1411971e3c21959b9d4ca90d33971c9836ee43"
+    },
+    {
+      "version": "after",
+      "latency_seconds": [
+        4.745486814994365,
+        4.749646242009476,
+        4.745587996003451,
+        4.745588237012271,
+        4.75435432701488
+      ],
+      "median_tokens_per_second": 26.972420194758886,
+      "token_ids_sha256": "064dfeeee9a14fe2f81efb99ac1411971e3c21959b9d4ca90d33971c9836ee43"
+    },
+    {
+      "version": "after",
+      "latency_seconds": [
+        4.747861659008777,
+        4.747916921012802,
+        4.853992839023704,
+        4.8518563650141004,
+        4.850770550983725
+      ],
+      "median_tokens_per_second": 26.38756021433376,
+      "token_ids_sha256": "064dfeeee9a14fe2f81efb99ac1411971e3c21959b9d4ca90d33971c9836ee43"
+    },
+    {
+      "version": "before",
+      "latency_seconds": [
+        4.835164049000014,
+        4.867992927000159,
+        4.885494352987735,
+        4.847937988000922,
+        4.8298139319813345
+      ],
+      "median_tokens_per_second": 26.402977991222535,
+      "token_ids_sha256": "064dfeeee9a14fe2f81efb99ac1411971e3c21959b9d4ca90d33971c9836ee43"
+    }
+  ]
+}

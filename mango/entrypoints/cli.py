@@ -10,11 +10,16 @@ from contextlib import closing
 from mango import __version__
 from mango.engine import Engine, EngineArgs, SamplingParams
 from mango.engine.stream import StreamCoalescer
+from mango.entrypoints.launch import (
+    LaunchParser,
+    add_capability_diagnostics,
+    parse_num_blocks,
+)
 from mango.entrypoints.streaming import TextRenderer, TextRewriteError, encode_event
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="mango", description=__doc__)
+def build_parser() -> LaunchParser:
+    parser = LaunchParser(prog="mango", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--model", help="local model directory")
     parser.add_argument("--device", default="cuda:0")
@@ -27,19 +32,19 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--top-k", type=int, default=0)
     parser.add_argument("--top-p", type=float, default=1.0)
     parser.add_argument("--min-p", type=float, default=0.0)
-    parser.add_argument("--ignore-eos", action="store_true")
+    parser.add_argument("--ignore-eos", action="store_true", default=False)
     parser.add_argument("--seed", type=int)
-    parser.add_argument("--stream", action="store_true", help="stream generation updates")
+    parser.add_argument("--stream", action="store_true", default=False, help="stream generation updates")
     parser.add_argument(
         "--stream-format", choices=["text", "jsonl", "legacy-jsonl"], default="legacy-jsonl",
         help="text for terminals, versioned jsonl, or compatible legacy-jsonl (default)",
     )
     parser.add_argument("--stream-interval", type=int, default=1, help="tokens per update after first")
-    parser.add_argument("--max-batch-size", type=int, default=1)
-    parser.add_argument("--context-length", type=int, default=2048)
+    parser.add_runtime_alias("max-batch-size", "max-num-seqs", type=int, default=1)
+    parser.add_runtime_alias("context-length", "max-model-len", type=int, default=2048)
     parser.add_argument("--block-size", type=int, default=256)
-    parser.add_argument("--num-blocks", type=lambda s: None if s == "auto" else int(s), default=32)
-    parser.add_argument("--token-budget", type=int, default=512)
+    parser.add_argument("--num-blocks", type=parse_num_blocks, default=32)
+    parser.add_runtime_alias("token-budget", "max-num-batched-tokens", type=int, default=512)
     parser.add_argument("--max-completed-requests", type=int, default=128)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.9)
     parser.add_argument("--memory-reserve-mb", type=float, default=512)
@@ -49,15 +54,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--max-wait-seconds", type=float)
     parser.add_argument("--request-timeout-seconds", type=float)
-    parser.add_argument("--prefix-backend", choices=["none", "hash", "radix"], default="none")
+    parser.add_prefix_caching_alias()
     parser.add_argument("--attention", choices=["sdpa", "flash"], default="sdpa")
-    parser.add_argument("--fast-ops", action="store_true")
+    for name in ("fast-ops", "cuda-graph", "compile-prefill", "async-decode"):
+        parser.add_argument(f"--{name}", action=argparse.BooleanOptionalAction, default=False)
     for name in ("gpu-metadata", "fused-norm-rope", "fused-add-norm"):
-        parser.add_argument(f"--no-{name}", action="store_false", dest=name.replace("-", "_"))
-    parser.add_argument("--cuda-graph", action="store_true")
-    parser.add_argument("--compile-prefill", action="store_true")
-    parser.add_argument("--async-decode", action="store_true")
-    parser.add_argument("--json", action="store_true", dest="as_json")
+        parser.add_argument(f"--{name}", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--json", action="store_true", dest="as_json", default=False)
+    add_capability_diagnostics(parser)
     return parser
 
 
@@ -92,7 +96,7 @@ def _engine_args(args: argparse.Namespace) -> EngineArgs:
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args, _sources = parser.resolve(argv)
     if not args.model:
         if argv is None and len(sys.argv) == 1:
             parser.print_help()
@@ -114,7 +118,11 @@ def main(argv: list[str] | None = None) -> int:
         )
     except (ValueError, TypeError) as exc:
         parser.error(str(exc))
-    engine = Engine.from_pretrained(_engine_args(args))
+    try:
+        engine_args = _engine_args(args)
+    except ValueError as exc:
+        parser.error(str(exc))
+    engine = Engine.from_pretrained(engine_args)
     try:
         if args.stream:
             coalescer = StreamCoalescer(args.stream_interval)

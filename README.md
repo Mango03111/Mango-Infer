@@ -298,9 +298,26 @@ content; it is not additional text to append. These options require `stream:true
 A server already running an older source version must be restarted to load these
 changes; the example client's `--legacy` works with that older server.
 
-For repeatable launches, use the TOML defaults under [`configs/serving/`](configs/serving/).
-The precedence is built-in defaults, TOML values, then explicit CLI flags. Environment
-variables can be expanded in TOML with `${NAME:-fallback}`:
+Both `mango` and `mango-serve` resolve launch settings in the same order. CLI options
+win over `--config` TOML settings, then `MANGO_*` environment variables and built-in
+defaults. TOML uses snake_case keys and supports `${NAME:-fallback}`. For example,
+`MANGO_TOKEN_BUDGET=512` sets the default for `--token-budget`. Add server settings
+such as `port` or `log_format` only when passing the file to `mango-serve`.
+
+| Compatibility flag | Mango setting |
+|---|---|
+| `--max-model-len` | `--context-length` |
+| `--max-num-seqs` | `--max-batch-size` |
+| `--max-num-batched-tokens` | `--token-budget` |
+| `--enable-prefix-caching` | `--prefix-backend hash` |
+| `--no-enable-prefix-caching` | `--prefix-backend none` |
+
+Use `--prefix-backend radix` to select radix caching. Giving a canonical flag and
+its alias different values in the same source is an error. Value types and choices
+apply to environment and TOML settings too. Unimplemented launch options such as
+`--tensor-parallel-size` and `--kv-cache-dtype` produce an error before model loading.
+
+Use the presets in [`configs/serving/`](configs/serving/) for repeatable service launches.
 
 ```bash
 MANGO_PYTHON=/path/to/python \

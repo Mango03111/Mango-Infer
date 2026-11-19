@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
+import math
 import os
-import tomllib
 import uuid
 from contextlib import suppress
+from pathlib import Path
 
 from mango import __version__
 from mango.engine.stream import StreamCoalescer
-from mango.entrypoints.config import find_config, load_config_defaults
+from mango.entrypoints.launch import engine_launch_fields
 from mango.entrypoints.openai.api_server import OpenAIService
 from mango.entrypoints.streaming import StreamOptions, encode_event
 from mango.observability import ServingStats
@@ -359,10 +361,8 @@ class GenerationService:
                 })
 
 
-def main(argv=None):
-    """Run the optional HTTP server using the same runtime flags as the CLI."""
-    from mango.engine import AsyncEngine
-    from mango.entrypoints.cli import _engine_args, build_parser
+def build_service_parser():
+    from mango.entrypoints.cli import build_parser
 
     parser = build_parser()
     parser.prog = "mango-serve"
@@ -376,66 +376,82 @@ def main(argv=None):
     parser.add_argument("--cors-origin", action="append", dest="cors_origins", default=None)
     parser.add_argument("--http-timeout-seconds", type=float, default=None)
     parser.add_argument("--shutdown-timeout-seconds", type=float, default=30.0)
-    parser.add_argument("--disable-access-log", action="store_true")
-    parser.add_argument("--config", help="optional TOML defaults file")
+    parser.add_argument("--disable-access-log", action="store_true", default=False)
     parser.add_argument("--pid-file", default=None, help="write the serving process PID here")
     parser.add_argument("--log-level", choices=["DEBUG", "INFO", "WARNING", "ERROR"], default="INFO")
     parser.add_argument("--log-format", choices=["text", "json"], default="text")
     parser.add_argument("--online-stats-interval", type=float, default=1.0)
-    parser.add_argument("--disable-online-stats", action="store_true")
+    parser.add_argument("--disable-online-stats", action="store_true", default=False)
     parser.add_argument("--warmup-prompt", default=None)
     parser.add_argument("--warmup-tokens", type=int, default=0)
-    argv = list(__import__("sys").argv[1:] if argv is None else argv)
-    config_path = find_config(argv)
-    if config_path is not None:
-        try:
-            parser.set_defaults(config=str(config_path), **load_config_defaults(config_path))
-        except (OSError, tomllib.TOMLDecodeError, ValueError) as exc:
-            parser.error(f"invalid config: {exc}")
-    args = parser.parse_args(argv)
+    return parser
+
+
+def main(argv=None):
+    """Run the optional HTTP server using the same runtime flags as the CLI."""
+    from mango.engine import AsyncEngine
+    from mango.entrypoints.cli import _engine_args
+    from mango.utils.logging import configure_logging, get_logger, log_fields
+
+    parser = build_service_parser()
+    args, sources = parser.resolve(argv)
     if not args.model:
         parser.error("--model is required")
     if args.warmup_tokens < 0:
         parser.error("--warmup-tokens must be non-negative")
     if args.warmup_tokens and not args.warmup_prompt:
         parser.error("--warmup-prompt is required when --warmup-tokens is set")
-    if args.max_body_bytes <= 0:
-        parser.error("--max-body-bytes must be positive")
-    if args.http_timeout_seconds is not None and args.http_timeout_seconds < 0:
-        parser.error("--http-timeout-seconds must be non-negative")
-    if args.shutdown_timeout_seconds <= 0:
-        parser.error("--shutdown-timeout-seconds must be positive")
-    from mango.utils.logging import configure_logging, get_logger, log_fields
+    for name in ("max_body_bytes", "max_requests", "stream_buffer_size", "online_stats_interval",
+                 "shutdown_timeout_seconds"):
+        value = getattr(args, name)
+        if value <= 0 or not math.isfinite(value):
+            parser.error(f"--{name.replace('_', '-')} must be finite and positive")
+    if not 0 <= args.port <= 65535:
+        parser.error("--port must be between 0 and 65535")
+    if args.http_timeout_seconds is not None and (
+        args.http_timeout_seconds < 0 or not math.isfinite(args.http_timeout_seconds)
+    ):
+        parser.error("--http-timeout-seconds must be finite and non-negative")
     configure_logging(level=args.log_level, format=args.log_format)
     logger = get_logger("service")
     try:
         import uvicorn
     except ImportError:
         parser.error("install the 'serve' extra to run HTTP: uv pip install -e '.[serve]'")
+    try:
+        engine_args = _engine_args(args)
+    except ValueError as exc:
+        parser.error(str(exc))
     engine = AsyncEngine.from_pretrained(
-        _engine_args(args),
+        engine_args,
         max_requests=args.max_requests,
         stream_buffer_size=args.stream_buffer_size,
     )
-    import pathlib
-    model_name = pathlib.Path(args.model).name
-    pid_path = pathlib.Path(args.pid_file).expanduser() if args.pid_file else None
+    model_name = Path(args.model).name
+    pid_path = Path(args.pid_file).expanduser() if args.pid_file else None
     if pid_path is not None:
         pid_path.parent.mkdir(parents=True, exist_ok=True)
         pid_path.write_text(str(os.getpid()) + "\n", encoding="ascii")
     stats = ServingStats(engine, interval=args.online_stats_interval,
                          enabled=not args.disable_online_stats)
-    log_fields(logger, 20, "service configuration", model=args.model, device=args.device,
-               attention=args.attention, fast_ops=args.fast_ops, cuda_graph=args.cuda_graph,
-               compile_prefill=args.compile_prefill, async_decode=args.async_decode,
-               host=args.host, port=args.port, root_path=args.root_path,
-               api_key_auth=bool(args.api_keys), cors_origins=args.cors_origins or [],
-               http_timeout_seconds=args.http_timeout_seconds,
-               shutdown_timeout_seconds=args.shutdown_timeout_seconds,
-               max_body_bytes=args.max_body_bytes,
-               online_stats=not args.disable_online_stats,
-               online_stats_interval=args.online_stats_interval, config=args.config,
-               warmup_tokens=args.warmup_tokens)
+    config_fields = {
+        **engine_launch_fields(engine_args, sources),
+        "model": args.model, "device": args.device, "attention": args.attention,
+        "fast_ops": args.fast_ops, "cuda_graph": args.cuda_graph,
+        "compile_prefill": args.compile_prefill, "async_decode": args.async_decode,
+        "host": args.host, "port": args.port, "root_path": args.root_path,
+        "api_key_auth": bool(args.api_keys), "cors_origins": args.cors_origins or [],
+        "http_timeout_seconds": args.http_timeout_seconds,
+        "shutdown_timeout_seconds": args.shutdown_timeout_seconds,
+        "max_body_bytes": args.max_body_bytes,
+        "online_stats": not args.disable_online_stats,
+        "online_stats_interval": args.online_stats_interval, "config": args.config,
+        "warmup_tokens": args.warmup_tokens,
+    }
+    if args.log_format == "text":
+        logger.info("service configuration %s", json.dumps(config_fields, ensure_ascii=False))
+    else:
+        log_fields(logger, logging.INFO, "service configuration", **config_fields)
     try:
         uvicorn.run(
             GenerationService(

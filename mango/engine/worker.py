@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterable, Mapping
+
+import torch
 
 from mango.compute.model_runner import ModelRunner
 from mango.compute.runtime import RuntimeConfig, RuntimeRequest, SingleGPURuntime
@@ -12,6 +15,7 @@ from mango.control.scheduler import Scheduler
 from mango.engine.engine_args import EngineArgs
 from mango.engine.executor import WorkerResult
 from mango.models import ModelConfig, Tokenizer
+from mango.utils.logging import get_logger, log_fields
 
 
 class SingleGPUWorker:
@@ -29,38 +33,54 @@ class SingleGPUWorker:
 
     @classmethod
     def from_engine_args(cls, args: EngineArgs) -> SingleGPUWorker:
+        config = RuntimeConfig(
+            context_length=args.context_length,
+            block_size=args.block_size,
+            num_blocks=args.num_blocks,
+            max_batch_size=args.max_batch_size,
+            token_budget=args.token_budget,
+            attention_backend=args.attention_backend,
+            fast_ops=args.fast_ops,
+            gpu_metadata=args.gpu_metadata,
+            fused_norm_rope=args.fused_norm_rope,
+            fused_add_norm=args.fused_add_norm,
+            compile_prefill=args.compile_prefill,
+            cuda_graph=args.cuda_graph,
+            async_decode=args.async_decode,
+            max_completed_requests=args.max_completed_requests,
+            prefix_backend=args.prefix_backend,
+            gpu_memory_utilization=args.gpu_memory_utilization,
+            memory_reserve_mb=args.memory_reserve_mb,
+            kv_policy=args.kv_policy,
+            capacity_action=args.capacity_action,
+            max_wait_seconds=args.max_wait_seconds,
+            request_timeout_seconds=args.request_timeout_seconds,
+        )
         model_config = ModelConfig(args.model, dtype=args.dtype)
+        if config.context_length > model_config.max_position_embeddings:
+            raise ValueError("context_length exceeds model maximum")
         runner = ModelRunner.from_pretrained(model_config, device=args.device)
         tokenizer = Tokenizer.from_pretrained(
             str(model_config.model_path), trust_remote_code=model_config.trust_remote_code
         )
-        return cls.from_runner(
-            runner,
-            RuntimeConfig(
-                context_length=args.context_length,
-                block_size=args.block_size,
-                num_blocks=args.num_blocks,
-                max_batch_size=args.max_batch_size,
-                token_budget=args.token_budget,
-                attention_backend=args.attention_backend,
-                fast_ops=args.fast_ops,
-                gpu_metadata=args.gpu_metadata,
-                fused_norm_rope=args.fused_norm_rope,
-                fused_add_norm=args.fused_add_norm,
-                compile_prefill=args.compile_prefill,
-                cuda_graph=args.cuda_graph,
-                async_decode=args.async_decode,
-                max_completed_requests=args.max_completed_requests,
-                prefix_backend=args.prefix_backend,
-                gpu_memory_utilization=args.gpu_memory_utilization,
-                memory_reserve_mb=args.memory_reserve_mb,
-                kv_policy=args.kv_policy,
-                capacity_action=args.capacity_action,
-                max_wait_seconds=args.max_wait_seconds,
-                request_timeout_seconds=args.request_timeout_seconds,
-            ),
-            tokenizer=tokenizer,
-        )
+        worker = cls.from_runner(runner, config, tokenizer=tokenizer)
+        logger = get_logger("worker")
+        if logger.isEnabledFor(logging.INFO):
+            device = runner.device
+            if device.type == "cuda" and device.index is None:
+                device = torch.device("cuda", torch.cuda.current_device())
+            properties = torch.cuda.get_device_properties(device) if device.type == "cuda" else None
+            uuid = getattr(properties, "uuid", None)
+            dtype = str(next(runner.model.parameters()).dtype).removeprefix("torch.")
+            num_blocks = worker.runtime.config.num_blocks
+            log_fields(
+                logger, logging.INFO,
+                f"runtime ready on {device} ({config.attention_backend}, {dtype}, {num_blocks} KV blocks)",
+                device=str(device), device_name=getattr(properties, "name", None),
+                device_uuid=str(uuid) if uuid else None, dtype=dtype, num_blocks=num_blocks,
+                attention_backend=config.attention_backend, prefix_backend=config.prefix_backend,
+            )
+        return worker
 
     @classmethod
     def from_runner(
