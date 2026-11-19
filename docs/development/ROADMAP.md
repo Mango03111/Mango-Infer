@@ -29,7 +29,7 @@ Mango-Infer 当前首先面向单卡 Qwen3 推理，并逐步扩展到 MoE、多
   → KV 容量管理
   → GPU 执行优化
   → 采样和流式输出
-  → 在线接口、日志、指标与容器部署（10.1～10.5）
+  → 在线接口、日志、指标与容器部署（10.1～10.7）及启动参数扩展（10.5.2～10.5.3）
   → MoE
   → TP / PP / DP
   → FP8 / NVFP4
@@ -146,7 +146,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 ## 后续开发阶段
 
-下表中的整数阶段 5～14 对应“当前缺口表”的相对阶段 1～10。阶段 10 与阶段 11 之间插入 10.1～10.7 在线服务小阶段，历史阶段和 MoE 等后续整数阶段不重新编号。每个小阶段分别创建分支和 Draft PR，各以一个最终功能 commit 合入。
+下表中的整数阶段 5～14 对应“当前缺口表”的相对阶段 1～10。阶段 10 与阶段 11 之间插入 10.1～10.7 在线服务小阶段，以及 10.5.2～10.5.3 启动参数和 Docker 运行时扩展阶段，历史阶段和 MoE 等后续整数阶段不重新编号。每个小阶段分别创建分支和 Draft PR，各以一个最终功能 commit 合入。
 
 | 当前缺口表阶段 | 全局阶段 | 主题 | 分支 | 状态 |
 |---:|---:|---|---|---|
@@ -162,6 +162,8 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.4 | 在线指标与真实 HTTP benchmark | `feature/serving-observability` | 已完成，PR #17 |
 | — | 10.5 | 统一启动配置与 Docker 部署 | `feature/docker-serving` | 已完成，PR #18 |
 | — | 10.5.1 | Docker 运行时通用化 | `feature/docker-runtime-hardening` | 已完成，PR #19 |
+| — | 10.5.2 | 统一启动参数与 vLLM 风格兼容层 | `feature/launch-parameter-foundation` | 开发完成，Draft PR #21 待审阅/合并 |
+| — | 10.5.3 | 手动 Docker 构建、GPU 运行与验证 | `feature/parameterized-docker-runtime` | 待开始 |
 | — | 10.6～10.7 | 服务探针与 HTTP 控制 | `feature/service-probes-controls` | 已完成，PR #20 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
@@ -306,9 +308,9 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 统一 SamplingParams、请求级 device RNG、同步流式、单所有者线程 AsyncEngine、有界队列和最小 ASGI JSON/NDJSON 已接入；CLI 支持流式 JSONL。真实 HTTP 的并发客户端/断连、独立 CLI 与 100 次混合采样异步请求验证通过。非法 admission 独立 REJECTED，实际执行错误继续沿用 fail/fence；详细契约、人工审阅、负面结果和原始数据见 PR #11 记录。
 
 
-### 阶段 10.1～10.5：在线服务能力补充计划
+### 阶段 10.x：在线服务能力补充计划
 
-状态：**阶段 10.1～10.5 已完成（PR #12、#13、#16、#17、#18）**。下一阶段继续阶段 11 的 MoE 单卡模型后端。
+状态：**阶段 10.1～10.5 已完成（PR #12、#13、#16、#17、#18）**。阶段 10.6～10.7 已完成（PR #20）。阶段 10.5.2 已完成开发，Draft PR #21 待审阅/合并。合入后完成阶段 10.5.3，再进入阶段 11 的 MoE 单卡模型后端。
 
 目标：在现有单卡 Engine、采样、AsyncEngine 和本地缓存基础上，完善在线调用、流式阅读、请求诊断、在线观测和容器启动。功能参考 vLLM 的常用文本服务接口、增量流式、日志、指标与容器部署方式；实施时在各 PR 记录中注明具体参考版本或 commit、采用内容和适配边界。
 
@@ -331,7 +333,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 
 以上是逐阶段落地的目标位置，不一次性创建占位实现。HTTP 协议类型限制在 entrypoints；日志和指标不反向决定 Scheduler 的调度策略，沿用既有控制面与计算面边界。
 
-五个小阶段共同执行既定贡献流程：从最新 master 创建独立分支和 Draft PR；开发、审阅、正确性和性能验收后，整理为一个最终功能 commit；在同一 commit 更新本文状态、PR 索引及 `docs/development/pull_requests/` 下的 PR 编号记录；原始结果存入 `benchmarks/reports/`。实际 PR 编号以创建结果为准，不预占编号。
+各小阶段共同执行既定贡献流程：从最新 master 创建独立分支和 Draft PR；开发、审阅、正确性和性能验收后，整理为一个最终功能 commit；在同一 commit 更新本文状态、PR 索引及 `docs/development/pull_requests/` 下的 PR 编号记录；原始结果存入 `benchmarks/reports/`。实际 PR 编号以创建结果为准，不预占编号。
 
 从 10.1 起固定最小真实 HTTP 对照负载，逐阶段比较上一主分支与当前实现；10.4 再扩展为通用压测工具。每阶段记录功能、采用/未采用方案、使用方式、基线、输出与资源正确性、收益、开销和已知限制。接口功能按正确性和需求验收；性能优化必须有测量依据，未证明有效的优化原型不加入最终实现，不将功能增加计为吞吐提升。
 
@@ -525,6 +527,57 @@ PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（已合并）
 
 验收：Compose 必须由外部注入模型目录，GPU 通过 `MANGO_GPU_IDS` 选择；默认优化依赖和配置匹配；Torch/Triton/Inductor/Hugging Face 缓存可持久化；共享内存和 NCCL 参数可覆盖；本机和容器日志路径清晰；不将宿主机路径、用户名和物理 GPU 编号写入仓库。
 
+### 阶段 10.5.2：统一启动参数与 vLLM 风格兼容层
+
+状态：**已完成开发和验证，待 PR 合并**。[PR #21 参数映射、用法与验收记录](pull_requests/0021-launch-parameter-foundation.md)。
+
+分支：`feature/launch-parameter-foundation`
+
+最终 commit：`feat: add unified launch parameter foundation`
+
+目标：建立可扩展的启动参数底座，将命令行、TOML 配置、环境变量和运行时配置收敛到同一套参数模型，并为已经实现的能力提供常用的 vLLM 风格参数别名。
+
+工作内容：
+
+- 明确参数优先级为 CLI、配置文件、环境变量和代码默认值，并让本地启动与容器启动使用同一套解析和校验逻辑。
+- 保留当前 Mango-Infer 已实现的模型、设备、dtype、上下文长度、批大小、token budget、显存比例、KV 策略、前缀缓存、Attention、CUDA Graph、compile 和异步 Decode 参数。
+- 增加已经有对应内部能力的兼容别名：`--max-model-len` 映射到 `--context-length`，`--max-num-seqs` 映射到 `--max-batch-size`，`--max-num-batched-tokens` 映射到 `--token-budget`，`--enable-prefix-caching` 映射到可用的本地前缀缓存后端。
+- 对 `--dtype`、`--gpu-memory-utilization` 等已有同义参数统一解析，避免不同入口产生不同默认值和不同校验结果。
+- 为暂未实现的能力建立清晰的能力校验和错误信息。`--tensor-parallel-size`、`--pipeline-parallel-size`、`--data-parallel-size`、`--kv-cache-dtype`、`--speculative-config`、`--tool-call-parser`、`--reasoning-parser` 和 `--enable-auto-tool-choice` 在对应后端完成前不得被静默接受。
+- 启动时输出实际生效配置、参数来源、逻辑设备映射、后端选择和未启用的可选能力，便于排查别名覆盖和容器设备映射问题。
+- 将参数解析、能力校验和运行时配置转换拆分为易测试的模块，为后续 MoE、TP/PP/DP、量化和工具调用增加参数时保留独立扩展点。
+- 增加参数别名等价性、优先级、冲突参数、非法值和未实现参数的单元测试，并用现有单卡模型完成启动 smoke test。
+
+验收：同一组有效配置通过 CLI、TOML 和环境变量得到一致的运行时配置；兼容别名与原参数产生相同的 Engine 行为；冲突和未实现参数在启动前给出明确错误；有效配置和实际设备映射会出现在启动日志；原有离线、HTTP 和服务启动方式继续可用。
+
+提交流程：从最新 `master` 创建分支，先创建 Draft PR，完成开发、测试和审阅后压缩为一个最终功能 commit，再将该 PR 合入 `master`。PR 记录在 `docs/development/pull_requests/` 中保存实际 PR 编号、基线、参数映射、测试命令和限制。
+
+### 阶段 10.5.3：手动 Docker 构建、GPU 运行与验证
+
+状态：**待开始**。本阶段依赖阶段 10.5.2 的参数底座，并通过独立 Draft PR 合入一个最终功能 commit。
+
+分支：`feature/parameterized-docker-runtime`
+
+最终 commit：`feat: add parameterized docker runtime`
+
+目标：将 Docker 构建和运行改为由使用者显式传入镜像、模型、GPU、端口、缓存和启动参数，仓库只提供通用默认值，不把特定宿主机、模型路径或物理 GPU 配置固化到代码中。
+
+工作内容：
+
+- 将 Docker 构建参数整理为可覆盖的通用接口，包括 `BASE_IMAGE`、`TORCH_INDEX`、`TORCH_VERSION` 和 `MANGO_EXTRAS`。默认构建只安装服务运行依赖，优化依赖通过显式参数启用；优化依赖安装路径必须处理 PyTorch 已存在的构建隔离问题。
+- 删除 Compose 中固定的镜像标签、宿主机模型路径、物理 GPU 编号和本机缓存默认值。Compose 只消费用户显式传入的镜像、模型目录、GPU 选择、端口和缓存目录，缺少必须参数时直接报错。
+- 统一 GPU 语义。宿主机通过 Docker GPU 设备选择暴露指定物理卡，容器内部只使用可见设备的逻辑编号，例如 `cuda:0`；避免 `gpus: all` 与 `NVIDIA_VISIBLE_DEVICES` 同时产生冲突的设备请求。
+- 正确挂载模型、Torch、Triton、TorchInductor 和 Hugging Face 缓存，并保持模型权重只读；缓存位置可由用户传入，未传入的可选缓存使用容器内默认路径。
+- 增加 `--ipc=host` 或等价共享内存配置、memlock 和 stack ulimit，以及可覆盖的 NCCL 运行时环境参数，保证单卡和后续多卡启动都能复用同一底座。
+- 将当前已实现的启动参数接入容器底座，包括模型、host、port、dtype、上下文长度、批大小、token budget、显存比例、KV 策略、前缀缓存、Attention、CUDA Graph、compile 和异步 Decode；未实现的 TP/PP/DP、FP8/NVFP4、KV cache dtype、工具调用、多模态和 speculative 参数继续由能力校验明确拒绝。
+- 保留用户手动追加 Mango-Infer 参数的入口，使后续实现新功能时只需增加参数定义、能力校验和运行时映射，不需要重新设计 Docker 启动结构。
+- 更新启动、停止和日志查看脚本，使脚本只读取用户传入的配置并显示实际使用的镜像、容器、端口和日志来源。
+- 增加静态配置检查和真实容器验收。检查镜像构建、显式优化依赖构建、指定 GPU 可见性、模型只读挂载、缓存挂载、共享内存、健康/就绪接口、HTTP 接口、流式响应、Prometheus 指标、API Key、CORS、请求 ID 和 SIGTERM 优雅退出。
+
+验收：不同宿主机只通过参数即可完成构建和启动；未传入可选参数时使用通用默认值，未传入必须参数时给出明确错误；容器内 GPU、模型和缓存映射符合启动日志；指定 GPU 不会因 Compose 设备请求冲突而加载其他卡；服务功能与宿主机启动保持一致；所有 Docker 测试命令、环境变量、镜像标签和已知限制记录在对应 PR 文档中。
+
+提交流程：从阶段 10.5.2 合入后的最新 `master` 创建分支，先创建 Draft PR，完成开发、测试、审阅和 Docker 验证后压缩为一个最终功能 commit，再将该 PR 合入 `master`。PR 记录在 `docs/development/pull_requests/` 中保存实际 PR 编号、构建参数、运行参数、GPU 映射、测试结果和限制。
+
 ### 阶段 10.6～10.7：在线服务后续能力
 
 阶段 10.6～10.7 已完成并合并为一个独立交付（PR #20），作为进入阶段 11 之前的在线服务基础能力：
@@ -532,7 +585,7 @@ PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（已合并）
 - **阶段 10.6：健康、就绪、版本与服务探针**。新增 liveness/readiness、`/version` 和服务信息接口，区分进程存活、模型加载完成和 Engine 可接受请求；Compose 健康检查使用 readiness 探针。
 - **阶段 10.7：HTTP 安全、请求标识与超时控制**。增加 API Key、CORS/root path、请求 ID、访问日志控制、请求体限制、HTTP 请求超时和可配置优雅退出。
 
-两个阶段共用一个分支、一个 Draft PR 和一个最终功能 commit，完成后再进入阶段 11 的 MoE 开发。
+两个阶段共用一个分支、一个 Draft PR 和一个最终功能 commit。该交付已完成，为 10.5.2 和 10.5.3 的启动参数及 Docker 运行时验收提供服务探针与 HTTP 控制能力。
 
 ### 阶段 11：MoE 单卡模型后端
 
