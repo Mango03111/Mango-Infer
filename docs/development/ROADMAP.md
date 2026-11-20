@@ -165,7 +165,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.5.2 | 统一启动参数与 vLLM 风格兼容层 | `feature/launch-parameter-foundation` | 已合入（PR #21） |
 | — | 10.5.3 | 手动 Docker 构建、GPU 运行与验证 | `feature/parameterized-docker-runtime` | 已完成（PR #22） |
 | — | 10.6～10.7 | 服务探针与 HTTP 控制 | `feature/service-probes-controls` | 已完成，PR #20 |
-| 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 待开始 |
+| 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 开发完成，待 PR 合并 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
 | 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
 | 8 | 14 | PD 分离、KV 传输和光交换调度 | `feature/pd-kv-transport` | 待开始 |
@@ -591,6 +591,25 @@ PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（已合并）
 
 最终 commit：`feat: add mixture of experts model backend`
 
+当前状态：**开发完成，待 PR 合并**。当前分支为
+`feature/moe-model-backend`，阶段记录见 [PR #23 开发与验收记录](pull_requests/0023-moe-model-backend.md)。
+
+已完成的可独立验证部分：
+
+- 识别 `qwen3_moe` 配置以及专家数、Top-k、中间层尺寸和 shared expert 元数据；
+- 支持 Qwen3-MoE fused 和 split 专家权重名称解析，并对已下载分片执行只读元数据检查；
+- 实现 FP32 Router softmax、Top-k、权重归一化、局部专家 dispatch/combine；
+- 实现可读的 SwiGLU 本地专家计算和可选 shared expert 分支；
+- 增加 CPU 单元测试、GPU2 Prefill/Decode 形状测试、GPU2 合成基准，以及与 Transformers Qwen3-MoE 层的数值对照测试；
+- 对尚未接入 Paged KV 和统一 Engine 的 MoE 模型建立明确运行时边界错误，避免被误当作已支持能力。
+
+待模型下载完成后执行：
+
+- 对全部 safetensors 分片执行 48 层专家权重覆盖和形状完整性检查；
+- 接入 Qwen3-MoE 的完整模型结构、Prefill/Decode、Paged KV、连续 batching 和采样流程；
+- 在单卡可承载的 tiny MoE 配置上完成端到端输出、显存、吞吐和专家负载验证；
+- 完整 30B BF16 checkpoint 在 CPU 上完成加载和 Native Runtime 单步验证。
+
 目标：在稳定的单卡 Engine、调度和 KV 基础上优先接入 MoE。
 
 工作内容：
@@ -605,6 +624,51 @@ PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（已合并）
 验收：单卡 MoE 可以完成 Prefill/Decode；Router、Top-k 和专家层有单元测试；端到端输出与参考结果满足误差阈值；显存、吞吐和专家负载可以记录。
 
 MoE 阶段优先于 TP/PP/DP、量化和 PD 分离。
+
+阶段 11 的目录边界：
+
+```text
+mango/
+├── models/
+│   ├── config.py
+│   ├── registry.py
+│   └── weight_loader.py
+├── compute/
+│   ├── model_runner.py
+│   ├── runtime.py
+│   ├── models/
+│   │   ├── qwen3.py
+│   │   └── qwen3_moe.py
+│   └── layers/
+│       └── moe/
+│           ├── router.py
+│           ├── experts.py
+│           ├── block.py
+│           └── dispatch.py
+├── tests/
+│   ├── unit/
+│   │   ├── test_moe_router.py
+│   │   ├── test_moe_experts.py
+│   │   └── test_moe_weights.py
+│   ├── correctness/
+│   │   └── test_moe_reference.py
+│   └── integration/
+│       └── test_moe_gpu.py
+└── benchmarks/
+    └── end_to_end/
+        └── moe.py
+```
+
+目录职责：
+
+- `mango/models/` 负责模型配置、模型注册、Hugging Face 权重名称映射和完整性检查；
+- `mango/compute/models/` 负责 Qwen3 稠密模型和 Qwen3-MoE 的模型结构；
+- `mango/compute/layers/moe/` 负责可复用的 Router、Top-k、专家计算、Token dispatch/combine 和专家负载统计；
+- `mango/compute/model_runner.py` 和 `mango/compute/runtime.py` 只负责选择模型并接入现有 Engine、Paged KV Cache、连续 batching 和采样流程；
+- `tests/` 分离单元、数值正确性和 GPU 端到端测试；
+- `benchmarks/end_to_end/moe.py` 记录 Prefill、Decode、显存、吞吐和专家负载。
+
+阶段 11 不复制独立版本目录，也不把 TP、EP、量化 Kernel 或光交换传输实现混入 MoE 模型目录。后续 TP/EP 通过 `mango/distributed/` 和 MoE dispatch 接口接入，量化通过 `mango/quantization/` 接入。
 
 ### 阶段 12：TP / PP / DP 多卡执行
 

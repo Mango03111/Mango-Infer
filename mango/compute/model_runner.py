@@ -22,7 +22,12 @@ class GenerationResult:
 
 
 class ModelRunner:
-    """Loads a dense causal model and exposes inference primitives."""
+    """Loads a causal model and exposes inference primitives.
+
+    Dense and MoE checkpoints are loaded through Transformers. The native
+    runtime consumes the loaded Qwen3 or Qwen3-MoE decoder with its own paged
+    attention and execution loop.
+    """
 
     def __init__(
         self,
@@ -53,6 +58,10 @@ class ModelRunner:
     def load(self, *, low_cpu_mem_usage: bool = True) -> None:
         if self.model is not None:
             return
+        if self.config.is_moe:
+            from mango.models import validate_qwen3_moe_checkpoint
+
+            validate_qwen3_moe_checkpoint(self.config.model_path, self.config.hf_config)
         kwargs: dict[str, object] = {
             "config": self.config.hf_config,
             "trust_remote_code": self.config.trust_remote_code,
@@ -160,6 +169,9 @@ class ModelRunner:
 
     def _torch_dtype(self) -> torch.dtype | None:
         if self.config.dtype == "auto":
+            configured = getattr(self.config.hf_config, "torch_dtype", None)
+            if configured in (torch.float16, torch.bfloat16, torch.float32):
+                return configured
             return torch.float16 if self.device.type == "cuda" else torch.float32
         return {
             "float16": torch.float16,
