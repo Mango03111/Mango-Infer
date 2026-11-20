@@ -17,3 +17,4 @@
 | [#20](https://github.com/Mango03111/Mango-Infer/pull/20) | Service probes, request controls and bounded HTTP lifecycle | Completed; one commit merged | [Probes, controls and validation](0020-service-probes-http-controls.md) |
 | [#21](https://github.com/Mango03111/Mango-Infer/pull/21) | Unified launch configuration and compatibility aliases | Merged | [Launch parameters and validation](0021-launch-parameter-foundation.md) |
 | [#22](https://github.com/Mango03111/Mango-Infer/pull/22) | Parameterized Docker build and runtime | Completed through one commit | [Build, runtime and GPU validation](0022-parameterized-docker-runtime.md) |
+| [#24](https://github.com/Mango03111/Mango-Infer/pull/24) | TP, PP and DP distributed execution | Implementation complete; PR #24 | [Distributed execution, validation and benchmark](0024-distributed-execution.md) |

@@ -54,6 +54,12 @@ def build_parser() -> LaunchParser:
     )
     parser.add_argument("--max-wait-seconds", type=float)
     parser.add_argument("--request-timeout-seconds", type=float)
+    parser.add_argument("--tensor-parallel-size", type=int, default=1)
+    parser.add_argument("--pipeline-parallel-size", type=int, default=1)
+    parser.add_argument("--data-parallel-size", type=int, default=1)
+    parser.add_argument("--distributed-backend", choices=["auto", "nccl", "gloo", "hccl"], default="auto")
+    parser.add_argument("--master-addr", default=None)
+    parser.add_argument("--master-port", type=int, default=None)
     parser.add_prefix_caching_alias()
     parser.add_argument("--attention", choices=["sdpa", "flash"], default="sdpa")
     for name in ("fast-ops", "cuda-graph", "compile-prefill", "async-decode"):
@@ -91,6 +97,12 @@ def _engine_args(args: argparse.Namespace) -> EngineArgs:
         capacity_action=args.capacity_action,
         max_wait_seconds=args.max_wait_seconds,
         request_timeout_seconds=args.request_timeout_seconds,
+        tensor_parallel_size=args.tensor_parallel_size,
+        pipeline_parallel_size=args.pipeline_parallel_size,
+        data_parallel_size=args.data_parallel_size,
+        distributed_backend=args.distributed_backend,
+        master_addr=args.master_addr,
+        master_port=args.master_port,
     )
 
 

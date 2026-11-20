@@ -11,6 +11,7 @@ from transformers import AutoModelForCausalLM
 from transformers.cache_utils import Cache
 from transformers.modeling_outputs import CausalLMOutputWithPast
 
+from mango.distributed.process_group import ParallelState
 from mango.models import ModelConfig, Tokenizer
 
 
@@ -35,12 +36,15 @@ class ModelRunner:
         *,
         device: str | torch.device | None = None,
         model: torch.nn.Module | None = None,
+        parallel_state: ParallelState | None = None,
     ) -> None:
         self.config = model_config
+        self.parallel_state = parallel_state
         self.device = self._resolve_device(device)
         self.model = model
         if self.model is not None:
             self.model.to(self.device).eval()
+            self._apply_parallelism()
 
     @classmethod
     def from_pretrained(
@@ -49,9 +53,10 @@ class ModelRunner:
         *,
         device: str | torch.device | None = None,
         low_cpu_mem_usage: bool = True,
+        parallel_state: ParallelState | None = None,
     ) -> ModelRunner:
         model_config = model if isinstance(model, ModelConfig) else ModelConfig(model)
-        runner = cls(model_config, device=device)
+        runner = cls(model_config, device=device, parallel_state=parallel_state)
         runner.load(low_cpu_mem_usage=low_cpu_mem_usage)
         return runner
 
@@ -78,6 +83,16 @@ class ModelRunner:
             raise ValueError(f"checkpoint is incomplete or incompatible: {info}")
         self.model = loaded
         self.model.to(self.device).eval()
+        self._apply_parallelism()
+
+    def _apply_parallelism(self) -> None:
+        if self.parallel_state is None or self.parallel_state.tp_size == 1:
+            return
+        from mango.distributed.tp import apply_tensor_parallel
+
+        apply_tensor_parallel(self.model, self.parallel_state)
+        self.model._mango_parallel_state = self.parallel_state
+        self.model.eval()
 
     def forward(
         self,

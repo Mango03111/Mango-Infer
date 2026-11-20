@@ -33,6 +33,12 @@ class EngineArgs:
     capacity_action: str = "preempt"
     max_wait_seconds: float | None = None
     request_timeout_seconds: float | None = None
+    tensor_parallel_size: int = 1
+    pipeline_parallel_size: int = 1
+    data_parallel_size: int = 1
+    distributed_backend: str = "auto"
+    master_addr: str | None = None
+    master_port: int | None = None
 
     def __post_init__(self) -> None:
         if not self.model:
@@ -42,6 +48,13 @@ class EngineArgs:
                 raise ValueError(f"{name} must be positive")
         if self.max_batch_size <= 0:
             raise ValueError("max_batch_size must be positive")
+        for name in ("tensor_parallel_size", "pipeline_parallel_size", "data_parallel_size"):
+            if getattr(self, name) <= 0:
+                raise ValueError(f"{name} must be positive")
+        if self.distributed_backend not in {"auto", "nccl", "gloo", "hccl"}:
+            raise ValueError("distributed_backend must be auto, nccl, gloo or hccl")
+        if self.master_port is not None and not 1 <= self.master_port <= 65535:
+            raise ValueError("master_port must be between 1 and 65535")
         validate_capacity_options(
             self.num_blocks,
             self.gpu_memory_utilization,

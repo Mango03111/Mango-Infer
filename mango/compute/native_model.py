@@ -17,11 +17,15 @@ from mango.compute.layers.moe import (
     route_experts,
 )
 from mango.compute.native_attention import fast_activation, fast_norm, paged_attention
+from mango.distributed.communication import Communicator
+from mango.distributed.pp import PipelineCommunicator
+from mango.distributed.pp.stage import PipelineStage
 
 
 class NativeQwen3(nn.Module):
     def __init__(
-        self, reference: nn.Module, pool, *, backend: str, fast_ops: bool, context_length: int
+        self, reference: nn.Module, pool, *, backend: str, fast_ops: bool, context_length: int,
+        pipeline_stage: PipelineStage | None = None,
     ) -> None:
         super().__init__()
         cfg = reference.config
@@ -38,6 +42,8 @@ class NativeQwen3(nn.Module):
         self.head = reference.lm_head
         self.pool = pool
         self.backend = backend
+        self.pipeline_stage = pipeline_stage
+        self._pipeline = PipelineCommunicator(pipeline_stage.state) if pipeline_stage else None
         self.fast_ops = fast_ops
         self.fused_norm_rope = fast_ops
         self.fused_add_norm = fast_ops
@@ -47,6 +53,7 @@ class NativeQwen3(nn.Module):
 
             self._add_norm = add_norm
             self._norm_rope = norm_rope
+        self.hidden_size = cfg.hidden_size
         self.q_heads = cfg.num_attention_heads
         self.kv_heads = cfg.num_key_value_heads
         self.head_dim = cfg.head_dim
@@ -54,17 +61,40 @@ class NativeQwen3(nn.Module):
         self.kv_size = self.kv_heads * self.head_dim
         self.qkv_weights = nn.ParameterList()
         self.qkv_biases = nn.ParameterList()
+        self._parallel_state = getattr(reference, "_mango_parallel_state", None)
         self.gate_up_weights = nn.ParameterList()
         self.moe_layers: list[object | None] = []
-        for layer in self.backbone.layers:
+        def full_weight(module, *, dim: int) -> torch.Tensor:
+            weight = module.weight
+            communicator = getattr(module, "_communicator", None)
+            if communicator is not None and getattr(module, "tensor_parallel_size", 1) > 1:
+                weight = communicator.all_gather(weight, dim=dim)
+            return weight
+
+        def full_bias(module) -> torch.Tensor | None:
+            bias = module.bias
+            communicator = getattr(module, "_communicator", None)
+            if bias is not None and communicator is not None and getattr(module, "tensor_parallel_size", 1) > 1:
+                bias = communicator.all_gather(bias, dim=0)
+            return bias
+
+        if pipeline_stage is None:
+            layer_start, layer_stop = 0, len(self.backbone.layers)
+        else:
+            layer_start, layer_stop = pipeline_stage.first_layer, pipeline_stage.last_layer
+        for layer in self.backbone.layers[layer_start:layer_stop]:
             attn = layer.self_attn
             self.qkv_weights.append(
                 nn.Parameter(
-                    torch.cat([attn.q_proj.weight, attn.k_proj.weight, attn.v_proj.weight]),
+                    torch.cat([
+                        full_weight(attn.q_proj, dim=0),
+                        full_weight(attn.k_proj, dim=0),
+                        full_weight(attn.v_proj, dim=0),
+                    ]),
                     requires_grad=False,
                 )
             )
-            biases = [attn.q_proj.bias, attn.k_proj.bias, attn.v_proj.bias]
+            biases = [full_bias(attn.q_proj), full_bias(attn.k_proj), full_bias(attn.v_proj)]
             if any(b is not None for b in biases):
                 self.qkv_biases.append(nn.Parameter(torch.cat(biases), requires_grad=False))
             if hasattr(layer.mlp, "experts") and hasattr(layer.mlp, "gate"):
@@ -73,7 +103,10 @@ class NativeQwen3(nn.Module):
                 self.moe_layers.append(None)
                 self.gate_up_weights.append(
                     nn.Parameter(
-                        torch.cat([layer.mlp.gate_proj.weight, layer.mlp.up_proj.weight]),
+                        torch.cat([
+                            full_weight(layer.mlp.gate_proj, dim=0),
+                            full_weight(layer.mlp.up_proj, dim=0),
+                        ]),
                         requires_grad=False,
                     )
                 )
@@ -108,11 +141,21 @@ class NativeQwen3(nn.Module):
         max_query: int,
         max_key: int,
     ):
-        h = self.backbone.embed_tokens(ids)
+        if self.pipeline_stage is not None and not self.pipeline_stage.is_first:
+            h = torch.empty(
+                (ids.shape[0], self.hidden_size),
+                dtype=self.backbone.embed_tokens.weight.dtype,
+                device=ids.device,
+            )
+            self._pipeline.recv_forward(h)
+        else:
+            h = self.backbone.embed_tokens(ids)
         cosine = self.cos[positions].to(h.dtype)[:, None] if not self.fused_norm_rope else None
         sine = self.sin[positions].to(h.dtype)[:, None] if not self.fused_norm_rope else None
         residual = None
-        for i, layer in enumerate(self.backbone.layers):
+        layer_start = self.pipeline_stage.first_layer if self.pipeline_stage else 0
+        layer_stop = self.pipeline_stage.last_layer if self.pipeline_stage else len(self.backbone.layers)
+        for i, layer in enumerate(self.backbone.layers[layer_start:layer_stop]):
             if residual is None:
                 residual = h
                 h = self.norm(h, layer.input_layernorm)
@@ -203,6 +246,17 @@ class NativeQwen3(nn.Module):
                 h = layer.mlp.down_proj(activated)
             if not self.fused_add_norm:
                 h = residual + h
+        if self.pipeline_stage is not None and self.pipeline_stage.state.pp_size > 1:
+            self._pipeline.send_forward(h)
+            self._pipeline.recv_backward(h)
+            self._pipeline.send_backward(h)
+            if self.pipeline_stage.is_first:
+                h = self.norm(h, self.backbone.norm)
+            source = self.pipeline_stage.state.rank - (self.pipeline_stage.state.pipeline_rank * self.pipeline_stage.state.tp_size)
+            Communicator(self.pipeline_stage.state).broadcast(
+                h, src=source, group=self.pipeline_stage.state.pipeline_group
+            )
+            return h
         if self.fused_add_norm:
             return self._add_norm(
                 h, residual, self.backbone.norm.weight, self.backbone.norm.variance_epsilon
