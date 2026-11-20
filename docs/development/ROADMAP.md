@@ -166,7 +166,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.5.3 | 手动 Docker 构建、GPU 运行与验证 | `feature/parameterized-docker-runtime` | 已完成（PR #22） |
 | — | 10.6～10.7 | 服务探针与 HTTP 控制 | `feature/service-probes-controls` | 已完成，PR #20 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 已完成，PR #23 |
-| 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 开发完成，PR #24 |
+| 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 开发完成，PR #24；性能补充 PR #25 |
 | 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
 | 8 | 14 | PD 分离、KV 传输和光交换调度 | `feature/pd-kv-transport` | 待开始 |
 
@@ -671,9 +671,9 @@ mango/
 
 ### 阶段 12：TP / PP / DP 多卡执行
 
-状态：**开发完成，PR #24**。
+状态：**开发完成，PR #24**。性能补充测试已完成，PR #25。
 
-阶段记录：[TP、PP、DP 多卡执行](pull_requests/0024-distributed-execution.md)
+阶段记录：[TP、PP、DP 多卡执行](pull_requests/0024-distributed-execution.md)；[性能补充原始结果](../../benchmarks/reports/pr-0024/README.md)
 
 最终 commit：`feat: add tensor pipeline and data parallel execution`
 

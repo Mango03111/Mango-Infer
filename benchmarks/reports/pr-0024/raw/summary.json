@@ -1,0 +1,2384 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "hardware": "RTX 4090; single uses physical GPU2; multi-process uses physical GPUs 2,3",
+  "software": "PyTorch 2.13.0+cu130, CUDA 13.0, flash-attn and flashinfer installed",
+  "workload": "synthetic token prompts, greedy, EOS disabled, 32 generated tokens, warmup 1, repeats 3",
+  "records": [
+    {
+      "file": "dp2-combined-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "combined",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 720.1710712335176,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "578609607410f4220b994d79b0bb630ae154842977c4a10b715eeb4a2732c785"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 357.128452415104,
+      "speedup_vs_single": 2.016560333861149,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-combined-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "combined",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 2557.6574670112686,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "df0126a7b7f1b30588f11444b38bbd4b1b6c47cccae5fa782634bce785e88401"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 1317.6776213312708,
+      "speedup_vs_single": 1.9410343058169466,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-combined-p128-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "combined",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 718.4061663946004,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 357.128452415104,
+      "speedup_vs_single": 2.0116184009880276,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-combined-p128-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "combined",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 2607.098087727262,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 1317.6776213312708,
+      "speedup_vs_single": 1.9785553351761935,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-combined-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "combined",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 716.6784846107446,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 359.1687049204882,
+      "speedup_vs_single": 1.9953812088650678,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-combined-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "combined",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 1164.4948081274001,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 70,
+      "compiled_prefills": 10,
+      "baseline_tok_s": 597.5179078002108,
+      "speedup_vs_single": 1.9488868750637793,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-compile-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "compile",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 105.3401426538088,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "578609607410f4220b994d79b0bb630ae154842977c4a10b715eeb4a2732c785"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 52.22076693607603,
+      "speedup_vs_single": 2.0172078817371015,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-compile-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "compile",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 407.2536170917234,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "df0126a7b7f1b30588f11444b38bbd4b1b6c47cccae5fa782634bce785e88401"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 206.16537754634322,
+      "speedup_vs_single": 1.9753734692925258,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-compile-p128-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "compile",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 105.27452027063681,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 52.22076693607603,
+      "speedup_vs_single": 2.0159512478915604,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-compile-p128-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "compile",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 403.8529177492776,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 206.16537754634322,
+      "speedup_vs_single": 1.9588784623087203,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-compile-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "compile",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 103.12411044490378,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 53.40802356397973,
+      "speedup_vs_single": 1.930872995540961,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-compile-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "compile",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 310.11409601240786,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 10,
+      "baseline_tok_s": 159.24292668080463,
+      "speedup_vs_single": 1.9474277600663406,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-eager-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 53.32551919006371,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "578609607410f4220b994d79b0bb630ae154842977c4a10b715eeb4a2732c785"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 26.19809429804891,
+      "speedup_vs_single": 2.035473213562526,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-eager-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 127.22703355711248,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "df0126a7b7f1b30588f11444b38bbd4b1b6c47cccae5fa782634bce785e88401"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 62.18864338651667,
+      "speedup_vs_single": 2.04582423138526,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-eager-p128-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 51.067289881092144,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 26.19809429804891,
+      "speedup_vs_single": 1.94927498542882,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-eager-p128-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 128.59370795584158,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 62.18864338651667,
+      "speedup_vs_single": 2.067800501075449,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-eager-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 52.59489379266209,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 26.358273091940287,
+      "speedup_vs_single": 1.9953846600346636,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-eager-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 110.237625058842,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 57.61204394474236,
+      "speedup_vs_single": 1.9134475625370035,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-fast-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 103.951341210007,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "578609607410f4220b994d79b0bb630ae154842977c4a10b715eeb4a2732c785"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 53.30735088495767,
+      "speedup_vs_single": 1.9500376492980092,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-fast-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 406.62125469505565,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "df0126a7b7f1b30588f11444b38bbd4b1b6c47cccae5fa782634bce785e88401"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 205.91343356821721,
+      "speedup_vs_single": 1.9747194131476895,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-fast-p128-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 102.48696650617129,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 53.30735088495767,
+      "speedup_vs_single": 1.922567240817273,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-fast-p128-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 401.70090456363897,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 205.91343356821721,
+      "speedup_vs_single": 1.9508241769498695,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-fast-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 104.948873990951,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 53.48835479986334,
+      "speedup_vs_single": 1.9620882785353335,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-fast-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 323.84109992670716,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 163.1900890164106,
+      "speedup_vs_single": 1.984440978484553,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-flash-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 67.7112750279367,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "578609607410f4220b994d79b0bb630ae154842977c4a10b715eeb4a2732c785"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 33.54238727553602,
+      "speedup_vs_single": 2.0186778738113724,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-flash-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 262.27847860775546,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "df0126a7b7f1b30588f11444b38bbd4b1b6c47cccae5fa782634bce785e88401"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 133.05988183168594,
+      "speedup_vs_single": 1.971131155366007,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-flash-p128-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 66.20832012197762,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 33.54238727553602,
+      "speedup_vs_single": 1.9738702429885286,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-flash-p128-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 258.4838308397195,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 133.05988183168594,
+      "speedup_vs_single": 1.942612809221404,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-flash-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 67.9757293846912,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 34.60804335498937,
+      "speedup_vs_single": 1.9641598540384193,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-flash-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 200.32267507282,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 103.86977097067155,
+      "speedup_vs_single": 1.928594558366579,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-graph-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 705.7653307688602,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "578609607410f4220b994d79b0bb630ae154842977c4a10b715eeb4a2732c785"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 351.3072862413177,
+      "speedup_vs_single": 2.0089686676297984,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-graph-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 2537.137599115368,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "df0126a7b7f1b30588f11444b38bbd4b1b6c47cccae5fa782634bce785e88401"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 1273.9254902335545,
+      "speedup_vs_single": 1.9915902606283695,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": false
+    },
+    {
+      "file": "dp2-graph-p128-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 700.9758951908304,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 351.3072862413177,
+      "speedup_vs_single": 1.9953354873184177,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-graph-p128-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 2613.8334686219537,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 1273.9254902335545,
+      "speedup_vs_single": 2.0517946211616724,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-graph-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 711.6464906627673,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 357.1521248063779,
+      "speedup_vs_single": 1.992558468043752,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "dp2-graph-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 2,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 1259.1164891766257,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 70,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 642.6859742833312,
+      "speedup_vs_single": 1.9591472967504626,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "pp2-eager-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 26.951368253194055,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 26.19809429804891,
+      "speedup_vs_single": 1.028753005717719,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "pp2-eager-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 64.6449549591188,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 62.18864338651667,
+      "speedup_vs_single": 1.039497751339189,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "pp2-eager-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 26.85383494253889,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 26.358273091940287,
+      "speedup_vs_single": 1.0188009984140476,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "pp2-eager-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 57.81519134534213,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 57.61204394474236,
+      "speedup_vs_single": 1.0035261272937064,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "pp2-fast-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 93.35014114064354,
+      "output_sha256": [
+        "e6d723a102429d79cfafe79fda45e2150c9b93c4902593ee895a1870ee6f0de1",
+        "e6d723a102429d79cfafe79fda45e2150c9b93c4902593ee895a1870ee6f0de1"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 53.30735088495767,
+      "speedup_vs_single": 1.7511682646189268,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": false
+    },
+    {
+      "file": "pp2-fast-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 351.6927209714563,
+      "output_sha256": [
+        "29b84e065180efff2ed7d8f08f5b97218c1a9dc16bb5d18e7afcfffa71f85124",
+        "29b84e065180efff2ed7d8f08f5b97218c1a9dc16bb5d18e7afcfffa71f85124"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 205.91343356821721,
+      "speedup_vs_single": 1.707963948136214,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": false
+    },
+    {
+      "file": "pp2-fast-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 88.63351357147795,
+      "output_sha256": [
+        "6ce6134105887d7622d7a3794b62d91eab887f66d6c79d943d94f8c22ce9aeb2",
+        "6ce6134105887d7622d7a3794b62d91eab887f66d6c79d943d94f8c22ce9aeb2"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 53.48835479986334,
+      "speedup_vs_single": 1.657061876423696,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": false
+    },
+    {
+      "file": "pp2-fast-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 277.22456857841183,
+      "output_sha256": [
+        "4c99a658e7ac164c1d12de851bb3a4b00400bd0752abc71f86dd4efbc9a942d6",
+        "4c99a658e7ac164c1d12de851bb3a4b00400bd0752abc71f86dd4efbc9a942d6"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 163.1900890164106,
+      "speedup_vs_single": 1.698783120036988,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": false
+    },
+    {
+      "file": "pp2-flash-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 58.2418531423083,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 33.54238727553602,
+      "speedup_vs_single": 1.7363657709833527,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "pp2-flash-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 219.0148366237856,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 133.05988183168594,
+      "speedup_vs_single": 1.6459870068186921,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "pp2-flash-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 57.25099200050148,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 34.60804335498937,
+      "speedup_vs_single": 1.6542683853361426,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "pp2-flash-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 175.93325540888094,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 103.86977097067155,
+      "speedup_vs_single": 1.6937868810604875,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "pp2-graph-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 389.6898015915943,
+      "output_sha256": [
+        "e6d723a102429d79cfafe79fda45e2150c9b93c4902593ee895a1870ee6f0de1",
+        "e6d723a102429d79cfafe79fda45e2150c9b93c4902593ee895a1870ee6f0de1"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 351.3072862413177,
+      "speedup_vs_single": 1.1092562461796227,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": false
+    },
+    {
+      "file": "pp2-graph-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 1424.3240812348295,
+      "output_sha256": [
+        "29b84e065180efff2ed7d8f08f5b97218c1a9dc16bb5d18e7afcfffa71f85124",
+        "29b84e065180efff2ed7d8f08f5b97218c1a9dc16bb5d18e7afcfffa71f85124"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 1273.9254902335545,
+      "speedup_vs_single": 1.1180591739111068,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": false
+    },
+    {
+      "file": "pp2-graph-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 392.78538189172303,
+      "output_sha256": [
+        "6ce6134105887d7622d7a3794b62d91eab887f66d6c79d943d94f8c22ce9aeb2",
+        "6ce6134105887d7622d7a3794b62d91eab887f66d6c79d943d94f8c22ce9aeb2"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 357.1521248063779,
+      "speedup_vs_single": 1.0997705308477805,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": false
+    },
+    {
+      "file": "pp2-graph-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 797.1755522593877,
+      "output_sha256": [
+        "4c99a658e7ac164c1d12de851bb3a4b00400bd0752abc71f86dd4efbc9a942d6",
+        "4c99a658e7ac164c1d12de851bb3a4b00400bd0752abc71f86dd4efbc9a942d6"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 70,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 642.6859742833312,
+      "speedup_vs_single": 1.2403811257096906,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": false
+    },
+    {
+      "file": "single-combined-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "combined",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 357.128452415104,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 1,
+      "baseline_tok_s": 357.128452415104,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "single-combined-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "combined",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 1317.6776213312708,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 1,
+      "baseline_tok_s": 1317.6776213312708,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "single-combined-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "combined",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 359.1687049204882,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 1,
+      "baseline_tok_s": 359.1687049204882,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "single-combined-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "combined",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 597.5179078002108,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 35,
+      "compiled_prefills": 5,
+      "baseline_tok_s": 597.5179078002108,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "single-compile-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "compile",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 52.22076693607603,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 1,
+      "baseline_tok_s": 52.22076693607603,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "single-compile-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "compile",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 206.16537754634322,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 1,
+      "baseline_tok_s": 206.16537754634322,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "single-compile-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "compile",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 53.40802356397973,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 1,
+      "baseline_tok_s": 53.40802356397973,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "single-compile-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "compile",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 159.24292668080463,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 5,
+      "baseline_tok_s": 159.24292668080463,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "single-eager-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 26.19809429804891,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 26.19809429804891,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "single-eager-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 62.18864338651667,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 62.18864338651667,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "single-eager-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 26.358273091940287,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 26.358273091940287,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "single-eager-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 57.61204394474236,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 57.61204394474236,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "single-fast-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "fast",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 53.30735088495767,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 53.30735088495767,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "single-fast-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "fast",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 205.91343356821721,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 205.91343356821721,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "single-fast-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "fast",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 53.48835479986334,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 53.48835479986334,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "single-fast-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "fast",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 163.1900890164106,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 163.1900890164106,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "single-flash-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "flash",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 33.54238727553602,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 33.54238727553602,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "single-flash-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "flash",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 133.05988183168594,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 133.05988183168594,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "single-flash-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "flash",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 34.60804335498937,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 34.60804335498937,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "single-flash-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "flash",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 103.86977097067155,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 103.86977097067155,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "single-graph-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 351.3072862413177,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 351.3072862413177,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "single-graph-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 1273.9254902335545,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 1273.9254902335545,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "single-graph-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 357.1521248063779,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 357.1521248063779,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "single-graph-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 642.6859742833312,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 35,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 642.6859742833312,
+      "speedup_vs_single": 1.0,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-combined-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "combined",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 283.1379302725656,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 357.128452415104,
+      "speedup_vs_single": 0.7928181816873655,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-combined-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "combined",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 879.1529778676378,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 1317.6776213312708,
+      "speedup_vs_single": 0.6671988380431136,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-combined-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "combined",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 236.78296715632044,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 359.1687049204882,
+      "speedup_vs_single": 0.6592527798565825,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-combined-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "combined",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 421.4445223166708,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 70,
+      "compiled_prefills": 10,
+      "baseline_tok_s": 597.5179078002108,
+      "speedup_vs_single": 0.7053253414081562,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-compile-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "compile",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 39.19661270286869,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 52.22076693607603,
+      "speedup_vs_single": 0.7505943516848318,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-compile-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "compile",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 147.90445074410107,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 206.16537754634322,
+      "speedup_vs_single": 0.7174068337970769,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-compile-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "compile",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 39.2865785195736,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2,
+      "baseline_tok_s": 53.40802356397973,
+      "speedup_vs_single": 0.7355931917703441,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-compile-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "compile",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 113.49300647384848,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 10,
+      "baseline_tok_s": 159.24292668080463,
+      "speedup_vs_single": 0.7127035959426956,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-eager-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 22.36332776957745,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 26.19809429804891,
+      "speedup_vs_single": 0.8536242184319088,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-eager-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 57.47517955410753,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 62.18864338651667,
+      "speedup_vs_single": 0.9242070002538264,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-eager-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 22.801524141611374,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 26.358273091940287,
+      "speedup_vs_single": 0.8650613817558298,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-eager-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "eager",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 50.19897947951735,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 57.61204394474236,
+      "speedup_vs_single": 0.8713278690071276,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-fast-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 39.301585091167226,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 53.30735088495767,
+      "speedup_vs_single": 0.737263893979346,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-fast-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 151.07437557207135,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 205.91343356821721,
+      "speedup_vs_single": 0.733679065780921,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-fast-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 38.262716099886674,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 53.48835479986334,
+      "speedup_vs_single": 0.7153466627091779,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-fast-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "fast",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 118.23433638098834,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 163.1900890164106,
+      "speedup_vs_single": 0.7245190997420103,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-flash-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 27.021350398084422,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 33.54238727553602,
+      "speedup_vs_single": 0.8055881704577513,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-flash-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 104.72965212849374,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 133.05988183168594,
+      "speedup_vs_single": 0.7870866160919298,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-flash-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 28.447428617515808,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 34.60804335498937,
+      "speedup_vs_single": 0.8219889326223524,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-flash-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "flash",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 86.10923946501809,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 103.86977097067155,
+      "speedup_vs_single": 0.829011546480946,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-graph-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 1,
+      "median_tok_s": 285.1302422548643,
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 351.3072862413177,
+      "speedup_vs_single": 0.811626326642723,
+      "baseline_hash": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-graph-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 128,
+      "batch_size": 4,
+      "median_tok_s": 986.9443226804852,
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 1273.9254902335545,
+      "speedup_vs_single": 0.7747268817892515,
+      "baseline_hash": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-graph-p512-b1.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 1,
+      "median_tok_s": 278.53082407892686,
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 62,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 357.1521248063779,
+      "speedup_vs_single": 0.7798660703192685,
+      "baseline_hash": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+      "output_match_single": true
+    },
+    {
+      "file": "tp2-graph-p512-b4.json",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "mode": "graph",
+      "prompt_length": 512,
+      "batch_size": 4,
+      "median_tok_s": 474.15195613245106,
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "graph_captures": 0,
+      "graph_replays": 70,
+      "compiled_prefills": 0,
+      "baseline_tok_s": 642.6859742833312,
+      "speedup_vs_single": 0.737766148796362,
+      "baseline_hash": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+      "output_match_single": true
+    }
+  ]
+}

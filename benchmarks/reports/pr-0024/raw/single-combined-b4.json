@@ -1,0 +1,137 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "mode": "combined",
+  "topology": {
+    "tensor_parallel_size": 1,
+    "pipeline_parallel_size": 1,
+    "data_parallel_size": 1,
+    "world_size": 1
+  },
+  "workload": {
+    "prompt_length": 128,
+    "output_tokens": 32,
+    "batch_size": 4,
+    "dtype": "float16",
+    "warmup": 1,
+    "repeats": 3
+  },
+  "warmup": [
+    {
+      "elapsed_s": 12.102114292007172,
+      "generated_tokens": 128,
+      "throughput_tok_s": 10.57666428456534,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 12.102114292007172,
+          "generated_tokens": 128,
+          "throughput_tok_s": 10.57666428456534,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 1,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 1,
+      "graph_replays": 31,
+      "compiled_prefills": 1
+    }
+  ],
+  "records": [
+    {
+      "elapsed_s": 0.10219220400904305,
+      "generated_tokens": 128,
+      "throughput_tok_s": 1252.5417299804317,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.10219220400904305,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1252.5417299804317,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 1
+    },
+    {
+      "elapsed_s": 0.09714060398982838,
+      "generated_tokens": 128,
+      "throughput_tok_s": 1317.6776213312708,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.09714060398982838,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1317.6776213312708,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "trial": 1
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 1
+    },
+    {
+      "elapsed_s": 0.09712769000907429,
+      "generated_tokens": 128,
+      "throughput_tok_s": 1317.8528181617562,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.09712769000907429,
+          "generated_tokens": 128,
+          "throughput_tok_s": 1317.8528181617562,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "trial": 2
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 1
+    }
+  ],
+  "median_throughput_tok_s": 1317.6776213312708,
+  "min_throughput_tok_s": 1252.5417299804317,
+  "max_throughput_tok_s": 1317.8528181617562
+}
