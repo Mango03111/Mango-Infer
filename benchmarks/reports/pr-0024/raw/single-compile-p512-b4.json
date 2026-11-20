@@ -1,0 +1,137 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "mode": "compile",
+  "topology": {
+    "tensor_parallel_size": 1,
+    "pipeline_parallel_size": 1,
+    "data_parallel_size": 1,
+    "world_size": 1
+  },
+  "workload": {
+    "prompt_length": 512,
+    "output_tokens": 32,
+    "batch_size": 4,
+    "dtype": "float16",
+    "warmup": 1,
+    "repeats": 3
+  },
+  "warmup": [
+    {
+      "elapsed_s": 30.026068442995893,
+      "generated_tokens": 128,
+      "throughput_tok_s": 4.2629623736123285,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 30.026068442995893,
+          "generated_tokens": 128,
+          "throughput_tok_s": 4.2629623736123285,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 5,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 5
+    }
+  ],
+  "records": [
+    {
+      "elapsed_s": 0.7988885309896432,
+      "generated_tokens": 128,
+      "throughput_tok_s": 160.22260307259236,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.7988885309896432,
+          "generated_tokens": 128,
+          "throughput_tok_s": 160.22260307259236,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 5,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 5
+    },
+    {
+      "elapsed_s": 0.8042353029886726,
+      "generated_tokens": 128,
+      "throughput_tok_s": 159.1574002339,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.8042353029886726,
+          "generated_tokens": 128,
+          "throughput_tok_s": 159.1574002339,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 5,
+          "trial": 1
+        }
+      ],
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 5
+    },
+    {
+      "elapsed_s": 0.8038033630000427,
+      "generated_tokens": 128,
+      "throughput_tok_s": 159.24292668080463,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.8038033630000427,
+          "generated_tokens": 128,
+          "throughput_tok_s": 159.24292668080463,
+          "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 5,
+          "trial": 2
+        }
+      ],
+      "output_sha256": [
+        "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 5
+    }
+  ],
+  "median_throughput_tok_s": 159.24292668080463,
+  "min_throughput_tok_s": 159.1574002339,
+  "max_throughput_tok_s": 160.22260307259236
+}

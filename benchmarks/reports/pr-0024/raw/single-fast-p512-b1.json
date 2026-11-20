@@ -1,0 +1,137 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "mode": "fast",
+  "topology": {
+    "tensor_parallel_size": 1,
+    "pipeline_parallel_size": 1,
+    "data_parallel_size": 1,
+    "world_size": 1
+  },
+  "workload": {
+    "prompt_length": 512,
+    "output_tokens": 32,
+    "batch_size": 1,
+    "dtype": "float16",
+    "warmup": 1,
+    "repeats": 3
+  },
+  "warmup": [
+    {
+      "elapsed_s": 1.6804177820158657,
+      "generated_tokens": 32,
+      "throughput_tok_s": 19.04288346771248,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 1.6804177820158657,
+          "generated_tokens": 32,
+          "throughput_tok_s": 19.04288346771248,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0
+    }
+  ],
+  "records": [
+    {
+      "elapsed_s": 0.5982610629871488,
+      "generated_tokens": 32,
+      "throughput_tok_s": 53.48835479986334,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.5982610629871488,
+          "generated_tokens": 32,
+          "throughput_tok_s": 53.48835479986334,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0
+    },
+    {
+      "elapsed_s": 0.6001980889996048,
+      "generated_tokens": 32,
+      "throughput_tok_s": 53.315731233561245,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.6001980889996048,
+          "generated_tokens": 32,
+          "throughput_tok_s": 53.315731233561245,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "trial": 1
+        }
+      ],
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0
+    },
+    {
+      "elapsed_s": 0.5914823079947382,
+      "generated_tokens": 32,
+      "throughput_tok_s": 54.101364601229406,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.5914823079947382,
+          "generated_tokens": 32,
+          "throughput_tok_s": 54.101364601229406,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "trial": 2
+        }
+      ],
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0
+    }
+  ],
+  "median_throughput_tok_s": 53.48835479986334,
+  "min_throughput_tok_s": 53.315731233561245,
+  "max_throughput_tok_s": 54.101364601229406
+}

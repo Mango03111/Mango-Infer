@@ -1,0 +1,137 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "mode": "compile",
+  "topology": {
+    "tensor_parallel_size": 1,
+    "pipeline_parallel_size": 1,
+    "data_parallel_size": 1,
+    "world_size": 1
+  },
+  "workload": {
+    "prompt_length": 512,
+    "output_tokens": 32,
+    "batch_size": 1,
+    "dtype": "float16",
+    "warmup": 1,
+    "repeats": 3
+  },
+  "warmup": [
+    {
+      "elapsed_s": 20.239098971011117,
+      "generated_tokens": 32,
+      "throughput_tok_s": 1.5810980541097341,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 20.239098971011117,
+          "generated_tokens": 32,
+          "throughput_tok_s": 1.5810980541097341,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 1
+    }
+  ],
+  "records": [
+    {
+      "elapsed_s": 0.5996295089717023,
+      "generated_tokens": 32,
+      "throughput_tok_s": 53.366286217095,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.5996295089717023,
+          "generated_tokens": 32,
+          "throughput_tok_s": 53.366286217095,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 1
+    },
+    {
+      "elapsed_s": 0.5976356909959577,
+      "generated_tokens": 32,
+      "throughput_tok_s": 53.54432555169541,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.5976356909959577,
+          "generated_tokens": 32,
+          "throughput_tok_s": 53.54432555169541,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 1
+        }
+      ],
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 1
+    },
+    {
+      "elapsed_s": 0.5991609100019559,
+      "generated_tokens": 32,
+      "throughput_tok_s": 53.40802356397973,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.5991609100019559,
+          "generated_tokens": 32,
+          "throughput_tok_s": 53.40802356397973,
+          "output_sha256": "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 2
+        }
+      ],
+      "output_sha256": [
+        "0a03cb487a157537f1296b63ce085f7e49eb43fd764b82adc91c759592aaae3c"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 1
+    }
+  ],
+  "median_throughput_tok_s": 53.40802356397973,
+  "min_throughput_tok_s": 53.366286217095,
+  "max_throughput_tok_s": 53.54432555169541
+}

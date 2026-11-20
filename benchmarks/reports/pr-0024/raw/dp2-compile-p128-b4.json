@@ -1,0 +1,193 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "mode": "compile",
+  "topology": {
+    "tensor_parallel_size": 1,
+    "pipeline_parallel_size": 1,
+    "data_parallel_size": 2,
+    "world_size": 2
+  },
+  "workload": {
+    "prompt_length": 128,
+    "output_tokens": 32,
+    "batch_size": 4,
+    "dtype": "float16",
+    "warmup": 1,
+    "repeats": 3
+  },
+  "warmup": [
+    {
+      "elapsed_s": 13.193783978000283,
+      "generated_tokens": 256,
+      "throughput_tok_s": 19.40307651139826,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 12.628749630996026,
+          "generated_tokens": 128,
+          "throughput_tok_s": 10.135603582308462,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 0
+        },
+        {
+          "rank": 1,
+          "elapsed_s": 13.193783978000283,
+          "generated_tokens": 128,
+          "throughput_tok_s": 9.70153825569913,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 8,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2
+    }
+  ],
+  "records": [
+    {
+      "elapsed_s": 0.6338941449939739,
+      "generated_tokens": 256,
+      "throughput_tok_s": 403.8529177492776,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.6338941449939739,
+          "generated_tokens": 128,
+          "throughput_tok_s": 201.9264588746388,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 0
+        },
+        {
+          "rank": 1,
+          "elapsed_s": 0.6337486320117023,
+          "generated_tokens": 128,
+          "throughput_tok_s": 201.97282255851317,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 8,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2
+    },
+    {
+      "elapsed_s": 0.637136200995883,
+      "generated_tokens": 256,
+      "throughput_tok_s": 401.7979195027002,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.6315534779860172,
+          "generated_tokens": 128,
+          "throughput_tok_s": 202.67483983808248,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 1
+        },
+        {
+          "rank": 1,
+          "elapsed_s": 0.637136200995883,
+          "generated_tokens": 128,
+          "throughput_tok_s": 200.8989597513501,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 1
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 8,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2
+    },
+    {
+      "elapsed_s": 0.6329046720056795,
+      "generated_tokens": 256,
+      "throughput_tok_s": 404.4842949076899,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.6284971330023836,
+          "generated_tokens": 128,
+          "throughput_tok_s": 203.6604357899506,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 2
+        },
+        {
+          "rank": 1,
+          "elapsed_s": 0.6329046720056795,
+          "generated_tokens": 128,
+          "throughput_tok_s": 202.24214745384495,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 1,
+          "trial": 2
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 8,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 2
+    }
+  ],
+  "median_throughput_tok_s": 403.8529177492776,
+  "min_throughput_tok_s": 401.7979195027002,
+  "max_throughput_tok_s": 404.4842949076899
+}

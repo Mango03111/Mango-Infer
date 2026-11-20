@@ -1,0 +1,137 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "mode": "eager",
+  "topology": {
+    "tensor_parallel_size": 1,
+    "pipeline_parallel_size": 1,
+    "data_parallel_size": 1,
+    "world_size": 1
+  },
+  "workload": {
+    "prompt_length": 128,
+    "output_tokens": 32,
+    "batch_size": 4,
+    "dtype": "float16",
+    "warmup": 1,
+    "repeats": 3
+  },
+  "warmup": [
+    {
+      "elapsed_s": 2.432118441996863,
+      "generated_tokens": 128,
+      "throughput_tok_s": 52.629015836460276,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 2.432118441996863,
+          "generated_tokens": 128,
+          "throughput_tok_s": 52.629015836460276,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0
+    }
+  ],
+  "records": [
+    {
+      "elapsed_s": 2.0582536139991134,
+      "generated_tokens": 128,
+      "throughput_tok_s": 62.18864338651667,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 2.0582536139991134,
+          "generated_tokens": 128,
+          "throughput_tok_s": 62.18864338651667,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0
+    },
+    {
+      "elapsed_s": 2.0135629799915478,
+      "generated_tokens": 128,
+      "throughput_tok_s": 63.568908085774055,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 2.0135629799915478,
+          "generated_tokens": 128,
+          "throughput_tok_s": 63.568908085774055,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "trial": 1
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0
+    },
+    {
+      "elapsed_s": 2.090720429987414,
+      "generated_tokens": 128,
+      "throughput_tok_s": 61.22291539513514,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 2.090720429987414,
+          "generated_tokens": 128,
+          "throughput_tok_s": 61.22291539513514,
+          "output_sha256": "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7",
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "compiled_prefills": 0,
+          "trial": 2
+        }
+      ],
+      "output_sha256": [
+        "d6ec365bf96fa94561481b4946eae8da5a74b8dace7aaf5a4c578e41f6c364d7"
+      ],
+      "completed_requests": 4,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 0,
+      "compiled_prefills": 0
+    }
+  ],
+  "median_throughput_tok_s": 62.18864338651667,
+  "min_throughput_tok_s": 61.22291539513514,
+  "max_throughput_tok_s": 63.568908085774055
+}

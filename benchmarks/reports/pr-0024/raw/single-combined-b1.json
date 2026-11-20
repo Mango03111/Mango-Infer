@@ -1,0 +1,137 @@
+{
+  "model": "/home/antl/llm_model/Qwen3-0.6B",
+  "mode": "combined",
+  "topology": {
+    "tensor_parallel_size": 1,
+    "pipeline_parallel_size": 1,
+    "data_parallel_size": 1,
+    "world_size": 1
+  },
+  "workload": {
+    "prompt_length": 128,
+    "output_tokens": 32,
+    "batch_size": 1,
+    "dtype": "float16",
+    "warmup": 1,
+    "repeats": 3
+  },
+  "warmup": [
+    {
+      "elapsed_s": 11.972183147998294,
+      "generated_tokens": 32,
+      "throughput_tok_s": 2.6728625518354425,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 11.972183147998294,
+          "generated_tokens": 32,
+          "throughput_tok_s": 2.6728625518354425,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 1,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 1,
+      "graph_replays": 31,
+      "compiled_prefills": 1
+    }
+  ],
+  "records": [
+    {
+      "elapsed_s": 0.09081278002122417,
+      "generated_tokens": 32,
+      "throughput_tok_s": 352.37331125113855,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.09081278002122417,
+          "generated_tokens": 32,
+          "throughput_tok_s": 352.37331125113855,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "trial": 0
+        }
+      ],
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 1
+    },
+    {
+      "elapsed_s": 0.08960361400386319,
+      "generated_tokens": 32,
+      "throughput_tok_s": 357.128452415104,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.08960361400386319,
+          "generated_tokens": 32,
+          "throughput_tok_s": 357.128452415104,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "trial": 1
+        }
+      ],
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 1
+    },
+    {
+      "elapsed_s": 0.08774111900129355,
+      "generated_tokens": 32,
+      "throughput_tok_s": 364.70927615509703,
+      "rank_results": [
+        {
+          "rank": 0,
+          "elapsed_s": 0.08774111900129355,
+          "generated_tokens": 32,
+          "throughput_tok_s": 364.70927615509703,
+          "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+          "completed_requests": 1,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 31,
+          "compiled_prefills": 1,
+          "trial": 2
+        }
+      ],
+      "output_sha256": [
+        "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+      ],
+      "completed_requests": 1,
+      "failed_requests": 0,
+      "graph_captures": 0,
+      "graph_replays": 31,
+      "compiled_prefills": 1
+    }
+  ],
+  "median_throughput_tok_s": 357.128452415104,
+  "min_throughput_tok_s": 352.37331125113855,
+  "max_throughput_tok_s": 364.70927615509703
+}

@@ -148,3 +148,16 @@ GPU2/GPU3 使用 Qwen3-0.6B、FP16、32 个输出 token、固定 prompt，单卡
 - 通过服务层 RPC 将请求路由到 DP replica，并聚合流式结果；
 - 在 TP/PP/DP 稳定后接入 FP8/NVFP4 和 MoE Expert Parallel；
 - 将 `mango/transport/nccl.py` 的 KV 张量传输与分布式进程组生命周期连接到后续 PD 阶段。
+
+## 性能补充测试
+
+阶段 12 合并后又通过 PR #25 对单卡、TP2、PP2 和 DP2 做了完整优化矩阵测试。测试覆盖 eager、FlashAttention、FlashInfer fast operators、Decode CUDA Graph、Prefill `torch.compile` 和 combined 配置，输入长度覆盖 128 和 512，batch size 覆盖 1 和 4。原始 JSON、失败日志、环境和复现命令见 [`benchmarks/reports/pr-0024/`](../../../benchmarks/reports/pr-0024/)。可复现入口为 [`benchmarks/end_to_end/distributed.py`](../../../benchmarks/end_to_end/distributed.py)。
+
+补充测试确认了以下结果：
+
+- TP2 的所有可运行模式均与单卡输出 token 哈希一致。Qwen3-0.6B 在当前硬件上，TP2 eager 和 flash 受 NCCL 集合通信影响，吞吐低于单卡。fast、graph 和 combined 的吞吐提高，但需要结合固定形状、预热后的测量边界理解。
+- PP2 的 eager 和 flash 输出与单卡一致。PP2 fast 和 graph 在 prompt 128/512、batch 1/4 下都出现输出 token 哈希不一致，已在补充报告中标记为正确性失败，相关吞吐不作为通过结论。
+- PP2 compile 和 combined 失败于 `torch.compile` 捕获 Pipeline NCCL P2P，PyTorch 报告 `P2P compilation disabled for isend/irecv`。当前没有将这类配置标记为可用。
+- DP2 的两个独立副本使用同一 workload，统计的是副本组聚合吞吐。两个副本输出与单卡一致。服务入口尚未完成跨进程 RPC 和共享端口路由，因此该结果不代表在线服务层的完整 DP 吞吐。
+
+该补充测试没有修改 TP、PP、DP 执行实现。PP2 fast/graph 的数值偏差和 PP2 P2P 编译限制将作为后续多卡优化与正确性工作的输入。
