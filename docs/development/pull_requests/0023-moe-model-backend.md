@@ -1,6 +1,6 @@
 # 阶段 11 MoE 单卡模型后端
 
-状态：开发完成，待创建并合并 PR。
+状态：已完成并合入 `master`。PR：[#23](https://github.com/Mango03111/Mango-Infer/pull/23)。合并 commit：`64ed118`。
 
 分支：`feature/moe-model-backend`
 

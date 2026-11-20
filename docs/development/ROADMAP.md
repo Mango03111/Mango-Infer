@@ -165,7 +165,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.5.2 | 统一启动参数与 vLLM 风格兼容层 | `feature/launch-parameter-foundation` | 已合入（PR #21） |
 | — | 10.5.3 | 手动 Docker 构建、GPU 运行与验证 | `feature/parameterized-docker-runtime` | 已完成（PR #22） |
 | — | 10.6～10.7 | 服务探针与 HTTP 控制 | `feature/service-probes-controls` | 已完成，PR #20 |
-| 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 开发完成，待 PR 合并 |
+| 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 已完成，PR #23 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
 | 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
 | 8 | 14 | PD 分离、KV 传输和光交换调度 | `feature/pd-kv-transport` | 待开始 |
@@ -591,8 +591,7 @@ PR：[#19](https://github.com/Mango03111/Mango-Infer/pull/19)（已合并）
 
 最终 commit：`feat: add mixture of experts model backend`
 
-当前状态：**开发完成，待 PR 合并**。当前分支为
-`feature/moe-model-backend`，阶段记录见 [PR #23 开发与验收记录](pull_requests/0023-moe-model-backend.md)。
+当前状态：**已完成并合入 master**。阶段分支 `feature/moe-model-backend` 已通过 PR #23 合并，阶段记录见 [PR #23 开发与验收记录](pull_requests/0023-moe-model-backend.md)。
 
 已完成的可独立验证部分：
 
