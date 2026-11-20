@@ -37,6 +37,30 @@ class ModelConfig:
         return str(self.hf_config.model_type)
 
     @property
+    def is_moe(self) -> bool:
+        """Whether the checkpoint uses a sparse mixture-of-experts decoder."""
+
+        return self.model_type.endswith("_moe") or int(
+            getattr(self.hf_config, "num_experts", 0) or 0
+        ) > 0
+
+    @property
+    def num_experts(self) -> int:
+        return int(getattr(self.hf_config, "num_experts", 0) or 0)
+
+    @property
+    def num_experts_per_tok(self) -> int:
+        return int(getattr(self.hf_config, "num_experts_per_tok", 0) or 0)
+
+    @property
+    def moe_intermediate_size(self) -> int:
+        return int(getattr(self.hf_config, "moe_intermediate_size", 0) or 0)
+
+    @property
+    def shared_expert_intermediate_size(self) -> int:
+        return int(getattr(self.hf_config, "shared_expert_intermediate_size", 0) or 0)
+
+    @property
     def vocab_size(self) -> int:
         return int(self.hf_config.vocab_size)
 

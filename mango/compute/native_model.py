@@ -10,6 +10,12 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
+from mango.compute.layers.moe import (
+    apply_swiglu_experts,
+    combine_tokens,
+    dispatch_tokens,
+    route_experts,
+)
 from mango.compute.native_attention import fast_activation, fast_norm, paged_attention
 
 
@@ -19,8 +25,10 @@ class NativeQwen3(nn.Module):
     ) -> None:
         super().__init__()
         cfg = reference.config
-        if cfg.model_type != "qwen3" or getattr(cfg, "use_sliding_window", False):
-            raise ValueError("native execution supports dense Qwen3 with full attention")
+        if cfg.model_type not in {"qwen3", "qwen3_moe"} or getattr(
+            cfg, "use_sliding_window", False
+        ):
+            raise ValueError("native execution supports Qwen3 and Qwen3-MoE with full attention")
         rope = getattr(cfg, "rope_parameters", None) or getattr(cfg, "rope_scaling", None) or {}
         if rope.get("rope_type", rope.get("type", "default")) != "default":
             raise ValueError("native execution currently supports default RoPE")
@@ -47,6 +55,7 @@ class NativeQwen3(nn.Module):
         self.qkv_weights = nn.ParameterList()
         self.qkv_biases = nn.ParameterList()
         self.gate_up_weights = nn.ParameterList()
+        self.moe_layers: list[object | None] = []
         for layer in self.backbone.layers:
             attn = layer.self_attn
             self.qkv_weights.append(
@@ -58,12 +67,16 @@ class NativeQwen3(nn.Module):
             biases = [attn.q_proj.bias, attn.k_proj.bias, attn.v_proj.bias]
             if any(b is not None for b in biases):
                 self.qkv_biases.append(nn.Parameter(torch.cat(biases), requires_grad=False))
-            self.gate_up_weights.append(
-                nn.Parameter(
-                    torch.cat([layer.mlp.gate_proj.weight, layer.mlp.up_proj.weight]),
-                    requires_grad=False,
+            if hasattr(layer.mlp, "experts") and hasattr(layer.mlp, "gate"):
+                self.moe_layers.append(layer.mlp)
+            else:
+                self.moe_layers.append(None)
+                self.gate_up_weights.append(
+                    nn.Parameter(
+                        torch.cat([layer.mlp.gate_proj.weight, layer.mlp.up_proj.weight]),
+                        requires_grad=False,
+                    )
                 )
-            )
         device = reference.device
         theta = rope.get("rope_theta", getattr(cfg, "rope_theta", 1_000_000.0))
         frequencies = theta ** (
@@ -164,13 +177,30 @@ class NativeQwen3(nn.Module):
             else:
                 residual = residual + h
                 h = self.norm(residual, layer.post_attention_layernorm)
-            projected = F.linear(h, self.gate_up_weights[i])
-            if self.fast_ops:
-                activated = fast_activation(projected)
+            moe = self.moe_layers[i]
+            if moe is not None:
+                routing = route_experts(
+                    F.linear(h, moe.gate.weight),
+                    int(moe.gate.top_k),
+                    renormalize=bool(moe.gate.norm_topk_prob),
+                )
+                packed, plan = dispatch_tokens(h, routing.expert_ids, routing.weights)
+                expert_output = apply_swiglu_experts(
+                    packed,
+                    plan.expert_ids,
+                    moe.experts.gate_up_proj,
+                    moe.experts.down_proj,
+                    int(moe.experts.num_experts),
+                )
+                h = combine_tokens(expert_output, plan)
             else:
-                gate, up = projected.chunk(2, dim=-1)
-                activated = F.silu(gate) * up
-            h = layer.mlp.down_proj(activated)
+                projected = F.linear(h, self.gate_up_weights[i])
+                if self.fast_ops:
+                    activated = fast_activation(projected)
+                else:
+                    gate, up = projected.chunk(2, dim=-1)
+                    activated = F.silu(gate) * up
+                h = layer.mlp.down_proj(activated)
             if not self.fused_add_norm:
                 h = residual + h
         if self.fused_add_norm:
