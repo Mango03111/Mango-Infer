@@ -20,6 +20,7 @@ from mango.compute.native_attention import fast_activation, fast_norm, paged_att
 from mango.distributed.communication import Communicator
 from mango.distributed.pp import PipelineCommunicator
 from mango.distributed.pp.stage import PipelineStage
+from mango.quantization import apply_linear, is_fp8_linear
 
 
 class NativeQwen3(nn.Module):
@@ -61,8 +62,10 @@ class NativeQwen3(nn.Module):
         self.kv_size = self.kv_heads * self.head_dim
         self.qkv_weights = nn.ParameterList()
         self.qkv_biases = nn.ParameterList()
+        self.qkv_layers: list[tuple[nn.Module, nn.Module, nn.Module] | None] = []
         self._parallel_state = getattr(reference, "_mango_parallel_state", None)
         self.gate_up_weights = nn.ParameterList()
+        self.gate_up_layers: list[tuple[nn.Module, nn.Module] | None] = []
         self.moe_layers: list[object | None] = []
         def full_weight(module, *, dim: int) -> torch.Tensor:
             weight = module.weight
@@ -84,16 +87,24 @@ class NativeQwen3(nn.Module):
             layer_start, layer_stop = pipeline_stage.first_layer, pipeline_stage.last_layer
         for layer in self.backbone.layers[layer_start:layer_stop]:
             attn = layer.self_attn
-            self.qkv_weights.append(
-                nn.Parameter(
-                    torch.cat([
-                        full_weight(attn.q_proj, dim=0),
-                        full_weight(attn.k_proj, dim=0),
-                        full_weight(attn.v_proj, dim=0),
-                    ]),
-                    requires_grad=False,
+            quantized_qkv = tuple(is_fp8_linear(proj) for proj in (attn.q_proj, attn.k_proj, attn.v_proj))
+            if any(quantized_qkv) and not all(quantized_qkv):
+                raise ValueError("Qwen3 Q/K/V projections must use the same quantization backend")
+            if all(quantized_qkv):
+                self.qkv_layers.append((attn.q_proj, attn.k_proj, attn.v_proj))
+                self.qkv_weights.append(nn.Parameter(torch.empty(0, device=attn.q_proj.weight.device), requires_grad=False))
+            else:
+                self.qkv_layers.append(None)
+                self.qkv_weights.append(
+                    nn.Parameter(
+                        torch.cat([
+                            full_weight(attn.q_proj, dim=0),
+                            full_weight(attn.k_proj, dim=0),
+                            full_weight(attn.v_proj, dim=0),
+                        ]),
+                        requires_grad=False,
+                    )
                 )
-            )
             biases = [full_bias(attn.q_proj), full_bias(attn.k_proj), full_bias(attn.v_proj)]
             if any(b is not None for b in biases):
                 self.qkv_biases.append(nn.Parameter(torch.cat(biases), requires_grad=False))
@@ -101,15 +112,26 @@ class NativeQwen3(nn.Module):
                 self.moe_layers.append(layer.mlp)
             else:
                 self.moe_layers.append(None)
-                self.gate_up_weights.append(
-                    nn.Parameter(
-                        torch.cat([
-                            full_weight(layer.mlp.gate_proj, dim=0),
-                            full_weight(layer.mlp.up_proj, dim=0),
-                        ]),
-                        requires_grad=False,
+                mlp = layer.mlp
+                quantized_gate_up = (is_fp8_linear(mlp.gate_proj), is_fp8_linear(mlp.up_proj))
+                if any(quantized_gate_up) and not all(quantized_gate_up):
+                    raise ValueError("Qwen3 gate/up projections must use the same quantization backend")
+                if all(quantized_gate_up):
+                    self.gate_up_layers.append((mlp.gate_proj, mlp.up_proj))
+                    self.gate_up_weights.append(
+                        nn.Parameter(torch.empty(0, device=mlp.gate_proj.weight.device), requires_grad=False)
                     )
-                )
+                else:
+                    self.gate_up_layers.append(None)
+                    self.gate_up_weights.append(
+                        nn.Parameter(
+                            torch.cat([
+                                full_weight(mlp.gate_proj, dim=0),
+                                full_weight(mlp.up_proj, dim=0),
+                            ]),
+                            requires_grad=False,
+                        )
+                    )
         device = reference.device
         theta = rope.get("rope_theta", getattr(cfg, "rope_theta", 1_000_000.0))
         frequencies = theta ** (
@@ -170,9 +192,13 @@ class NativeQwen3(nn.Module):
                 residual = h
                 h = self.norm(h, layer.input_layernorm)
             bias = self.qkv_biases[i] if len(self.qkv_biases) else None
-            q, k, v = F.linear(h, self.qkv_weights[i], bias).split(
-                (self.q_size, self.kv_size, self.kv_size), dim=-1
-            )
+            qkv_layers = self.qkv_layers[i]
+            if qkv_layers is None:
+                q, k, v = F.linear(h, self.qkv_weights[i], bias).split(
+                    (self.q_size, self.kv_size, self.kv_size), dim=-1
+                )
+            else:
+                q, k, v = (apply_linear(projection, h) for projection in qkv_layers)
             q = q.reshape(-1, self.q_heads, self.head_dim)
             k = k.reshape(-1, self.kv_heads, self.head_dim)
             if self.fused_norm_rope:
@@ -209,7 +235,7 @@ class NativeQwen3(nn.Module):
                 self.backend,
                 i,
             )
-            h = layer.self_attn.o_proj(attended.flatten(1))
+            h = apply_linear(layer.self_attn.o_proj, attended.flatten(1))
             if self.fused_add_norm:
                 h, residual = self._add_norm(
                     h,
@@ -223,7 +249,9 @@ class NativeQwen3(nn.Module):
             moe = self.moe_layers[i]
             if moe is not None:
                 routing = route_experts(
-                    F.linear(h, moe.gate.weight),
+                    apply_linear(moe.gate, h)
+                    if is_fp8_linear(moe.gate)
+                    else F.linear(h, moe.gate.weight),
                     int(moe.gate.top_k),
                     renormalize=bool(moe.gate.norm_topk_prob),
                 )
@@ -237,13 +265,17 @@ class NativeQwen3(nn.Module):
                 )
                 h = combine_tokens(expert_output, plan)
             else:
-                projected = F.linear(h, self.gate_up_weights[i])
-                if self.fast_ops:
+                gate_up_layers = self.gate_up_layers[i]
+                if gate_up_layers is None:
+                    projected = F.linear(h, self.gate_up_weights[i])
+                    gate, up = projected.chunk(2, dim=-1)
+                else:
+                    gate, up = (apply_linear(projection, h) for projection in gate_up_layers)
+                if self.fast_ops and gate_up_layers is None:
                     activated = fast_activation(projected)
                 else:
-                    gate, up = projected.chunk(2, dim=-1)
                     activated = F.silu(gate) * up
-                h = layer.mlp.down_proj(activated)
+                h = apply_linear(layer.mlp.down_proj, activated)
             if not self.fused_add_norm:
                 h = residual + h
         if self.pipeline_stage is not None and self.pipeline_stage.state.pp_size > 1:
@@ -264,4 +296,4 @@ class NativeQwen3(nn.Module):
         return self.norm(h, self.backbone.norm)
 
     def logits(self, hidden):
-        return self.head(hidden)
+        return apply_linear(self.head, hidden)

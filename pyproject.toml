@@ -19,6 +19,7 @@ dependencies = [
 [project.optional-dependencies]
 optimized = ["flash-attn>=2.8", "flashinfer-python>=0.6"]
 serve = ["uvicorn>=0.30"]
+quantized = ["accelerate>=1.0", "transformers>=5.0"]
 dev = [
     "pytest>=8",
     "ruff>=0.8",

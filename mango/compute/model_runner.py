@@ -13,6 +13,8 @@ from transformers.modeling_outputs import CausalLMOutputWithPast
 
 from mango.distributed.process_group import ParallelState
 from mango.models import ModelConfig, Tokenizer
+from mango.quantization import patch_fp8_linears, prepare_quantization
+from mango.quantization.fp8 import checkpoint_quantization
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,6 +75,18 @@ class ModelRunner:
             "local_files_only": True,
             "low_cpu_mem_usage": low_cpu_mem_usage,
         }
+        self.config.quantization_method = prepare_quantization(
+            self.config.hf_config, self.config.quantization, self.device
+        )
+        if (
+            self.config.quantization == "fp8"
+            and checkpoint_quantization(self.config.hf_config) is None
+        ):
+            from transformers.utils.quantization_config import FineGrainedFP8Config
+
+            kwargs["quantization_config"] = FineGrainedFP8Config(
+                activation_scheme="dynamic", weight_block_size=(128, 128)
+            )
         dtype = self._torch_dtype()
         if dtype is not None:
             kwargs["torch_dtype"] = dtype
@@ -81,6 +95,8 @@ class ModelRunner:
         )
         if info.get("missing_keys") or info.get("mismatched_keys") or info.get("error_msgs"):
             raise ValueError(f"checkpoint is incomplete or incompatible: {info}")
+        if self.config.quantization_method == "fp8":
+            patch_fp8_linears(loaded)
         self.model = loaded
         self.model.to(self.device).eval()
         self._apply_parallelism()

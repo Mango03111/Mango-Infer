@@ -15,7 +15,6 @@ from mango.entrypoints.config import load_config_defaults
 # are still pending. Register the actual argument when its backend lands.
 _UNAVAILABLE = {
     "kv_cache_dtype": "configurable KV cache dtype",
-    "quantization": "quantization",
     "speculative_config": "speculative decoding",
     "tool_call_parser": "tool calling",
     "reasoning_parser": "selectable reasoning parsers",

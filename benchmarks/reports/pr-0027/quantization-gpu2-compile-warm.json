@@ -1,0 +1,87 @@
+{
+  "hardware": "NVIDIA GeForce RTX 4090",
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "settings": {
+    "model": "${MODEL_BF16}",
+    "fp8_model": "${MODEL_FP8}",
+    "online_fp8": false,
+    "cuda_graph": false,
+    "fast_ops": false,
+    "compile_prefill": true,
+    "device": "cuda:0",
+    "dtype": "auto",
+    "prompt": "\u7528\u4e24\u53e5\u8bdd\u89e3\u91ca KV Cache\u3002",
+    "output_tokens": 8,
+    "warmup": 1,
+    "repeats": 2,
+    "context_length": 512,
+    "block_size": 256,
+    "num_blocks": 4,
+    "token_budget": 512,
+    "out": "benchmarks/reports/pr-0027/quantization-gpu2-compile-warm.json"
+  },
+  "baseline": {
+    "model": "${MODEL_BF16}",
+    "quantization": "none",
+    "load_seconds": 3.3153606029809453,
+    "resident_bytes_after_load": 1897020416,
+    "peak_bytes_during_load": 1897020416,
+    "peak_bytes_during_generation": 1910706688,
+    "throughput_tokens_per_second_median": 35.431124294178744,
+    "generation_seconds": [
+      0.22488377895206213,
+      0.22670392104191706
+    ],
+    "prompt_tokens": 15,
+    "output_tokens": 8,
+    "output_token_ids": [
+      151667,
+      198,
+      106287,
+      3837,
+      20002,
+      104029,
+      11622,
+      77540
+    ],
+    "output_token_sha256": "f60d9ca23317b7d3877c7a50ccebbaef179fd49879fc73c61011ec26fd67e2be"
+  },
+  "fp8": {
+    "model": "${MODEL_FP8}",
+    "quantization": "auto",
+    "load_seconds": 1.343011786986608,
+    "resident_bytes_after_load": 887516160,
+    "peak_bytes_during_load": 887516160,
+    "peak_bytes_during_generation": 892682752,
+    "throughput_tokens_per_second_median": 24.55404156853274,
+    "generation_seconds": [
+      0.3260672290343791,
+      0.3255570570472628
+    ],
+    "prompt_tokens": 15,
+    "output_tokens": 8,
+    "output_token_ids": [
+      151667,
+      198,
+      106287,
+      3837,
+      20002,
+      104029,
+      11622,
+      77540
+    ],
+    "output_token_sha256": "f60d9ca23317b7d3877c7a50ccebbaef179fd49879fc73c61011ec26fd67e2be"
+  },
+  "fp8_comparison": {
+    "throughput_ratio": 0.6930076890776766,
+    "resident_memory_ratio": 0.46784744777359316,
+    "last_logit_max_abs_error": 2.5625,
+    "last_logit_mean_abs_error": 0.44251734018325806,
+    "last_logit_relative_l2_error": 0.07939186692237854,
+    "last_logit_top1_match": 1,
+    "output_token_match_fraction": 1.0
+  },
+  "online_fp8": null,
+  "online_fp8_comparison": null
+}

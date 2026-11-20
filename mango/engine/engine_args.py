@@ -12,6 +12,7 @@ class EngineArgs:
     model: str
     device: str = "cuda"
     dtype: str = "auto"
+    quantization: str = "auto"
     max_batch_size: int = 1
     context_length: int = 2048
     block_size: int = 256
@@ -48,6 +49,8 @@ class EngineArgs:
                 raise ValueError(f"{name} must be positive")
         if self.max_batch_size <= 0:
             raise ValueError("max_batch_size must be positive")
+        if self.quantization not in {"auto", "none", "fp8", "nvfp4"}:
+            raise ValueError("quantization must be auto, none, fp8, or nvfp4")
         for name in ("tensor_parallel_size", "pipeline_parallel_size", "data_parallel_size"):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive")

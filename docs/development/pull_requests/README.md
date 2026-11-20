@@ -19,3 +19,4 @@
 | [#22](https://github.com/Mango03111/Mango-Infer/pull/22) | Parameterized Docker build and runtime | Completed through one commit | [Build, runtime and GPU validation](0022-parameterized-docker-runtime.md) |
 | [#24](https://github.com/Mango03111/Mango-Infer/pull/24) | TP, PP and DP distributed execution | Implementation complete; PR #24 | [Distributed execution, validation and benchmark](0024-distributed-execution.md) |
 | [#25](https://github.com/Mango03111/Mango-Infer/pull/25) | Stage 12 distributed performance matrix and correctness supplement | Draft; one-commit supplement | [Performance matrix and findings](../../benchmarks/reports/pr-0024/README.md) |
+| [#27](https://github.com/Mango03111/Mango-Infer/pull/27) | Fine-grained FP8 Linear backend for dense Qwen3 | One-commit implementation and RTX 4090 validation; NVFP4, MoE and distributed FP8 remain open | [Design, error analysis and benchmark](0027-fp8-quantization.md) |

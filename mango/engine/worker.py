@@ -18,6 +18,7 @@ from mango.distributed.pp import PipelineStage
 from mango.engine.engine_args import EngineArgs
 from mango.engine.executor import WorkerResult
 from mango.models import ModelConfig, Tokenizer
+from mango.quantization.fp8 import checkpoint_quantization
 from mango.utils.logging import get_logger, log_fields
 
 
@@ -64,7 +65,17 @@ class SingleGPUWorker:
             max_wait_seconds=args.max_wait_seconds,
             request_timeout_seconds=args.request_timeout_seconds,
         )
-        model_config = ModelConfig(args.model, dtype=args.dtype)
+        model_config = ModelConfig(args.model, dtype=args.dtype, quantization=args.quantization)
+        if args.quantization == "nvfp4":
+            raise ValueError(
+                "NVFP4 execution is not implemented; the current backend supports fine-grained FP8"
+            )
+        checkpoint_method = checkpoint_quantization(model_config.hf_config)
+        uses_fp8 = args.quantization == "fp8" or (
+            args.quantization == "auto" and checkpoint_method == "fp8"
+        )
+        if uses_fp8 and model_config.is_moe:
+            raise ValueError("fine-grained FP8 MoE expert execution is not implemented yet")
         if config.context_length > model_config.max_position_embeddings:
             raise ValueError("context_length exceeds model maximum")
         requested_device = torch.device(args.device)
@@ -76,6 +87,12 @@ class SingleGPUWorker:
             master_addr=args.master_addr,
             master_port=args.master_port,
         )
+        if uses_fp8 and (
+            parallel_config.tensor_parallel_size > 1
+            or parallel_config.pipeline_parallel_size > 1
+            or parallel_config.data_parallel_size > 1
+        ):
+            raise ValueError("quantized execution currently supports single-GPU mode only")
         state = initialize_parallel_state(
             parallel_config, device_type=requested_device.type
         )
@@ -106,6 +123,7 @@ class SingleGPUWorker:
                 f"runtime ready on {device} ({config.attention_backend}, {dtype}, {num_blocks} KV blocks)",
                 device=str(device), device_name=getattr(properties, "name", None),
                 device_uuid=str(uuid) if uuid else None, dtype=dtype, num_blocks=num_blocks,
+                quantization=runner.config.quantization_method or "none",
                 attention_backend=config.attention_backend, prefix_backend=config.prefix_backend,
             )
         return worker
