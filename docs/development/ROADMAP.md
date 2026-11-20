@@ -166,7 +166,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.5.3 | 手动 Docker 构建、GPU 运行与验证 | `feature/parameterized-docker-runtime` | 已完成（PR #22） |
 | — | 10.6～10.7 | 服务探针与 HTTP 控制 | `feature/service-probes-controls` | 已完成，PR #20 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 已完成，PR #23 |
-| 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 待开始 |
+| 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 开发完成，PR #24 |
 | 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
 | 8 | 14 | PD 分离、KV 传输和光交换调度 | `feature/pd-kv-transport` | 待开始 |
 
@@ -670,6 +670,10 @@ mango/
 阶段 11 不复制独立版本目录，也不把 TP、EP、量化 Kernel 或光交换传输实现混入 MoE 模型目录。后续 TP/EP 通过 `mango/distributed/` 和 MoE dispatch 接口接入，量化通过 `mango/quantization/` 接入。
 
 ### 阶段 12：TP / PP / DP 多卡执行
+
+状态：**开发完成，PR #24**。
+
+阶段记录：[TP、PP、DP 多卡执行](pull_requests/0024-distributed-execution.md)
 
 最终 commit：`feat: add tensor pipeline and data parallel execution`
 

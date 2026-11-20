@@ -12,6 +12,9 @@ from mango.compute.runtime import RuntimeConfig, RuntimeRequest, SingleGPURuntim
 from mango.control.plan import SchedulePlan, SchedulingSnapshot
 from mango.control.request import Request, RequestValidationError
 from mango.control.scheduler import Scheduler
+from mango.distributed import DistributedConfig
+from mango.distributed.parallel_state import initialize_parallel_state, shutdown_parallel_state
+from mango.distributed.pp import PipelineStage
 from mango.engine.engine_args import EngineArgs
 from mango.engine.executor import WorkerResult
 from mango.models import ModelConfig, Tokenizer
@@ -26,9 +29,14 @@ class SingleGPUWorker:
         runtime: SingleGPURuntime,
         *,
         tokenizer: Tokenizer | None = None,
+        parallel_state=None,
+        owns_parallel_state: bool = False,
     ) -> None:
         self.runtime = runtime
         self.tokenizer = tokenizer
+        self.parallel_state = parallel_state
+        self.pipeline_stage = None
+        self._owns_parallel_state = owns_parallel_state
         self._requests: dict[str, RuntimeRequest] = {}
 
     @classmethod
@@ -59,11 +67,31 @@ class SingleGPUWorker:
         model_config = ModelConfig(args.model, dtype=args.dtype)
         if config.context_length > model_config.max_position_embeddings:
             raise ValueError("context_length exceeds model maximum")
-        runner = ModelRunner.from_pretrained(model_config, device=args.device)
+        requested_device = torch.device(args.device)
+        parallel_config = DistributedConfig.from_environment(
+            tensor_parallel_size=args.tensor_parallel_size,
+            pipeline_parallel_size=args.pipeline_parallel_size,
+            data_parallel_size=args.data_parallel_size,
+            backend=args.distributed_backend,
+            master_addr=args.master_addr,
+            master_port=args.master_port,
+        )
+        state = initialize_parallel_state(
+            parallel_config, device_type=requested_device.type
+        )
+        device = args.device
+        if state.is_distributed and requested_device.type == "cuda":
+            device = f"cuda:{state.local_rank}"
+        runner = ModelRunner.from_pretrained(
+            model_config, device=device, parallel_state=state
+        )
         tokenizer = Tokenizer.from_pretrained(
             str(model_config.model_path), trust_remote_code=model_config.trust_remote_code
         )
-        worker = cls.from_runner(runner, config, tokenizer=tokenizer)
+        worker = cls.from_runner(
+            runner, config, tokenizer=tokenizer, parallel_state=state, owns_parallel_state=True
+        )
+        worker.pipeline_stage = PipelineStage.for_model(state, model_config.num_hidden_layers)
         logger = get_logger("worker")
         if logger.isEnabledFor(logging.INFO):
             device = runner.device
@@ -89,9 +117,14 @@ class SingleGPUWorker:
         config: RuntimeConfig | None = None,
         *,
         tokenizer: Tokenizer | None = None,
+        parallel_state=None,
+        owns_parallel_state: bool = False,
     ) -> SingleGPUWorker:
         """Build a worker from an already loaded runner for embedding and tests."""
-        return cls(SingleGPURuntime(runner, config), tokenizer=tokenizer)
+        return cls(
+            SingleGPURuntime(runner, config), tokenizer=tokenizer,
+            parallel_state=parallel_state, owns_parallel_state=owns_parallel_state,
+        )
 
     def add_request(self, request: Request) -> None:
         if request.request_id in self._requests:
@@ -169,8 +202,13 @@ class SingleGPUWorker:
         self.runtime.clear_prefix_cache()
 
     def close(self) -> None:
-        self.runtime.close()
-        self._requests.clear()
+        try:
+            self.runtime.close()
+        finally:
+            self._requests.clear()
+            if self._owns_parallel_state:
+                shutdown_parallel_state()
+                self._owns_parallel_state = False
 
     def decode(self, token_ids: list[int] | tuple[int, ...]) -> str:
         if self.tokenizer is None:
@@ -196,6 +234,21 @@ class SingleGPUWorker:
         metrics["kv_memory_reserve_bytes"] = capacity.reserve_bytes
         metrics["model_parameter_bytes"] = capacity.model_bytes
         metrics["kv_auto_capacity"] = int(capacity.automatic)
+        if self.parallel_state is not None:
+            metrics.update({
+                "distributed_rank": self.parallel_state.rank,
+                "distributed_local_rank": self.parallel_state.local_rank,
+                "distributed_world_size": self.parallel_state.config.world_size,
+                "tensor_parallel_rank": self.parallel_state.tensor_rank,
+                "pipeline_parallel_rank": self.parallel_state.pipeline_rank,
+                "data_parallel_rank": self.parallel_state.data_rank,
+                "tensor_parallel_size": self.parallel_state.tp_size,
+                "pipeline_parallel_size": self.parallel_state.pp_size,
+                "data_parallel_size": self.parallel_state.dp_size,
+            })
+        if self.pipeline_stage is not None:
+            metrics["pipeline_first_layer"] = self.pipeline_stage.first_layer
+            metrics["pipeline_last_layer"] = self.pipeline_stage.last_layer
         metrics["waiting_requests"] = len(self.runtime.waiting)
         metrics["prefix_cached_blocks"] = self.runtime.pool.prefix.cached_blocks
         metrics["prefix_evictable_blocks"] = len(self.runtime.pool.manager.evictable_blocks)

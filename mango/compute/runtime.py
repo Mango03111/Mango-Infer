@@ -22,6 +22,7 @@ from mango.control.plan import (
 )
 from mango.control.scheduler import Scheduler
 from mango.control.validation import validate_plan
+from mango.distributed.pp import PipelineStage
 from mango.kv import KVLayout, PagedKVCache
 from mango.kv.capacity import KVCapacityError, estimate_capacity, validate_capacity_options
 from mango.sampling import SamplingParams, resolve_sampling
@@ -165,12 +166,18 @@ class SingleGPURuntime:
             config.block_size,
             str(next(runner.model.parameters()).dtype).removeprefix("torch."),
         )
+        pipeline_stage = None
+        if runner.parallel_state is not None:
+            pipeline_stage = PipelineStage.for_model(
+                runner.parallel_state, runner.config.num_hidden_layers
+            )
         self.model = NativeQwen3(
             runner.model,
             None,
             backend=config.attention_backend,
             fast_ops=config.fast_ops,
             context_length=config.context_length,
+            pipeline_stage=pipeline_stage,
         )
         model_bytes = sum(p.numel() * p.element_size() for p in self.model.parameters())
         if config.num_blocks is None and self.device.type != "cuda":

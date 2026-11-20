@@ -14,9 +14,6 @@ from mango.entrypoints.config import load_config_defaults
 # These names provide early diagnostics for familiar options whose backends
 # are still pending. Register the actual argument when its backend lands.
 _UNAVAILABLE = {
-    "tensor_parallel_size": "tensor parallelism",
-    "pipeline_parallel_size": "pipeline parallelism",
-    "data_parallel_size": "data parallelism",
     "kv_cache_dtype": "configurable KV cache dtype",
     "quantization": "quantization",
     "speculative_config": "speculative decoding",

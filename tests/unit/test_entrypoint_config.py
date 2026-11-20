@@ -122,7 +122,6 @@ def test_toml_conflict_is_reported(tmp_path, capsys):
 
 
 @pytest.mark.parametrize("argv, environ, option", [
-    (["--tensor-parallel-size", "2"], {}, "--tensor-parallel-size"),
     ([], {"MANGO_KV_CACHE_DTYPE": "fp8"}, "--kv-cache-dtype"),
     (["--limit-mm-per-prompt.image", "1"], {}, "--limit-mm-per-prompt"),
 ])
@@ -131,6 +130,21 @@ def test_recognized_unavailable_options_fail_early(argv, environ, option, capsys
         build_service_parser().resolve(argv, environ=environ)
     assert failure.value.code == 2
     assert f"{option} is not implemented" in capsys.readouterr().err
+
+
+def test_distributed_options_are_exposed_and_mapped():
+    from mango.entrypoints.cli import _engine_args, build_parser
+
+    options = build_parser().parse_args([
+        "--model", "local", "--tensor-parallel-size", "2",
+        "--pipeline-parallel-size", "2", "--data-parallel-size", "1",
+        "--distributed-backend", "gloo", "--master-addr", "127.0.0.1",
+        "--master-port", "29599",
+    ])
+    args = _engine_args(options)
+    assert (args.tensor_parallel_size, args.pipeline_parallel_size, args.data_parallel_size) == (2, 2, 1)
+    assert args.distributed_backend == "gloo"
+    assert (args.master_addr, args.master_port) == ("127.0.0.1", 29599)
 
 
 @pytest.mark.parametrize("parameter", ['dtype = "fp8"', 'cuda_graph = 1', 'num_blocks = true'])
