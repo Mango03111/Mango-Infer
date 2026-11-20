@@ -15,9 +15,11 @@ class ModelConfig:
 
     model: str | os.PathLike[str]
     dtype: str = "auto"
+    quantization: str = "auto"
     trust_remote_code: bool = True
     hf_config: PretrainedConfig = field(init=False)
     model_path: Path = field(init=False)
+    quantization_method: str | None = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self.model_path = Path(self.model).expanduser().resolve()
@@ -27,6 +29,8 @@ class ModelConfig:
             raise FileNotFoundError(f"model config not found: {self.model_path / 'config.json'}")
         if self.dtype not in {"auto", "float16", "bfloat16", "float32"}:
             raise ValueError("dtype must be auto, float16, bfloat16, or float32")
+        if self.quantization not in {"auto", "none", "fp8", "nvfp4"}:
+            raise ValueError("quantization must be auto, none, fp8, or nvfp4")
         self.hf_config = AutoConfig.from_pretrained(
             self.model_path,
             trust_remote_code=self.trust_remote_code,

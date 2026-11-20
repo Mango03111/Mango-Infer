@@ -167,7 +167,7 @@ PR：[#5](https://github.com/Mango03111/Mango-Infer/pull/5)
 | — | 10.6～10.7 | 服务探针与 HTTP 控制 | `feature/service-probes-controls` | 已完成，PR #20 |
 | 9 | 11 | MoE 单卡模型后端 | `feature/moe-model-backend` | 已完成，PR #23 |
 | 7 | 12 | TP / PP / DP 多卡执行 | `feature/distributed-execution` | 开发完成，PR #24；性能补充 PR #25 |
-| 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 待开始 |
+| 10 | 13 | FP8 / NVFP4 量化后端 | `feature/quantized-model-backend` | 单卡 FP8 已实现（PR #27）；NVFP4、MoE 与多卡待补 |
 | 8 | 14 | PD 分离、KV 传输和光交换调度 | `feature/pd-kv-transport` | 待开始 |
 
 ### 阶段 5：单卡请求生命周期稳定化
@@ -692,6 +692,8 @@ mango/
 ### 阶段 13：FP8 / NVFP4 量化后端
 
 最终 commit：`feat: add quantized linear execution backends`
+
+当前进度：单 GPU dense Qwen3 的预量化 FP8 checkpoint 加载、从 BF16 在线 FP8 量化、Triton block-scaled Linear、CUDA Graph 和 `torch.compile` 路径已经实现并完成 RTX 4090 测试，记录见 PR #27。测试显示稳态权重显存约降低 53%，但 FP8 吞吐较 BF16 低约 28%，因此当前结果只证明显存收益，不宣称吞吐提升。阶段 13 仍未完成：NVFP4、FP8 MoE Expert 和 TP/PP/DP 组合仍待实现与验证；FP8 多卡路径在这些限制解除前会明确拒绝启动。
 
 目标：在模型执行和多卡接口稳定后降低权重及激活开销。
 

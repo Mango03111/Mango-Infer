@@ -26,6 +26,10 @@ def build_parser() -> LaunchParser:
     parser.add_argument(
         "--dtype", choices=["auto", "float16", "bfloat16", "float32"], default="auto"
     )
+    parser.add_argument(
+        "--quantization", choices=["auto", "none", "fp8", "nvfp4"], default="auto",
+        help="quantization backend; auto reads checkpoint metadata",
+    )
     parser.add_argument("--prompt", default="请用一句话解释 KV Cache。")
     parser.add_argument("--max-new-tokens", type=int, default=64)
     parser.add_argument("--temperature", type=float, default=0.0)
@@ -76,6 +80,7 @@ def _engine_args(args: argparse.Namespace) -> EngineArgs:
         model=args.model,
         device=args.device,
         dtype=args.dtype,
+        quantization=args.quantization,
         max_batch_size=args.max_batch_size,
         context_length=args.context_length,
         block_size=args.block_size,
