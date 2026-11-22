@@ -1,0 +1,15 @@
+# Mango-Infer 文档
+
+按主题浏览项目架构、使用方法、部署方式和开发记录。
+
+| 文档 | 内容 |
+|---|---|
+| [架构规划](architecture/ARCHITECTURE_PLAN.md) | 当前模块职责、依赖方向和未完成目标架构 |
+| [开发路线图](development/ROADMAP.md) | PD 分离前的功能缺口和性能优化范围 |
+| [封存路线图](development/ROADMAP_ARCHIVE.md) | 历史阶段计划与交付状态 |
+| [开发流程](development/README.md) | 本地检查、GPU 测试和 PR 交付约定 |
+| [Docker 部署](deployment/docker.md) | 镜像构建、GPU 选择、容器服务和 Compose |
+| [端到端 benchmark](benchmarks/end-to-end.md) | Engine、KV、执行模式与流式性能测试 |
+| [在线 HTTP benchmark](benchmarks/online-throughput.md) | 服务端并发、流式延迟和吞吐测试 |
+| [流式客户端示例](guides/streaming-client.md) | 调用原生 NDJSON 流式接口 |
+| [PR 开发记录](development/pull_requests/README.md) | 每个阶段的实现、测试和性能数据索引 |

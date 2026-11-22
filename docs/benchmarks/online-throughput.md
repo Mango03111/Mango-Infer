@@ -17,7 +17,7 @@ network and JSON/SSE processing overhead.
 Run from the repository root against a service already listening on port 8003:
 
 ```bash
-PYTHONPATH=. /home/antl/hyx/env/mangoinfer/bin/python \
+PYTHONPATH=. python \
   benchmarks/throughput/online.py \
   --url http://127.0.0.1:8003 \
   --interface native \
@@ -29,7 +29,7 @@ PYTHONPATH=. /home/antl/hyx/env/mangoinfer/bin/python \
 Compare the OpenAI-compatible routes with the same workload:
 
 ```bash
-PYTHONPATH=. /home/antl/hyx/env/mangoinfer/bin/python \
+PYTHONPATH=. python \
   benchmarks/throughput/online.py \
   --url http://127.0.0.1:8003 \
   --interface chat --stream \

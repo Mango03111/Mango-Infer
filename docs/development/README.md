@@ -4,6 +4,9 @@ Mango-Infer currently targets Python 3.12. The repository can be checked
 without installing the package because the test commands set `PYTHONPATH` to
 the repository root.
 
+The active development roadmap is [ROADMAP.md](ROADMAP.md). The previous
+stage-by-stage plan is preserved in [ROADMAP_ARCHIVE.md](ROADMAP_ARCHIVE.md).
+
 ```bash
 PYTHONPATH=. python -m pytest
 PYTHONPATH=. python -m compileall -q mango tests
