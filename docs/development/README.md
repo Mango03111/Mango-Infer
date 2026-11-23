@@ -6,6 +6,8 @@ the repository root.
 
 The active development roadmap is [ROADMAP.md](ROADMAP.md). The previous
 stage-by-stage plan is preserved in [ROADMAP_ARCHIVE.md](ROADMAP_ARCHIVE.md).
+The multi-contributor process is documented in
+[contribution-workflow.md](contribution-workflow.md).
 
 ```bash
 PYTHONPATH=. python -m pytest

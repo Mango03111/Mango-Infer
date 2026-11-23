@@ -8,6 +8,7 @@
 | [开发路线图](development/ROADMAP.md) | PD 分离前的功能缺口和性能优化范围 |
 | [封存路线图](development/ROADMAP_ARCHIVE.md) | 历史阶段计划与交付状态 |
 | [开发流程](development/README.md) | 本地检查、GPU 测试和 PR 交付约定 |
+| [协作贡献流程](development/contribution-workflow.md) | Issue 认领、任务分工、并行协作、审阅和合并规则 |
 | [Docker 部署](deployment/docker.md) | 镜像构建、GPU 选择、容器服务和 Compose |
 | [端到端 benchmark](benchmarks/end-to-end.md) | Engine、KV、执行模式与流式性能测试 |
 | [在线 HTTP benchmark](benchmarks/online-throughput.md) | 服务端并发、流式延迟和吞吐测试 |

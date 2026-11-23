@@ -8,9 +8,15 @@
 
 <p align="center">
   <a href="https://github.com/Mango03111/Mango-Infer"><img alt="GitHub repository" src="https://img.shields.io/badge/GitHub-Mango03111%2FMango--Infer-181717?logo=github"></a>
-  <a href="https://github.com/Mango03111/Mango-Infer/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Mango03111/Mango-Infer"></a>
-  <a href="https://github.com/Mango03111/Mango-Infer/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/Mango03111/Mango-Infer"></a>
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white">
+  <img alt="PyTorch 2.4+" src="https://img.shields.io/badge/PyTorch-2.4%2B-EE4C2C?logo=pytorch&logoColor=white">
+  <img alt="CUDA GPU execution" src="https://img.shields.io/badge/CUDA-GPU%20execution-76B900?logo=nvidia&logoColor=white">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Dao-AILab/flash-attention"><img alt="Optional FlashAttention" src="https://img.shields.io/badge/Optional-FlashAttention-6E7781"></a>
+  <a href="https://github.com/flashinfer-ai/flashinfer"><img alt="Optional FlashInfer" src="https://img.shields.io/badge/Optional-FlashInfer-6E7781"></a>
 </p>
 
 <p align="center">
@@ -103,3 +109,4 @@ GPU 集成测试默认跳过。针对空闲 GPU 的测试方式、benchmark 入�
 - [当前路线图](docs/development/ROADMAP.md)：PD 分离之前的开放缺口与后续范围。
 - [封存路线图](docs/development/ROADMAP_ARCHIVE.md)：此前分阶段计划及历史进度。
 - [开发流程](docs/development/README.md)：测试、提交和 PR 约定。
+- [协作贡献流程](docs/development/contribution-workflow.md)：任务认领、并行协作、审阅和阶段交付规则。
