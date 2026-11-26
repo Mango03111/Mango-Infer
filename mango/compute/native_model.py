@@ -170,16 +170,45 @@ class NativeQwen3(nn.Module):
         prefill: bool,
         max_query: int,
         max_key: int,
+        *,
+        stage_forward=None,
     ):
-        if self.pipeline_stage is not None and not self.pipeline_stage.is_first:
-            h = torch.empty(
+        stage = self.pipeline_stage
+        hidden = None
+        if stage is not None and not stage.is_first:
+            hidden = torch.empty(
                 (ids.shape[0], self.hidden_size),
                 dtype=self.backbone.embed_tokens.weight.dtype,
                 device=ids.device,
             )
-            self._pipeline.recv_forward(h)
-        else:
-            h = self.backbone.embed_tokens(ids)
+            self._pipeline.recv_forward(hidden)
+        # Prefill can compile the local stage separately from P2P and broadcast.
+        local_forward = self.forward_stage if stage_forward is None else stage_forward
+        hidden = local_forward(
+            ids, hidden, positions, slots, tables, lengths, cu_query, prefill, max_query, max_key
+        )
+        if stage is not None and stage.state.pp_size > 1:
+            self._pipeline.send_forward(hidden)
+            self._pipeline.recv_backward(hidden)
+            self._pipeline.send_backward(hidden)
+            source = stage.state.rank - stage.state.pipeline_rank * stage.state.tp_size
+            Communicator(stage.state).broadcast(hidden, src=source, group=stage.state.pipeline_group)
+        return hidden
+
+    def forward_stage(
+        self,
+        ids,
+        hidden,
+        positions,
+        slots,
+        tables,
+        lengths,
+        cu_query,
+        prefill: bool,
+        max_query: int,
+        max_key: int,
+    ):
+        h = self.backbone.embed_tokens(ids) if hidden is None else hidden
         cosine = self.cos[positions].to(h.dtype)[:, None] if not self.fused_norm_rope else None
         sine = self.sin[positions].to(h.dtype)[:, None] if not self.fused_norm_rope else None
         residual = None
@@ -305,12 +334,6 @@ class NativeQwen3(nn.Module):
             # The next stage starts with a single hidden tensor. Merge both
             # branches here so it receives the full output of this layer.
             h = residual + h
-        if stage is not None and stage.state.pp_size > 1:
-            self._pipeline.send_forward(h)
-            self._pipeline.recv_backward(h)
-            self._pipeline.send_backward(h)
-            source = stage.state.rank - stage.state.pipeline_rank * stage.state.tp_size
-            Communicator(stage.state).broadcast(h, src=source, group=stage.state.pipeline_group)
         return h
 
     def logits(self, hidden):

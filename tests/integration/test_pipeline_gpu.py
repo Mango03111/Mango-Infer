@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -45,6 +46,42 @@ def test_pp2_fused_residual_and_request_lifecycle(tmp_path, dtype):
         assert torch.equal(stage["logits"].argmax(-1), single["logits"].argmax(-1))
         assert stage["tokens"] == single["tokens"]
     torch.testing.assert_close(first["logits"], last["logits"], rtol=0, atol=0)
+
+
+@pytest.mark.skipif(
+    os.environ.get("MANGO_DISTRIBUTED_GPU_TESTS") != "1",
+    reason="set MANGO_DISTRIBUTED_GPU_TESTS=1 with two free CUDA devices and MANGO_TEST_MODEL",
+)
+def test_pp2_compiled_prefill_with_decode_graph(tmp_path):
+    checkpoint = os.environ.get("MANGO_TEST_MODEL", "")
+    if not checkpoint or not Path(checkpoint).is_dir() or torch.cuda.device_count() < 2:
+        pytest.skip("two CUDA devices and a local Qwen3 checkpoint are required")
+
+    benchmark = Path(__file__).resolve().parents[2] / "benchmarks/end_to_end/distributed.py"
+    results = {}
+    for mode in ("graph", "compile-graph"):
+        output = tmp_path / f"{mode}.json"
+        subprocess.run(
+            [sys.executable, "-m", "torch.distributed.run", "--standalone", "--nproc-per-node=2",
+             str(benchmark), "--model", checkpoint, "--pipeline-parallel-size", "2",
+             "--mode", mode, "--batch-size", "2", "--output-tokens", "8",
+             "--warmup", "1", "--repeats", "2", "--out", str(output)],
+            check=True, timeout=360,
+        )
+        results[mode] = json.loads(output.read_text())
+
+    reference = results["graph"]["records"][0]["output_sha256"][0]
+    for mode, run in results.items():
+        for record in run["warmup"] + run["records"]:
+            assert record["output_sha256"] == [reference, reference]
+            assert record["generated_tokens"] == 16
+            for rank in record["rank_results"]:
+                assert rank["completed_requests"] == 2
+                assert rank["failed_requests"] == rank["graph_eager_fallbacks"] == 0
+                assert rank["compiled_prefills"] == int(mode == "compile-graph")
+                assert rank["graph_replays"] == 7
+        assert run["warmup"][0]["graph_captures"] == 2
+        assert all(record["graph_captures"] == 0 for record in run["records"])
 
 
 def run_worker(checkpoint: str, output_dir: Path, dtype: str) -> None:

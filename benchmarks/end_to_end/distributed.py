@@ -23,6 +23,12 @@ MODES = {
     "fast": {"attention_backend": "flash", "fast_ops": True},
     "graph": {"attention_backend": "flash", "fast_ops": True, "cuda_graph": True},
     "compile": {"attention_backend": "flash", "fast_ops": True, "compile_prefill": True},
+    "compile-graph": {
+        "attention_backend": "flash",
+        "fast_ops": True,
+        "cuda_graph": True,
+        "compile_prefill": True,
+    },
     "combined": {
         "attention_backend": "flash",
         "fast_ops": True,
@@ -123,6 +129,9 @@ def run_trial(
         "failed_requests": after["failed_requests"] - before["failed_requests"],
         "graph_captures": after.get("graph_captures", 0) - before.get("graph_captures", 0),
         "graph_replays": after.get("graph_replays", 0) - before.get("graph_replays", 0),
+        "graph_eager_fallbacks": (
+            after.get("graph_eager_fallbacks", 0) - before.get("graph_eager_fallbacks", 0)
+        ),
         "compiled_prefills": after.get("compiled_prefills", 0) - before.get("compiled_prefills", 0),
         "trial": trial,
     }
@@ -150,6 +159,7 @@ def collect_trial(local: dict[str, Any], args: argparse.Namespace) -> dict[str, 
         "failed_requests": sum(row["failed_requests"] for row in rows),
         "graph_captures": sum(row["graph_captures"] for row in rows),
         "graph_replays": sum(row["graph_replays"] for row in rows),
+        "graph_eager_fallbacks": sum(row["graph_eager_fallbacks"] for row in rows),
         "compiled_prefills": sum(row["compiled_prefills"] for row in rows),
     }
 
