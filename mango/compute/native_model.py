@@ -293,22 +293,25 @@ class NativeQwen3(nn.Module):
                 h = apply_linear(layer.mlp.down_proj, activated)
             if not self.fused_add_norm:
                 h = residual + h
-        if self.pipeline_stage is not None and self.pipeline_stage.state.pp_size > 1:
+        stage = self.pipeline_stage
+        if stage is None or stage.is_last:
+            if self.fused_add_norm and residual is not None:
+                h = self._add_norm(
+                    h, residual, self.backbone.norm.weight, self.backbone.norm.variance_epsilon
+                )[0]
+            else:
+                h = self.norm(h, self.backbone.norm)
+        elif self.fused_add_norm and residual is not None:
+            # The next stage starts with a single hidden tensor. Merge both
+            # branches here so it receives the full output of this layer.
+            h = residual + h
+        if stage is not None and stage.state.pp_size > 1:
             self._pipeline.send_forward(h)
             self._pipeline.recv_backward(h)
             self._pipeline.send_backward(h)
-            if self.pipeline_stage.is_first:
-                h = self.norm(h, self.backbone.norm)
-            source = self.pipeline_stage.state.rank - (self.pipeline_stage.state.pipeline_rank * self.pipeline_stage.state.tp_size)
-            Communicator(self.pipeline_stage.state).broadcast(
-                h, src=source, group=self.pipeline_stage.state.pipeline_group
-            )
-            return h
-        if self.fused_add_norm:
-            return self._add_norm(
-                h, residual, self.backbone.norm.weight, self.backbone.norm.variance_epsilon
-            )[0]
-        return self.norm(h, self.backbone.norm)
+            source = stage.state.rank - stage.state.pipeline_rank * stage.state.tp_size
+            Communicator(stage.state).broadcast(h, src=source, group=stage.state.pipeline_group)
+        return h
 
     def logits(self, hidden):
         return apply_linear(self.head, hidden)
