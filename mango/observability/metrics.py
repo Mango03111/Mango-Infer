@@ -133,7 +133,8 @@ class ServingMetrics:
     def update_engine(self, engine_metrics: dict[str, int | float]) -> None:
         for name in ("waiting_requests", "kv_usage_ratio", "kv_resident_usage_ratio",
                      "prefix_hit_ratio", "preemptions", "recomputed_tokens",
-                     "queue_wait_seconds", "max_queue_wait_seconds"):
+                     "queue_wait_seconds", "max_queue_wait_seconds", "dp_ready_replicas",
+                     "dp_inflight_requests", "dp_failed_requests"):
             if name in engine_metrics:
                 self._gauges[name] = float(engine_metrics[name])
 

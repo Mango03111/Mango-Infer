@@ -72,6 +72,10 @@ class AsyncEngine:
 
     @classmethod
     def from_pretrained(cls, args, **kwargs):
+        if args.data_parallel_size > 1:
+            from mango.engine.dp_engine import DataParallelEngine
+
+            return DataParallelEngine(args, **kwargs)
         return cls(partial(Engine.from_pretrained, args), **kwargs)
 
     async def _call(self, function, *args, **kwargs):

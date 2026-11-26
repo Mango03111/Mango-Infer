@@ -8,7 +8,7 @@
 
 - 请求调度、Paged KV、本地前缀缓存、流式生成、基础服务和 Docker 启动已具备。
 - 完整 Qwen3-30B-A3B BF16 已在 A100 80GB PCIe 完成单卡推理验证。Triton 专家路径支持 batch 1–4 的 Decode 图及 GPU 元数据更新。
-- TP/PP/DP 基础执行已合入，但多卡能力仍有正确性、分片和在线请求路由缺口。
+- TP/PP 的输出、编译和本地分片修复已合入。单机在线 DP 已验证，等待审阅。
 - 单卡 dense FP8 已合入，已验证显存收益；当前实测吞吐低于 BF16。
 - Chat Completions 工具调用尚未实现。
 
@@ -17,7 +17,7 @@
 | Feature | 当前缺口 | 后续工作方向 | 跟踪项 |
 |---|---|---|---|
 | FP8 性能 | FP8 常驻显存约为 BF16 的 46.8%，但 Qwen3-0.6B 实测吞吐约低 26%～31%；瓶颈尚未通过算子级 profiling 确认 | 分解 Prefill/Decode 与 Linear 耗时，评估量化/GEMM 融合和投影合并，增加不同模型及 batch 对比 | Issue [#28](https://github.com/Mango03111/Mango-Infer/issues/28) |
-| TP/PP/DP 完整性 | PP fast/graph 输出偏差已在阶段 2.1 修复、实测并合入；PP2 编译 Prefill 与 Decode CUDA Graph 组合已在阶段 2.2 通过验证并合入；稠密 Qwen3 的 TP/PP 权重和 KV 分片已验证，待合入；DP 尚未接入在线请求路由 | 完成合入及 HTTP/Engine DP 请求分发 | Issue [#26](https://github.com/Mango03111/Mango-Infer/issues/26) |
+| TP/PP/DP 完整性 | PP 正确性、编译及稠密 Qwen3 TP/PP 本地分片已合入。单机在线 DP 已完成实测，等待审阅 | 审阅在线 DP。四卡 NCCL 组合留待设备可用后验证 | Issue [#26](https://github.com/Mango03111/Mango-Infer/issues/26) |
 | OpenAI 工具调用 | `/v1/chat/completions` 尚不能生成标准 `tool_calls`，也没有 Qwen3 增量解析和多轮 tool 消息支持 | 建立可插拔 Parser，支持协议校验、非流式/流式 tool calls 与 `role=tool` 多轮对话 | Issue [#15](https://github.com/Mango03111/Mango-Infer/issues/15) |
 | 模型状态接口 | 已报告返回内容存在换行错误 | 修复响应格式并增加接口回归测试 | Issue [#14](https://github.com/Mango03111/Mango-Infer/issues/14) |
 | 架构文档 | 已有架构文档与当前代码需要同步 | 更新模块职责、数据流和能力边界 | Issue [#4](https://github.com/Mango03111/Mango-Infer/issues/4) |
@@ -85,11 +85,13 @@
 |---|---|---|---|
 | 2.1 PP2 输出正确性 | 校验跨 stage 的残差与最后一层归一化，修复导致 fast ops 和 CUDA Graph 输出偏差的路径 | 在单卡与 PP2 上对照固定输入的 hidden state、logits 和 greedy token。实测 eager、FlashAttention、fast ops、CUDA Graph，覆盖输入 128/512、批量 1/4 和 32 个输出 token。验证每个 rank 的完成、错误、取消和 KV 页回收 | 已合入 |
 | 2.2 PP2 编译与图执行 | 分离各 stage 的本地计算和 NCCL 通信。验证编译 Prefill、Decode CUDA Graph 和两者组合，并明确不可用配置的报错 | 合法组合在 rank 间输出一致，记录实际编译与图回放次数、回退条件和性能对照 | 已合入 |
-| 2.3 TP/PP 权重及 KV 分片 | PP 仅加载所属层和对应的输入、输出组件，TP 按 rank 加载权重与 KV head。完善组合配置的校验 | 按 rank 记录参数形状、加载峰值、KV 容量和输出一致性，覆盖 TP2、PP2 及可运行的组合 | 已验证，待审阅 |
-| 2.4 DP 在线路由 | 为 Engine 和 HTTP 接入 DP 副本路由、请求归属和回压，打通流式响应、取消及指标聚合 | 用 DP2 验证并发请求的独立归属、异常处理和资源回收，对照单副本及 DP2 在线吞吐和延迟 | 待开始 |
+| 2.3 TP/PP 权重及 KV 分片 | PP 仅加载所属层和对应的输入、输出组件，TP 按 rank 加载权重与 KV head。完善组合配置的校验 | 按 rank 记录参数形状、加载峰值、KV 容量和输出一致性，覆盖 TP2、PP2 及可运行的组合 | 已合入 |
+| 2.4 DP 在线路由 | 为 Engine 和 HTTP 接入 DP 副本路由、请求归属和回压，打通流式响应、取消及指标聚合 | 用 DP2 验证并发请求的独立归属、异常处理和资源回收，对照单副本及 DP2 在线吞吐和延迟 | 已验证，待审阅 |
 
 阶段 2.1 已完成 Qwen3-0.6B 的 16 组单卡与 PP2 对照及 FP16/BF16 数值和请求生命周期验证。复现命令、误差和吞吐见 [PR #33 验证报告](pull_requests/0033-pp2-output-correctness.md)。
 
 阶段 2.2 已完成 20 组 PP2 测试，覆盖编译 Prefill、Decode CUDA Graph 和异步 Decode。复现命令、预热开销和逐 rank 数据见 [PR #34 验证报告](pull_requests/0034-pp2-compiled-prefill.md)。
 
 阶段 2.3 完成稠密 Qwen3 的 TP/PP 本地权重与 KV 分片。双卡实测及 TP2×PP2 Gloo 组合验证见 [PR #35 验证报告](pull_requests/0035-rank-local-sharding.md)。
+
+阶段 2.4 已验证单端口 DP2 的请求分流、断连取消、页回收及副本故障处理。吞吐、延迟和复现命令见 [PR #36 验证报告](pull_requests/0036-online-dp-routing.md)。

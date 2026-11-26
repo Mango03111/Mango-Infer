@@ -12,5 +12,6 @@
 | [Docker 部署](deployment/docker.md) | 镜像构建、GPU 选择、容器服务和 Compose |
 | [端到端 benchmark](benchmarks/end-to-end.md) | Engine、KV、执行模式与流式性能测试 |
 | [在线 HTTP benchmark](benchmarks/online-throughput.md) | 服务端并发、流式延迟和吞吐测试 |
+| [单机在线数据并行](guides/online-data-parallel.md) | 单端口 DP 启动、请求行为和监控 |
 | [流式客户端示例](guides/streaming-client.md) | 调用原生 NDJSON 流式接口 |
 | [PR 开发记录](development/pull_requests/README.md) | 每个阶段的实现、测试和性能数据索引 |

@@ -12,6 +12,7 @@ from contextlib import suppress
 from pathlib import Path
 
 from mango import __version__
+from mango.distributed.errors import RequestCapacityExceeded
 from mango.engine.stream import StreamCoalescer
 from mango.entrypoints.launch import engine_launch_fields
 from mango.entrypoints.openai.api_server import OpenAIService
@@ -213,8 +214,14 @@ class GenerationService:
             try:
                 stream = await self.engine.submit(prompt, sampling_params=params)
                 await self.stats.begin(stream.request_id, kind="generate")
+            except RequestCapacityExceeded as exc:
+                await self._json(send, 429, {"error": str(exc)})
+                return
             except RuntimeError as exc:
                 await self._json(send, 503, {"error": str(exc)})
+                return
+            except ValueError as exc:
+                await self._json(send, 400, {"error": str(exc)})
                 return
             try:
                 if streaming:
@@ -289,7 +296,8 @@ class GenerationService:
                         if self.warmup_tokens:
                             if not self.warmup_prompt:
                                 raise ValueError("warmup_prompt is required when warmup_tokens is set")
-                            await self.engine.generate(
+                            warmup = getattr(self.engine, "warmup", self.engine.generate)
+                            await warmup(
                                 self.warmup_prompt,
                                 sampling_params=SamplingParams(
                                     max_new_tokens=self.warmup_tokens, ignore_eos=True
@@ -314,10 +322,10 @@ class GenerationService:
             return
 
         request_id = self._request_id(scope)
-        response_started = False
+        response_started = response_finished = False
 
         async def controlled_send(message):
-            nonlocal response_started
+            nonlocal response_started, response_finished
             if message["type"] == "http.response.start":
                 response_started = True
                 headers = list(message.get("headers", []))
@@ -326,6 +334,8 @@ class GenerationService:
                     headers.append((b"x-request-id", request_id.encode("ascii")))
                 headers.extend(self._cors_headers(scope))
                 message = {**message, "headers": headers}
+            if message["type"] == "http.response.body" and not message.get("more_body", False):
+                response_finished = True
             await send(message)
 
         if scope["method"] == "OPTIONS":
@@ -359,6 +369,8 @@ class GenerationService:
                     "error": "request timed out",
                     "type": "timeout_error",
                 })
+            elif not response_finished:
+                await controlled_send({"type": "http.response.body", "body": b"", "more_body": False})
 
 
 def build_service_parser():
@@ -422,11 +434,14 @@ def main(argv=None):
         engine_args = _engine_args(args)
     except ValueError as exc:
         parser.error(str(exc))
-    engine = AsyncEngine.from_pretrained(
-        engine_args,
-        max_requests=args.max_requests,
-        stream_buffer_size=args.stream_buffer_size,
-    )
+    try:
+        engine = AsyncEngine.from_pretrained(
+            engine_args,
+            max_requests=args.max_requests,
+            stream_buffer_size=args.stream_buffer_size,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
     model_name = Path(args.model).name
     pid_path = Path(args.pid_file).expanduser() if args.pid_file else None
     if pid_path is not None:
