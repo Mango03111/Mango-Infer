@@ -65,7 +65,7 @@ docs/
 | `control` | 从 tensor-free snapshot 生成不可变计划，并验证调度决策 | 不持有模型权重、CUDA tensor 或具体算子实现 |
 | `compute` | 加载和执行 Qwen3，运行 Prefill/Decode、Attention 和采样 | 当前主路径面向 Qwen3；优化后端需要匹配的软件依赖 |
 | `kv` | 管理页面分配、引用、前缀命中、回收和容量策略 | 前缀复用限于本地 Runtime；不是跨进程 KV 传输 |
-| `distributed` | 通过 PyTorch distributed 提供 TP、PP、DP 的阶段性执行能力 | 稠密 Qwen3 的 TP/PP 本地权重与 KV 分片已验证。后续工作包括在线 DP 路由和四卡 NCCL 组合验证 |
+| `distributed` | 通过 PyTorch distributed 提供 TP、PP、DP 的阶段性执行能力 | 稠密 Qwen3 的 TP/PP 本地权重与 KV 分片已验证。在线 DP 在本机通过独立进程提供副本路由，四卡 NCCL 组合仍待验证 |
 | `quantization` | dense Qwen3 fine-grained FP8 checkpoint 与在线量化执行 | 单 GPU；吞吐低于 BF16；MoE FP8 和多卡 FP8 不支持；NVFP4 暂缓 |
 | `transport` | 定义本地传输操作接口并提供进程内实现 | 当前不搬运 GPU KV 张量，不提供 GPU P2P、NCCL KV transport 或 RDMA |
 | `pd` | 为后续 PD 领域保留包边界 | 尚无 Prefill/Decode worker 分离与协调状态机 |

@@ -10,6 +10,8 @@ from contextlib import suppress
 from dataclasses import dataclass
 from typing import Any
 
+from mango.control.request import RequestStatus
+from mango.distributed.errors import ReplicaUnavailable, RequestCapacityExceeded
 from mango.entrypoints.openai.protocol import (
     CHAT_FIELDS,
     COMPLETION_FIELDS,
@@ -58,12 +60,17 @@ class OpenAIService:
         self.stats = stats
 
     @staticmethod
-    def error_payload(exc: ProtocolError | Exception) -> dict:
+    def error_payload(exc: ProtocolError | Exception) -> tuple[dict, int]:
         if isinstance(exc, ProtocolError):
             typ, param, code, status = "invalid_request_error", exc.param, exc.code, exc.status
             message = str(exc)
         else:
-            typ, param, code, status = "server_error", None, None, 500
+            status = 500
+            if isinstance(exc, ReplicaUnavailable):
+                status = 503
+            elif isinstance(exc, RequestCapacityExceeded):
+                status = 429
+            typ, param, code = "server_error", None, None
             message = str(exc) or "internal server error"
         error = {"message": message, "type": typ}
         if param is not None:
@@ -136,29 +143,50 @@ class OpenAIService:
             validate_single_candidate(payload)
         except ConnectionError:
             return
-        except (ProtocolError, TypeError, KeyError) as exc:
+        except (ProtocolError, ReplicaUnavailable, TypeError, KeyError) as exc:
             body, status = self.error_payload(exc)
             await self._json(send, status, body)
             return
         request_id = ("chatcmpl-" if messages is not None else "cmpl-") + uuid.uuid4().hex[:24]
         created = int(time.time())
-        if self.stats is not None:
-            await self.stats.begin(request_id, kind="chat" if messages is not None else "completion",
-                                   prompt_tokens=len(token_ids))
-        try:
-            stream = await self.engine.submit_tokens(token_ids, prompt=prompt_text,
-                                                     sampling_params=request.sampling())
-        except (RuntimeError, ValueError) as exc:
+
+        async def produce():
             if self.stats is not None:
-                await self.stats.finish(request_id, status="rejected", error=str(exc))
-            body, status = self.error_payload(exc)
-            await self._json(send, status, body)
-            return
-        if request.stream:
-            await self._stream(scope, receive, send, stream, request, request_id, created,
-                               messages is not None)
-        else:
-            await self._complete(send, stream, request, request_id, created, messages is not None)
+                await self.stats.begin(request_id, kind="chat" if messages is not None else "completion",
+                                       prompt_tokens=len(token_ids))
+            try:
+                stream = await self.engine.submit_tokens(token_ids, prompt=prompt_text,
+                                                         sampling_params=request.sampling())
+            except (RuntimeError, ValueError) as exc:
+                if self.stats is not None:
+                    await self.stats.finish(request_id, status="rejected", error=str(exc))
+                body, status = self.error_payload(exc)
+                await self._json(send, status, body)
+                return
+            try:
+                if request.stream:
+                    await self._stream(send, stream, request, request_id, created, messages is not None)
+                else:
+                    await self._complete(send, stream, request, request_id, created, messages is not None)
+            finally:
+                await stream.aclose()
+
+        producer = asyncio.create_task(produce())
+        disconnected = asyncio.create_task(self._watch_disconnect(receive))
+        try:
+            done, _ = await asyncio.wait((producer, disconnected), return_when=asyncio.FIRST_COMPLETED)
+            if producer in done:
+                await producer
+        finally:
+            disconnected.cancel()
+            with suppress(asyncio.CancelledError):
+                await disconnected
+            if not producer.done():
+                producer.cancel()
+            with suppress(asyncio.CancelledError):
+                await producer
+            if self.stats is not None:
+                await self.stats.finish(request_id, status="cancelled", error="connection closed")
 
     async def _parse_chat(self, payload):
         request = TextRequest.parse(payload, model=self.model_name, allowed=CHAT_FIELDS)
@@ -201,6 +229,12 @@ class OpenAIService:
                 terminal = chunk
             if terminal is None:
                 raise RuntimeError("generation ended without a terminal event")
+            if terminal.status != RequestStatus.FINISHED:
+                error, status = self._terminal_error(terminal)
+                if self.stats is not None:
+                    await self.stats.finish(request_id, status=terminal.status.value, error=terminal.error)
+                await self._json(send, status, error)
+                return
             token_stop = self._token_stop(tokens, request.stop_token_ids)
             if token_stop is not None:
                 tokens = tokens[:token_stop]
@@ -229,26 +263,20 @@ class OpenAIService:
             if self.stats is not None and (terminal is None or not terminal.finished):
                 await self.stats.finish(request_id, status="cancelled", error="stream closed before terminal event")
 
-    async def _stream(self, scope, receive, send, stream, request, request_id, created, is_chat):
+    @staticmethod
+    def _terminal_error(chunk):
+        status = {
+            RequestStatus.REJECTED: 400,
+            RequestStatus.TIMED_OUT: 504,
+            RequestStatus.CANCELLED: 503,
+        }.get(chunk.status, 503 if chunk.finish_reason == "replica_unavailable" else 500)
+        return {"error": {"message": chunk.error or chunk.status.value, "type": chunk.status.value}}, status
+
+    async def _stream(self, send, stream, request, request_id, created, is_chat):
         headers = [(b"content-type", b"text/event-stream; charset=utf-8"),
                    (b"cache-control", b"no-cache"), (b"connection", b"keep-alive")]
         await send({"type": "http.response.start", "status": 200, "headers": headers})
-        visible = _VisibleText()
-        sent = ""
-        disconnected = asyncio.create_task(self._watch_disconnect(receive))
-        producer = asyncio.create_task(self._send_chunks(send, stream, request, request_id, created,
-                                                          is_chat, visible, sent))
-        try:
-            done, _ = await asyncio.wait((producer, disconnected), return_when=asyncio.FIRST_COMPLETED)
-            if disconnected in done and producer not in done:
-                await stream.aclose()
-            if producer in done:
-                await producer
-        finally:
-            disconnected.cancel()
-            with suppress(asyncio.CancelledError):
-                await disconnected
-            await stream.aclose()
+        await self._send_chunks(send, stream, request, request_id, created, is_chat, _VisibleText(), "")
 
     async def _send_chunks(self, send, stream, request, request_id, created, is_chat, visible, sent):
         tokens, last_text, stop_reason, terminal = [], "", None, None
@@ -259,6 +287,13 @@ class OpenAIService:
                 if self.stats is not None:
                     await self.stats.observe(request_id, token_count=len(tokens),
                                              prompt_tokens=chunk.prompt_token_count)
+                if chunk.finished and chunk.status != RequestStatus.FINISHED:
+                    error, _ = self._terminal_error(chunk)
+                    await send({"type": "http.response.body", "body": _sse(error), "more_body": True})
+                    await send({"type": "http.response.body", "body": _done(), "more_body": False})
+                    if self.stats is not None:
+                        await self.stats.finish(request_id, status=chunk.status.value, error=chunk.error)
+                    return
                 full = last_text[:chunk.text_offset] + chunk.delta_text
                 last_text = full
                 value = visible.update(full, include_thinking=request.thinking is not False)
