@@ -40,7 +40,7 @@ Mango-Infer 当前提供单卡 Qwen3 推理、连续 batching、Paged KV Cache�
 | 调度与 KV | CPU Scheduler、Hash/Radix 前缀缓存、容量管理、抢占和重计算 | 已实现；收益依负载而异 |
 | 执行优化 | FlashAttention、FlashInfer fast ops、CUDA Graph、compiled Prefill、异步 Decode | 需要匹配的 CUDA、PyTorch 与 GPU 软件栈 |
 | 服务 | 原生流式接口、文本生成 API、OpenAI 风格文本接口、Prometheus 指标 | 工具调用尚未实现 |
-| MoE | Qwen3-MoE 单卡执行后端 | A100 80GB 上运行 Qwen3-30B-A3B 尚待实机验证 |
+| MoE | Qwen3-MoE 单卡执行后端，支持 Triton Decode 和 CUDA Graph | Qwen3-30B-A3B BF16 已在 A100 80GB PCIe 验证。MoE Decode 图覆盖 batch 1–4 |
 | 多卡 | TP、PP、DP 基础执行 | rank-local 权重/KV 分片、DP 在线请求路由及部分执行组合仍待完善 |
 | 量化 | dense Qwen3 fine-grained FP8 | 单卡路径已实现；当前测试显示显存下降、吞吐低于 BF16 |
 | PD / 网络传输 | 规划中的 Prefill/Decode 分离、KV 传输与光交换调度 | 尚未实现，暂不在当前开发范围 |
@@ -72,6 +72,8 @@ CUDA_VISIBLE_DEVICES=0 mango \
 ```
 
 `CUDA_VISIBLE_DEVICES` 选择宿主机可见的 GPU；进程内设备编号会从 `cuda:0` 重新开始。`sdpa` 是 PyTorch 路径；使用 `--attention flash`、`--fast-ops` 或 CUDA Graph 前，请先安装并验证兼容的 GPU 依赖。更多服务、Docker 和配置用法见[文档导航](docs/README.md)。
+
+单卡 Qwen3-MoE 使用 `--attention flash --cuda-graph` 时会自动选择 Triton 专家后端，适用于支持 FP16/BF16 的 NVIDIA SM 8.0 及以上设备。`--moe-decode-backend triton` 可在关闭图时使用同一后端。大于 4 的 Decode 批次使用 PyTorch eager。见 [A100 验证记录](docs/development/pull_requests/0031-a100-moe-validation.md)。
 
 ## Python API
 

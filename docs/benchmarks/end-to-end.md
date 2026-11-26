@@ -53,6 +53,33 @@ The graph and combined modes require compatible CUDA dependencies and a
 FlashAttention-compatible block size. The benchmark is a local single-device
 measurement; it is not a network-serving latency percentile benchmark.
 
+## Single-GPU MoE checkpoint validation
+
+With a local BF16 Qwen3-MoE checkpoint, select one GPU by its UUID and run:
+
+```bash
+CUDA_VISIBLE_DEVICES="$GPU_UUID" PYTHONPATH=. \
+  python benchmarks/end_to_end/moe_checkpoint.py \
+  --model "$MODEL_DIR" --reference --out /tmp/moe-checkpoint.json
+```
+
+The report covers the reference logits, load time and memory, execution modes,
+batching, prefix reuse, and KV pressure. The `triton` and `graph` modes use the
+same experts, so their results show the effect of capture and replay. `graph-async`
+adds asynchronous Decode, and `combined` also enables compiled Prefill.
+`graph-no-gpu-metadata` isolates the effect of updating Decode metadata in place.
+Capture timing includes warmup and the first replay for each batch size. MoE graph
+modes capture batches of 1–4 tokens and record eager fallbacks for larger Decode
+batches. See the [A100 validation record](../development/pull_requests/0031-a100-moe-validation.md)
+for the workload and tested versions.
+
+To check long prompts with chunked Prefill, set `--context-length` to cover the
+longest prompt plus output and set `--token-budget` to the desired Prefill budget.
+The fixed KV pool grows to fit the longest selected request at the largest selected
+batch size. Select `--scenarios staggered` to test requests arriving on different
+steps. Each trial checks request and result cleanup and records the free pages
+after result release.
+
 ## Request lifecycle check
 
 Run repeated requests in one Engine process and check terminal counters, retained

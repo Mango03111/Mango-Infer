@@ -60,11 +60,32 @@ def route_experts(
     if not 1 <= top_k <= num_experts:
         raise ValueError("top_k must be in [1, num_experts]")
 
+    route = _compiled_route if torch.compiler.is_compiling() else _route_tensors
+    weights, expert_ids = route(router_logits, top_k, renormalize)
+    return RoutingResult(weights=weights, expert_ids=expert_ids)
+
+
+def _route_tensors(router_logits, top_k, renormalize):
     scores = torch.softmax(router_logits.float(), dim=-1)
     weights, expert_ids = torch.topk(scores, top_k, dim=-1)
     if renormalize:
         weights = weights / weights.sum(dim=-1, keepdim=True).clamp_min(torch.finfo(weights.dtype).eps)
-    return RoutingResult(weights=weights, expert_ids=expert_ids)
+    return weights, expert_ids
+
+
+@torch.library.custom_op("mango::moe_route", mutates_args=())
+def _compiled_route(
+    logits: torch.Tensor, top_k: int, renormalize: bool,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    # Keep the eager softmax and normalization reductions. Tiny changes to
+    # tied scores can select different experts and alter the cached states.
+    return _route_tensors(logits, top_k, renormalize)
+
+
+@_compiled_route.register_fake
+def _compiled_route_fake(logits, top_k, renormalize):
+    shape = (logits.shape[0], top_k)
+    return logits.new_empty(shape, dtype=torch.float32), logits.new_empty(shape, dtype=torch.long)
 
 
 def expert_load(expert_ids: torch.Tensor, num_experts: int | None = None) -> torch.Tensor:

@@ -66,6 +66,10 @@ def build_parser() -> LaunchParser:
     parser.add_argument("--master-port", type=int, default=None)
     parser.add_prefix_caching_alias()
     parser.add_argument("--attention", choices=["sdpa", "flash"], default="sdpa")
+    parser.add_argument(
+        "--moe-decode-backend", choices=["auto", "torch", "triton"], default="auto",
+        help="MoE expert backend for Decode; auto uses Triton with CUDA Graph",
+    )
     for name in ("fast-ops", "cuda-graph", "compile-prefill", "async-decode"):
         parser.add_argument(f"--{name}", action=argparse.BooleanOptionalAction, default=False)
     for name in ("gpu-metadata", "fused-norm-rope", "fused-add-norm"):
@@ -92,6 +96,7 @@ def _engine_args(args: argparse.Namespace) -> EngineArgs:
         fused_norm_rope=args.fused_norm_rope,
         fused_add_norm=args.fused_add_norm,
         cuda_graph=args.cuda_graph,
+        moe_decode_backend=args.moe_decode_backend,
         compile_prefill=args.compile_prefill,
         async_decode=args.async_decode,
         max_completed_requests=args.max_completed_requests,

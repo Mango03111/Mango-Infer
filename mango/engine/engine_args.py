@@ -40,6 +40,7 @@ class EngineArgs:
     distributed_backend: str = "auto"
     master_addr: str | None = None
     master_port: int | None = None
+    moe_decode_backend: str = "auto"
 
     def __post_init__(self) -> None:
         if not self.model:
@@ -71,3 +72,5 @@ class EngineArgs:
             raise ValueError("prefix_backend must be none, hash or radix")
         if self.attention_backend not in {"sdpa", "flash"}:
             raise ValueError("attention_backend must be sdpa or flash")
+        if self.moe_decode_backend not in {"auto", "torch", "triton"}:
+            raise ValueError("moe_decode_backend must be auto, torch or triton")

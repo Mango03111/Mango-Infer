@@ -20,3 +20,4 @@
 | [#24](https://github.com/Mango03111/Mango-Infer/pull/24) | TP, PP and DP distributed execution | Implementation complete; PR #24 | [Distributed execution, validation and benchmark](0024-distributed-execution.md) |
 | [#25](https://github.com/Mango03111/Mango-Infer/pull/25) | Stage 12 distributed performance matrix and correctness supplement | Draft; one-commit supplement | [Performance matrix and findings](../../benchmarks/reports/pr-0024/README.md) |
 | [#27](https://github.com/Mango03111/Mango-Infer/pull/27) | Fine-grained FP8 Linear backend for dense Qwen3 | One-commit implementation and RTX 4090 validation; NVFP4, MoE and distributed FP8 remain open | [Design, error analysis and benchmark](0027-fp8-quantization.md) |
+| [#31](https://github.com/Mango03111/Mango-Infer/pull/31) | A100 single-GPU Qwen3-30B-A3B BF16 validation | Implementation and validation complete, awaiting review | [MoE fixes, execution modes and benchmark](0031-a100-moe-validation.md) |

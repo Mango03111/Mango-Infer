@@ -6,13 +6,14 @@ import math
 import time
 from collections import OrderedDict, deque
 from dataclasses import dataclass, field, replace
+from importlib.util import find_spec
 from itertools import count as request_counter
 from uuid import uuid4
 
 import torch
 
 from mango.compute.model_runner import ModelRunner
-from mango.compute.native_model import NativeQwen3
+from mango.compute.native_model import MOE_TRITON_DECODE_MAX_BATCH, NativeQwen3
 from mango.compute.sampling import sample_batch
 from mango.control.plan import (
     RequestState,
@@ -51,6 +52,7 @@ class RuntimeConfig:
     capacity_action: str = "preempt"
     max_wait_seconds: float | None = None
     request_timeout_seconds: float | None = None
+    moe_decode_backend: str = "auto"
 
     def __post_init__(self):
         for name in (
@@ -75,10 +77,35 @@ class RuntimeConfig:
             raise ValueError("prefix_backend must be none, hash or radix")
         if self.attention_backend not in ("sdpa", "flash"):
             raise ValueError("attention_backend must be sdpa or flash")
+        if self.moe_decode_backend not in {"auto", "torch", "triton"}:
+            raise ValueError("moe_decode_backend must be auto, torch or triton")
         if self.cuda_graph and self.attention_backend != "flash":
             raise ValueError("CUDA Graph requires paged FlashAttention")
         if self.attention_backend == "flash" and self.block_size % 256:
             raise ValueError("paged FlashAttention requires block_size divisible by 256")
+
+    def resolve_moe_decode_backend(self, model_config, device, *, distributed=False):
+        backend = self.moe_decode_backend
+        if not model_config.is_moe:
+            if backend == "triton":
+                raise ValueError("Triton MoE Decode requires a Qwen3-MoE checkpoint")
+            return "torch"
+        if self.cuda_graph and backend == "torch":
+            raise ValueError("MoE CUDA Graph requires the Triton MoE Decode backend")
+        if backend == "torch" or (backend == "auto" and not self.cuda_graph):
+            return "torch"
+        if model_config.model_type != "qwen3_moe" or distributed:
+            raise ValueError("Triton MoE Decode requires single-GPU Qwen3-MoE execution")
+        if model_config.dtype == "float32":
+            raise ValueError("Triton MoE Decode requires float16 or bfloat16")
+        if (
+            device.type != "cuda" or not torch.version.cuda or not torch.cuda.is_available()
+            or torch.cuda.get_device_capability(device) < (8, 0)
+        ):
+            raise ValueError("Triton MoE Decode requires an NVIDIA CUDA GPU with SM 8.0 or newer")
+        if find_spec("triton") is None:
+            raise ValueError("Triton MoE Decode requires Triton to be installed")
+        return "triton"
 
 
 @dataclass
@@ -136,6 +163,10 @@ class SingleGPURuntime:
 
     def __init__(self, runner: ModelRunner, config: RuntimeConfig | None = None):
         config = config or RuntimeConfig()
+        self.moe_decode_backend = config.resolve_moe_decode_backend(
+            runner.config, runner.device,
+            distributed=runner.parallel_state is not None and runner.parallel_state.is_distributed,
+        )
         runner._require_loaded()
         self.runner = runner
         self.config = config
@@ -159,6 +190,10 @@ class SingleGPURuntime:
                 raise ValueError("FlashAttention requires float16 or bfloat16")
         if config.fast_ops:
             import flashinfer  # noqa: F401
+        if self.moe_decode_backend == "triton" and next(runner.model.parameters()).dtype not in (
+            torch.float16, torch.bfloat16,
+        ):
+            raise ValueError("Triton MoE Decode requires float16 or bfloat16")
         layout = KVLayout(
             runner.config.num_hidden_layers,
             runner.config.num_key_value_heads,
@@ -178,6 +213,7 @@ class SingleGPURuntime:
             fast_ops=config.fast_ops,
             context_length=config.context_length,
             pipeline_stage=pipeline_stage,
+            moe_decode_backend=self.moe_decode_backend,
         )
         model_bytes = sum(p.numel() * p.element_size() for p in self.model.parameters())
         if config.num_blocks is None and self.device.type != "cuda":
@@ -243,6 +279,7 @@ class SingleGPURuntime:
             "decode_tokens": 0,
             "graph_replays": 0,
             "graph_captures": 0,
+            "graph_eager_fallbacks": 0,
             "gpu_metadata_updates": 0,
             "metadata_rebuilds": 0,
             "graph_metadata_direct_replays": 0,
@@ -518,10 +555,15 @@ class SingleGPURuntime:
         if self._pending and all(r.finished for r in self._pending.requests):
             self._pending = None
 
+    def _can_replay_decode_graph(self, batch_size):
+        return self.config.cuda_graph and (
+            not self.runner.config.is_moe or batch_size <= MOE_TRITON_DECODE_MAX_BATCH
+        )
+
     def _metadata(self, seqs, counts, gpu_ids=None):
         stable = (
             self.config.gpu_metadata
-            and self.config.cuda_graph
+            and self._can_replay_decode_graph(len(seqs))
             and self.device.type == "cuda"
             and self.config.attention_backend == "flash"
             and all(
@@ -631,9 +673,11 @@ class SingleGPURuntime:
 
     def _execute(self, seqs, counts, *, prefill, gpu_ids=None):
         tensors, max_query, max_key = self._metadata(seqs, counts, gpu_ids)
-        if not prefill and self.config.cuda_graph:
+        if not prefill and self._can_replay_decode_graph(len(seqs)):
             logits = self._decode_graph(tensors, max_key)
         else:
+            if not prefill and self.config.cuda_graph:
+                self.stats["graph_eager_fallbacks"] += 1
             forward = self.prefill_forward if prefill else self.model
             hidden = forward(*tensors, prefill, max_query, max_key)
             last = tensors[-1][1:].long() - 1

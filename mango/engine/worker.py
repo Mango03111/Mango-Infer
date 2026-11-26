@@ -55,6 +55,7 @@ class SingleGPUWorker:
             fused_add_norm=args.fused_add_norm,
             compile_prefill=args.compile_prefill,
             cuda_graph=args.cuda_graph,
+            moe_decode_backend=args.moe_decode_backend,
             async_decode=args.async_decode,
             max_completed_requests=args.max_completed_requests,
             prefix_backend=args.prefix_backend,
@@ -86,6 +87,9 @@ class SingleGPUWorker:
             backend=args.distributed_backend,
             master_addr=args.master_addr,
             master_port=args.master_port,
+        )
+        config.resolve_moe_decode_backend(
+            model_config, requested_device, distributed=parallel_config.is_distributed,
         )
         if uses_fp8 and (
             parallel_config.tensor_parallel_size > 1
@@ -125,6 +129,7 @@ class SingleGPUWorker:
                 device_uuid=str(uuid) if uuid else None, dtype=dtype, num_blocks=num_blocks,
                 quantization=runner.config.quantization_method or "none",
                 attention_backend=config.attention_backend, prefix_backend=config.prefix_backend,
+                moe_decode_backend=worker.runtime.moe_decode_backend,
             )
         return worker
 

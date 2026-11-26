@@ -1,0 +1,181 @@
+{
+  "input_token_formula": "(i*17+11)%32000",
+  "forced_output_token_ids": [
+    198,
+    197,
+    198,
+    11
+  ],
+  "results": [
+    {
+      "prompt_tokens": 32,
+      "positions": [
+        {
+          "phase": "prefill",
+          "position_after_prefill": 0,
+          "triton_vs_torch": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "same_elements": true,
+            "reference_top1": 198,
+            "actual_top1": 198,
+            "reference_top1_margin": 0.0625
+          },
+          "graph_vs_triton": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "same_elements": true,
+            "reference_top1": 198,
+            "actual_top1": 198,
+            "reference_top1_margin": 0.0625
+          }
+        },
+        {
+          "phase": "decode",
+          "position_after_prefill": 1,
+          "triton_vs_torch": {
+            "max_abs": 0.09375,
+            "relative_l2": 0.00414893077686429,
+            "same_elements": false,
+            "reference_top1": 334,
+            "actual_top1": 334,
+            "reference_top1_margin": 1.375
+          },
+          "graph_vs_triton": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "same_elements": true,
+            "reference_top1": 334,
+            "actual_top1": 334,
+            "reference_top1_margin": 1.375
+          }
+        },
+        {
+          "phase": "decode",
+          "position_after_prefill": 2,
+          "triton_vs_torch": {
+            "max_abs": 0.296875,
+            "relative_l2": 0.01752443239092827,
+            "same_elements": false,
+            "reference_top1": 197,
+            "actual_top1": 197,
+            "reference_top1_margin": 1.9375
+          },
+          "graph_vs_triton": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "same_elements": true,
+            "reference_top1": 197,
+            "actual_top1": 197,
+            "reference_top1_margin": 1.875
+          }
+        },
+        {
+          "phase": "decode",
+          "position_after_prefill": 3,
+          "triton_vs_torch": {
+            "max_abs": 0.1875,
+            "relative_l2": 0.009209142997860909,
+            "same_elements": false,
+            "reference_top1": 197,
+            "actual_top1": 197,
+            "reference_top1_margin": 1.25
+          },
+          "graph_vs_triton": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "same_elements": true,
+            "reference_top1": 197,
+            "actual_top1": 197,
+            "reference_top1_margin": 1.25
+          }
+        }
+      ]
+    },
+    {
+      "prompt_tokens": 272,
+      "positions": [
+        {
+          "phase": "prefill",
+          "position_after_prefill": 0,
+          "triton_vs_torch": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "same_elements": true,
+            "reference_top1": 198,
+            "actual_top1": 198,
+            "reference_top1_margin": 0.875
+          },
+          "graph_vs_triton": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "same_elements": true,
+            "reference_top1": 198,
+            "actual_top1": 198,
+            "reference_top1_margin": 0.875
+          }
+        },
+        {
+          "phase": "decode",
+          "position_after_prefill": 1,
+          "triton_vs_torch": {
+            "max_abs": 0.125,
+            "relative_l2": 0.0051993257366120815,
+            "same_elements": false,
+            "reference_top1": 197,
+            "actual_top1": 198,
+            "reference_top1_margin": 0.0
+          },
+          "graph_vs_triton": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "same_elements": true,
+            "reference_top1": 198,
+            "actual_top1": 198,
+            "reference_top1_margin": 0.0625
+          }
+        },
+        {
+          "phase": "decode",
+          "position_after_prefill": 2,
+          "triton_vs_torch": {
+            "max_abs": 0.26171875,
+            "relative_l2": 0.017088815569877625,
+            "same_elements": false,
+            "reference_top1": 197,
+            "actual_top1": 197,
+            "reference_top1_margin": 2.0
+          },
+          "graph_vs_triton": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "same_elements": true,
+            "reference_top1": 197,
+            "actual_top1": 197,
+            "reference_top1_margin": 2.0
+          }
+        },
+        {
+          "phase": "decode",
+          "position_after_prefill": 3,
+          "triton_vs_torch": {
+            "max_abs": 0.125,
+            "relative_l2": 0.005207865498960018,
+            "same_elements": false,
+            "reference_top1": 197,
+            "actual_top1": 197,
+            "reference_top1_margin": 0.125
+          },
+          "graph_vs_triton": {
+            "max_abs": 0.0,
+            "relative_l2": 0.0,
+            "same_elements": true,
+            "reference_top1": 197,
+            "actual_top1": 197,
+            "reference_top1_margin": 0.125
+          }
+        }
+      ]
+    }
+  ]
+}

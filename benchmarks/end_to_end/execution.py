@@ -56,7 +56,7 @@ def source_hash():
     return digest.hexdigest()
 
 
-def trial(engine, prompt_length, batch, output_tokens, scenario):
+def trial(engine, prompt_length, batch, output_tokens, scenario, *, include_token_ids=False):
     runtime = engine.core.executor.runtime
     before = engine.metrics
     ids, arrivals, first, last, completed, intervals = [], {}, {}, {}, {}, {}
@@ -120,6 +120,8 @@ def trial(engine, prompt_length, batch, output_tokens, scenario):
         "retained_results": metrics["retained_results"],
         "graph_batches": sorted(runtime._graphs),
     }
+    if include_token_ids:
+        record["output_token_ids"] = [list(output.token_ids) for output in outputs]
     for rid in ids:
         engine.release(rid)
     return record

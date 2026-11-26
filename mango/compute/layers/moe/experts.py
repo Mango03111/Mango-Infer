@@ -122,3 +122,21 @@ def apply_swiglu_experts(
         expert_output = F.linear(activated, down_weight[expert_id])
         output.index_copy_(0, rows, expert_output)
     return output
+
+
+@torch.library.custom_op("mango::local_swiglu_experts", mutates_args=())
+def local_swiglu_experts(
+    hidden_states: torch.Tensor,
+    expert_ids: torch.Tensor,
+    gate_up_weight: torch.Tensor,
+    down_weight: torch.Tensor,
+    num_experts: int,
+) -> torch.Tensor:
+    """Keep eager, data-dependent execution opaque within compiled inference."""
+    return apply_swiglu_experts(hidden_states, expert_ids, gate_up_weight, down_weight, num_experts)
+
+
+@local_swiglu_experts.register_fake
+def _local_swiglu_experts_fake(hidden_states, expert_ids, gate_up_weight, down_weight, num_experts):
+    # Expert selection is data-dependent, but the output shape is fixed.
+    return torch.empty_like(hidden_states)
