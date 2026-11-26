@@ -1,3 +1,4 @@
+import pytest
 import torch
 from transformers import Qwen3MoeConfig, Qwen3MoeForCausalLM
 
@@ -80,3 +81,52 @@ def test_native_moe_generation_matches_transformers():
     assert request.finish_reason == "length"
     assert runtime.pool.manager.free_blocks == 16
     runtime.close()
+
+
+@pytest.mark.parametrize("backend, error", [
+    ("auto", "Triton MoE Decode requires float16 or bfloat16"),
+    ("torch", "MoE CUDA Graph requires the Triton MoE Decode backend"),
+])
+def test_invalid_moe_graph_backend_fails_before_loading_weights(monkeypatch, backend, error):
+    runner = make_moe_runner()
+    runner.model = None
+
+    def unexpected_load():
+        pytest.fail("unsupported CUDA Graph configuration attempted to load weights")
+
+    monkeypatch.setattr(runner, "load", unexpected_load)
+    with pytest.raises(ValueError, match=error):
+        SingleGPURuntime(runner, RuntimeConfig(
+            attention_backend="flash", cuda_graph=True, moe_decode_backend=backend,
+        ))
+
+
+def test_native_moe_prefill_traces_as_a_full_graph(monkeypatch):
+    runner = make_moe_runner()
+    config = RuntimeConfig(context_length=64, block_size=4, num_blocks=16, token_budget=8)
+    eager = SingleGPURuntime(runner, config)
+    compiled = SingleGPURuntime(runner, config)
+    # Exercise Dynamo on CPU. The complete FlashAttention/Inductor path is covered
+    # by the opt-in checkpoint benchmark on CUDA.
+    monkeypatch.setattr(
+        compiled,
+        "prefill_forward",
+        torch.compile(
+            compiled.model,
+            backend="eager",
+            dynamic=True,
+            fullgraph=True,
+        ),
+    )
+    try:
+        ids = [1, 4, 8]
+        expected = eager.add_request(ids, max_new_tokens=3, ignore_eos=True)
+        actual = compiled.add_request(ids, max_new_tokens=3, ignore_eos=True)
+        eager.run()
+        compiled.run()
+        assert actual.generated_ids == expected.generated_ids
+        assert len(actual.generated_ids) == 3
+        assert compiled.pool.manager.free_blocks == config.num_blocks
+    finally:
+        eager.close()
+        compiled.close()

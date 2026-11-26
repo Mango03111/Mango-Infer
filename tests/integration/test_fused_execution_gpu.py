@@ -1,6 +1,7 @@
 """Numerics and state invalidation for the optional GPU execution optimizations."""
 
 import os
+from dataclasses import replace
 
 import pytest
 import torch
@@ -108,10 +109,16 @@ def test_metadata_reuse_invalidates_on_membership_growth_and_retirement(
         runtime.forget(one.request_id)
         again = runtime.add_request([11, 13, 17], max_new_tokens=4, request_id=one.request_id)
         runtime.run()
-        expected_again = runner.generate(
-            torch.tensor([[11, 13, 17]], device=runner.device), max_new_tokens=4
+        # Isolate state reuse by comparing against a fresh runtime with the same operators.
+        reference = SingleGPUWorker.from_runner(
+            runner, replace(runtime.config, cuda_graph=False, async_decode=False)
         )
-        assert tuple(again.generated_ids) == expected_again
+        try:
+            fresh = reference.runtime.add_request([11, 13, 17], max_new_tokens=4)
+            reference.runtime.run()
+            assert again.generated_ids == fresh.generated_ids
+        finally:
+            reference.close()
     finally:
         worker.close()
     assert runtime.pool.manager.free_blocks == 16

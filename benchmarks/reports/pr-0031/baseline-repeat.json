@@ -1,0 +1,1542 @@
+{
+  "model": "Qwen3-30B-A3B",
+  "model_config_sha256": "2850ddb3bf7aecad20b611e2d44f3077fc8193f4827c93beddd4c02ad63c2297",
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "compute_capability": [
+    8,
+    0
+  ],
+  "cuda": "13.0",
+  "python": "3.12.16",
+  "packages": {
+    "torch": "2.13.0+cu130",
+    "transformers": "5.22.1",
+    "triton": "3.7.1"
+  },
+  "torch_num_threads": 4,
+  "source_sha256": "b92d53d00538a61422d53e078252df33d41cef04822d5b40cd6081e6d7421903",
+  "load_seconds": 45.20114065398229,
+  "load_peak_allocated_bytes": 61065319424,
+  "load_resident_allocated_bytes": 61065319424,
+  "warmup": 0,
+  "repeats": 5,
+  "output_tokens": 4,
+  "modes": {
+    "eager": {
+      "status": "ok",
+      "reference": null,
+      "config": {
+        "context_length": 512,
+        "block_size": 256,
+        "num_blocks": 16,
+        "max_batch_size": 1,
+        "token_budget": 256,
+        "attention_backend": "sdpa",
+        "fast_ops": false,
+        "gpu_metadata": true,
+        "fused_norm_rope": true,
+        "fused_add_norm": true,
+        "compile_prefill": false,
+        "cuda_graph": false,
+        "async_decode": false,
+        "max_completed_requests": 128,
+        "prefix_backend": "none",
+        "gpu_memory_utilization": 0.9,
+        "memory_reserve_mb": 512,
+        "kv_policy": "reserved",
+        "capacity_action": "preempt",
+        "max_wait_seconds": null,
+        "request_timeout_seconds": null
+      },
+      "workloads": [
+        {
+          "prompt_tokens": 32,
+          "batch": 1,
+          "scenario": "single",
+          "repeat_match": true,
+          "first": {
+            "elapsed_s": 1.5639451409806497,
+            "generated_tokens": 4,
+            "throughput_tok_s": 2.557634468873925,
+            "ttft_ms": [
+              1102.2379510104656
+            ],
+            "latency_ms": [
+              1563.8231610064395
+            ],
+            "tpot_ms": [
+              153.86173666532463
+            ],
+            "inter_token_ms": {
+              "req-1": [
+                151.1025329818949,
+                153.11876503983513,
+                157.36391197424382
+              ]
+            },
+            "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+            "counters": {
+              "prefill_tokens": 32,
+              "decode_tokens": 3,
+              "completed_requests": 1,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "lookahead_steps": 0,
+              "compiled_prefills": 0,
+              "metadata_rebuilds": 4,
+              "gpu_metadata_updates": 0,
+              "graph_metadata_direct_replays": 0,
+              "prefix_hit_tokens": 0,
+              "saved_prefill_tokens": 0,
+              "preemptions": 0
+            },
+            "gauges": {
+              "worker_requests": 0,
+              "unfinished_requests": 0,
+              "runtime_retained_results": 0,
+              "kv_reserved_blocks": 0,
+              "kv_free_blocks": 16,
+              "prefix_evictable_blocks": 0
+            },
+            "peak_allocated_bytes": 62491107328,
+            "resident_allocated_bytes": 62483387392,
+            "retained_results": 1,
+            "graph_batches": [],
+            "output_token_ids": [
+              [
+                288,
+                304,
+                279,
+                198
+              ]
+            ]
+          },
+          "repeats": [
+            {
+              "elapsed_s": 1.0162023750017397,
+              "generated_tokens": 4,
+              "throughput_tok_s": 3.9362238254886504,
+              "ttft_ms": [
+                566.4437900413759
+              ],
+              "latency_ms": [
+                1016.1752229905687
+              ],
+              "tpot_ms": [
+                149.91047764973095
+              ],
+              "inter_token_ms": {
+                "req-2": [
+                  149.27886298391968,
+                  150.9293579729274,
+                  149.52321199234575
+                ]
+              },
+              "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491107328,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  288,
+                  304,
+                  279,
+                  198
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 1.0242845219909213,
+              "generated_tokens": 4,
+              "throughput_tok_s": 3.905164936227996,
+              "ttft_ms": [
+                572.0516170258634
+              ],
+              "latency_ms": [
+                1024.2467810167
+              ],
+              "tpot_ms": [
+                150.73172133027887
+              ],
+              "inter_token_ms": {
+                "req-3": [
+                  149.62618798017502,
+                  153.30645203357562,
+                  149.26252397708595
+                ]
+              },
+              "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491107328,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  288,
+                  304,
+                  279,
+                  198
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 1.023453509027604,
+              "generated_tokens": 4,
+              "throughput_tok_s": 3.908335810778987,
+              "ttft_ms": [
+                574.1767819854431
+              ],
+              "latency_ms": [
+                1023.4091060119681
+              ],
+              "tpot_ms": [
+                149.74410800884166
+              ],
+              "inter_token_ms": {
+                "req-4": [
+                  149.54557799501345,
+                  150.79430700279772,
+                  148.89243902871385
+                ]
+              },
+              "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491107328,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  288,
+                  304,
+                  279,
+                  198
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 1.0256889369920827,
+              "generated_tokens": 4,
+              "throughput_tok_s": 3.8998178255976215,
+              "ttft_ms": [
+                564.8485380224884
+              ],
+              "latency_ms": [
+                1025.641607993748
+              ],
+              "tpot_ms": [
+                153.5976899904199
+              ],
+              "inter_token_ms": {
+                "req-5": [
+                  149.55694100353867,
+                  149.1447649896145,
+                  162.09136397810653
+                ]
+              },
+              "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491107328,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  288,
+                  304,
+                  279,
+                  198
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 1.0156433889642358,
+              "generated_tokens": 4,
+              "throughput_tok_s": 3.9383902297431814,
+              "ttft_ms": [
+                566.555536002852
+              ],
+              "latency_ms": [
+                1015.616458025761
+              ],
+              "tpot_ms": [
+                149.6869740076363
+              ],
+              "inter_token_ms": {
+                "req-6": [
+                  148.965300002601,
+                  149.09609500318766,
+                  150.99952701712027
+                ]
+              },
+              "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491107328,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  288,
+                  304,
+                  279,
+                  198
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "flash": {
+      "status": "inconsistent",
+      "reference": null,
+      "config": {
+        "context_length": 512,
+        "block_size": 256,
+        "num_blocks": 16,
+        "max_batch_size": 1,
+        "token_budget": 256,
+        "attention_backend": "flash",
+        "fast_ops": false,
+        "gpu_metadata": true,
+        "fused_norm_rope": true,
+        "fused_add_norm": true,
+        "compile_prefill": false,
+        "cuda_graph": false,
+        "async_decode": false,
+        "max_completed_requests": 128,
+        "prefix_backend": "none",
+        "gpu_memory_utilization": 0.9,
+        "memory_reserve_mb": 512,
+        "kv_policy": "reserved",
+        "capacity_action": "preempt",
+        "max_wait_seconds": null,
+        "request_timeout_seconds": null
+      },
+      "workloads": [
+        {
+          "prompt_tokens": 32,
+          "batch": 1,
+          "scenario": "single",
+          "repeat_match": false,
+          "first": {
+            "elapsed_s": 0.9906221669516526,
+            "generated_tokens": 4,
+            "throughput_tok_s": 4.037866437320719,
+            "ttft_ms": [
+              573.408740980085
+            ],
+            "latency_ms": [
+              990.5748189776205
+            ],
+            "tpot_ms": [
+              139.0553593325118
+            ],
+            "inter_token_ms": {
+              "req-1": [
+                143.07950699003413,
+                139.15775797795504,
+                134.9288130295463
+              ]
+            },
+            "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+            "counters": {
+              "prefill_tokens": 32,
+              "decode_tokens": 3,
+              "completed_requests": 1,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "lookahead_steps": 0,
+              "compiled_prefills": 0,
+              "metadata_rebuilds": 4,
+              "gpu_metadata_updates": 0,
+              "graph_metadata_direct_replays": 0,
+              "prefix_hit_tokens": 0,
+              "saved_prefill_tokens": 0,
+              "preemptions": 0
+            },
+            "gauges": {
+              "worker_requests": 0,
+              "unfinished_requests": 0,
+              "runtime_retained_results": 0,
+              "kv_reserved_blocks": 0,
+              "kv_free_blocks": 16,
+              "prefix_evictable_blocks": 0
+            },
+            "peak_allocated_bytes": 62491107328,
+            "resident_allocated_bytes": 62483387392,
+            "retained_results": 1,
+            "graph_batches": [],
+            "output_token_ids": [
+              [
+                288,
+                304,
+                279,
+                198
+              ]
+            ]
+          },
+          "repeats": [
+            {
+              "elapsed_s": 0.9653006260050461,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.143786808213559,
+              "ttft_ms": [
+                558.6729310452938
+              ],
+              "latency_ms": [
+                965.2733650291339
+              ],
+              "tpot_ms": [
+                135.53347799461335
+              ],
+              "inter_token_ms": {
+                "req-2": [
+                  134.93156898766756,
+                  136.82805700227618,
+                  134.8408079938963
+                ]
+              },
+              "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491107328,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  288,
+                  304,
+                  279,
+                  198
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.9668559830170125,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.137120802126347,
+              "ttft_ms": [
+                557.988649001345
+              ],
+              "latency_ms": [
+                966.8235720018856
+              ],
+              "tpot_ms": [
+                136.27830766684687
+              ],
+              "inter_token_ms": {
+                "req-3": [
+                  135.01215196447447,
+                  134.89286799449474,
+                  138.92990304157138
+                ]
+              },
+              "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491107328,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  288,
+                  304,
+                  279,
+                  198
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.9712850459618494,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.118255517914268,
+              "ttft_ms": [
+                558.9859620085917
+              ],
+              "latency_ms": [
+                971.2110069813207
+              ],
+              "tpot_ms": [
+                137.40834832424298
+              ],
+              "inter_token_ms": {
+                "req-4": [
+                  140.38394001545385,
+                  136.3395109656267,
+                  135.5015939916484
+                ]
+              },
+              "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491107328,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  288,
+                  304,
+                  279,
+                  198
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.9695624759769998,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.125572203038609,
+              "ttft_ms": [
+                562.5576379825361
+              ],
+              "latency_ms": [
+                969.5337319863029
+              ],
+              "tpot_ms": [
+                135.6586980012556
+              ],
+              "inter_token_ms": {
+                "req-5": [
+                  135.68951899651438,
+                  135.71647001663223,
+                  135.57010499062017
+                ]
+              },
+              "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491107328,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  288,
+                  304,
+                  279,
+                  198
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.9697216160129756,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.124895159546982,
+              "ttft_ms": [
+                563.1486859638244
+              ],
+              "latency_ms": [
+                969.6939939749427
+              ],
+              "tpot_ms": [
+                135.51510267037278
+              ],
+              "inter_token_ms": {
+                "req-6": [
+                  135.5005549849011,
+                  135.41873102076352,
+                  135.6260220054537
+                ]
+              },
+              "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491107328,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  198,
+                  334,
+                  351,
+                  368
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "fast": {
+      "status": "ok",
+      "reference": null,
+      "config": {
+        "context_length": 512,
+        "block_size": 256,
+        "num_blocks": 16,
+        "max_batch_size": 1,
+        "token_budget": 256,
+        "attention_backend": "flash",
+        "fast_ops": true,
+        "gpu_metadata": true,
+        "fused_norm_rope": true,
+        "fused_add_norm": true,
+        "compile_prefill": false,
+        "cuda_graph": false,
+        "async_decode": false,
+        "max_completed_requests": 128,
+        "prefix_backend": "none",
+        "gpu_memory_utilization": 0.9,
+        "memory_reserve_mb": 512,
+        "kv_policy": "reserved",
+        "capacity_action": "preempt",
+        "max_wait_seconds": null,
+        "request_timeout_seconds": null
+      },
+      "workloads": [
+        {
+          "prompt_tokens": 32,
+          "batch": 1,
+          "scenario": "single",
+          "repeat_match": true,
+          "first": {
+            "elapsed_s": 1.6419745230232365,
+            "generated_tokens": 4,
+            "throughput_tok_s": 2.4360913911350583,
+            "ttft_ms": [
+              1288.3876139530912
+            ],
+            "latency_ms": [
+              1641.9397270074114
+            ],
+            "tpot_ms": [
+              117.85070435144007
+            ],
+            "inter_token_ms": {
+              "req-1": [
+                119.1648340318352,
+                117.2622439917177,
+                117.12503503076732
+              ]
+            },
+            "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+            "counters": {
+              "prefill_tokens": 32,
+              "decode_tokens": 3,
+              "completed_requests": 1,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "lookahead_steps": 0,
+              "compiled_prefills": 0,
+              "metadata_rebuilds": 4,
+              "gpu_metadata_updates": 0,
+              "graph_metadata_direct_replays": 0,
+              "prefix_hit_tokens": 0,
+              "saved_prefill_tokens": 0,
+              "preemptions": 0
+            },
+            "gauges": {
+              "worker_requests": 0,
+              "unfinished_requests": 0,
+              "runtime_retained_results": 0,
+              "kv_reserved_blocks": 0,
+              "kv_free_blocks": 16,
+              "prefix_evictable_blocks": 0
+            },
+            "peak_allocated_bytes": 62491099136,
+            "resident_allocated_bytes": 62483387392,
+            "retained_results": 1,
+            "graph_batches": [],
+            "output_token_ids": [
+              [
+                198,
+                334,
+                351,
+                368
+              ]
+            ]
+          },
+          "repeats": [
+            {
+              "elapsed_s": 0.9025439500110224,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.431917138163908,
+              "ttft_ms": [
+                546.179361990653
+              ],
+              "latency_ms": [
+                902.5092950323597
+              ],
+              "tpot_ms": [
+                118.77664434723556
+              ],
+              "inter_token_ms": {
+                "req-2": [
+                  121.88129604328424,
+                  117.28422698797658,
+                  117.16441001044586
+                ]
+              },
+              "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491099136,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  198,
+                  334,
+                  351,
+                  368
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.8914752429700457,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.486944569176783,
+              "ttft_ms": [
+                538.2964750169776
+              ],
+              "latency_ms": [
+                891.4536220254377
+              ],
+              "tpot_ms": [
+                117.71904900282
+              ],
+              "inter_token_ms": {
+                "req-3": [
+                  117.06492502707988,
+                  118.98371495772153,
+                  117.1085070236586
+                ]
+              },
+              "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491099136,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  198,
+                  334,
+                  351,
+                  368
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.8967108929646201,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.460746525310494,
+              "ttft_ms": [
+                539.4064480205998
+              ],
+              "latency_ms": [
+                896.6770190163516
+              ],
+              "tpot_ms": [
+                119.09019033191726
+              ],
+              "inter_token_ms": {
+                "req-4": [
+                  119.17271197307855,
+                  119.03626599814743,
+                  119.06159302452579
+                ]
+              },
+              "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491099136,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  198,
+                  334,
+                  351,
+                  368
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.8952980929752812,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.46778568097591,
+              "ttft_ms": [
+                539.2907559871674
+              ],
+              "latency_ms": [
+                895.2592000132427
+              ],
+              "tpot_ms": [
+                118.65614800869177
+              ],
+              "inter_token_ms": {
+                "req-5": [
+                  117.01295903185382,
+                  117.81893600709736,
+                  121.13654898712412
+                ]
+              },
+              "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491099136,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  198,
+                  334,
+                  351,
+                  368
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.8896371110458858,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.496215311091814,
+              "ttft_ms": [
+                538.2122020237148
+              ],
+              "latency_ms": [
+                889.6157899871469
+              ],
+              "tpot_ms": [
+                117.13452932114403
+              ],
+              "inter_token_ms": {
+                "req-6": [
+                  117.1226860024035,
+                  117.27587599307299,
+                  117.00502596795559
+                ]
+              },
+              "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 0,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491099136,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  198,
+                  334,
+                  351,
+                  368
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "async": {
+      "status": "inconsistent",
+      "reference": null,
+      "config": {
+        "context_length": 512,
+        "block_size": 256,
+        "num_blocks": 16,
+        "max_batch_size": 1,
+        "token_budget": 256,
+        "attention_backend": "flash",
+        "fast_ops": true,
+        "gpu_metadata": true,
+        "fused_norm_rope": true,
+        "fused_add_norm": true,
+        "compile_prefill": false,
+        "cuda_graph": false,
+        "async_decode": true,
+        "max_completed_requests": 128,
+        "prefix_backend": "none",
+        "gpu_memory_utilization": 0.9,
+        "memory_reserve_mb": 512,
+        "kv_policy": "reserved",
+        "capacity_action": "preempt",
+        "max_wait_seconds": null,
+        "request_timeout_seconds": null
+      },
+      "workloads": [
+        {
+          "prompt_tokens": 32,
+          "batch": 1,
+          "scenario": "single",
+          "repeat_match": false,
+          "first": {
+            "elapsed_s": 0.8957696419674903,
+            "generated_tokens": 4,
+            "throughput_tok_s": 4.465433759525833,
+            "ttft_ms": [
+              537.8853339934722
+            ],
+            "latency_ms": [
+              895.7415389595553
+            ],
+            "tpot_ms": [
+              119.28540165536106
+            ],
+            "inter_token_ms": {
+              "req-1": [
+                234.29803701583296,
+                123.29693598439917,
+                0.2612319658510387
+              ]
+            },
+            "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+            "counters": {
+              "prefill_tokens": 32,
+              "decode_tokens": 3,
+              "completed_requests": 1,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "lookahead_steps": 2,
+              "compiled_prefills": 0,
+              "metadata_rebuilds": 4,
+              "gpu_metadata_updates": 0,
+              "graph_metadata_direct_replays": 0,
+              "prefix_hit_tokens": 0,
+              "saved_prefill_tokens": 0,
+              "preemptions": 0
+            },
+            "gauges": {
+              "worker_requests": 0,
+              "unfinished_requests": 0,
+              "runtime_retained_results": 0,
+              "kv_reserved_blocks": 0,
+              "kv_free_blocks": 16,
+              "prefix_evictable_blocks": 0
+            },
+            "peak_allocated_bytes": 62491099136,
+            "resident_allocated_bytes": 62483387392,
+            "retained_results": 1,
+            "graph_batches": [],
+            "output_token_ids": [
+              [
+                198,
+                334,
+                351,
+                368
+              ]
+            ]
+          },
+          "repeats": [
+            {
+              "elapsed_s": 0.8929788589593954,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.479389360528953,
+              "ttft_ms": [
+                540.9511579782702
+              ],
+              "latency_ms": [
+                892.9292259854265
+              ],
+              "tpot_ms": [
+                117.32602266905208
+              ],
+              "inter_token_ms": {
+                "req-2": [
+                  234.82393904123455,
+                  116.88782798592001,
+                  0.266300980001688
+                ]
+              },
+              "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 2,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491099136,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  198,
+                  334,
+                  351,
+                  368
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.8907332119997591,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.490682446902049,
+              "ttft_ms": [
+                539.868246007245
+              ],
+              "latency_ms": [
+                890.711241052486
+              ],
+              "tpot_ms": [
+                116.94766501508032
+              ],
+              "inter_token_ms": {
+                "req-3": [
+                  233.7935520336032,
+                  116.79869098588824,
+                  0.25075202574953437
+                ]
+              },
+              "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 2,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491099136,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  198,
+                  334,
+                  351,
+                  368
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.8929961890098639,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.479302430657761,
+              "ttft_ms": [
+                541.6295360191725
+              ],
+              "latency_ms": [
+                892.9717830033042
+              ],
+              "tpot_ms": [
+                117.11408232804388
+              ],
+              "inter_token_ms": {
+                "req-4": [
+                  234.17082300875336,
+                  116.91794701619074,
+                  0.25347695918753743
+                ]
+              },
+              "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 2,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491099136,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  198,
+                  334,
+                  351,
+                  368
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.8917248350335285,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.485688682035644,
+              "ttft_ms": [
+                540.6052739708684
+              ],
+              "latency_ms": [
+                891.7023430112749
+              ],
+              "tpot_ms": [
+                117.03235634680216
+              ],
+              "inter_token_ms": {
+                "req-5": [
+                  233.77397801959887,
+                  117.0616089948453,
+                  0.26148202596232295
+                ]
+              },
+              "output_sha256": "86fa7a24d20c02daa7f30ab83ea2744ccb0cfc12ee48e60a82d9db83d7bf800e",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 2,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491099136,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  198,
+                  334,
+                  351,
+                  368
+                ]
+              ]
+            },
+            {
+              "elapsed_s": 0.8929611099883914,
+              "generated_tokens": 4,
+              "throughput_tok_s": 4.479478395259566,
+              "ttft_ms": [
+                538.6706190183759
+              ],
+              "latency_ms": [
+                892.9349610116333
+              ],
+              "tpot_ms": [
+                118.08811399775247
+              ],
+              "inter_token_ms": {
+                "req-6": [
+                  237.23365098703653,
+                  116.75575299886987,
+                  0.27493800735101104
+                ]
+              },
+              "output_sha256": "775bd26fb70e56396e8a07728633e192a3ffe7418a0078de3bae5be651ef11d1",
+              "counters": {
+                "prefill_tokens": 32,
+                "decode_tokens": 3,
+                "completed_requests": 1,
+                "graph_captures": 0,
+                "graph_replays": 0,
+                "lookahead_steps": 2,
+                "compiled_prefills": 0,
+                "metadata_rebuilds": 4,
+                "gpu_metadata_updates": 0,
+                "graph_metadata_direct_replays": 0,
+                "prefix_hit_tokens": 0,
+                "saved_prefill_tokens": 0,
+                "preemptions": 0
+              },
+              "gauges": {
+                "worker_requests": 0,
+                "unfinished_requests": 0,
+                "runtime_retained_results": 0,
+                "kv_reserved_blocks": 0,
+                "kv_free_blocks": 16,
+                "prefix_evictable_blocks": 0
+              },
+              "peak_allocated_bytes": 62491099136,
+              "resident_allocated_bytes": 62483387392,
+              "retained_results": 1,
+              "graph_batches": [],
+              "output_token_ids": [
+                [
+                  288,
+                  304,
+                  279,
+                  198
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -16,17 +16,20 @@ from mango.compute.layers.moe import (
     dispatch_tokens,
     route_experts,
 )
+from mango.compute.layers.moe.experts import local_swiglu_experts
 from mango.compute.native_attention import fast_activation, fast_norm, paged_attention
 from mango.distributed.communication import Communicator
 from mango.distributed.pp import PipelineCommunicator
 from mango.distributed.pp.stage import PipelineStage
 from mango.quantization import apply_linear, is_fp8_linear
 
+MOE_TRITON_DECODE_MAX_BATCH = 4
+
 
 class NativeQwen3(nn.Module):
     def __init__(
         self, reference: nn.Module, pool, *, backend: str, fast_ops: bool, context_length: int,
-        pipeline_stage: PipelineStage | None = None,
+        pipeline_stage: PipelineStage | None = None, moe_decode_backend: str = "torch",
     ) -> None:
         super().__init__()
         cfg = reference.config
@@ -46,6 +49,11 @@ class NativeQwen3(nn.Module):
         self.pipeline_stage = pipeline_stage
         self._pipeline = PipelineCommunicator(pipeline_stage.state) if pipeline_stage else None
         self.fast_ops = fast_ops
+        self._decode_experts = None
+        if moe_decode_backend == "triton":
+            from mango.compute.layers.moe.triton_decode import decode_experts
+
+            self._decode_experts = decode_experts
         self.fused_norm_rope = fast_ops
         self.fused_add_norm = fast_ops
         # Register optional custom ops before torch.compile traces forward.
@@ -256,13 +264,20 @@ class NativeQwen3(nn.Module):
                     renormalize=bool(moe.gate.norm_topk_prob),
                 )
                 packed, plan = dispatch_tokens(h, routing.expert_ids, routing.weights)
-                expert_output = apply_swiglu_experts(
-                    packed,
-                    plan.expert_ids,
-                    moe.experts.gate_up_proj,
-                    moe.experts.down_proj,
-                    int(moe.experts.num_experts),
-                )
+                up, down = moe.experts.gate_up_proj, moe.experts.down_proj
+                if (
+                    not prefill and self._decode_experts is not None
+                    and h.shape[0] <= MOE_TRITON_DECODE_MAX_BATCH
+                ):
+                    expert_output = self._decode_experts(packed, plan.expert_ids, up, down)
+                else:
+                    experts = (
+                        local_swiglu_experts if torch.compiler.is_compiling()
+                        else apply_swiglu_experts
+                    )
+                    expert_output = experts(
+                        packed, plan.expert_ids, up, down, int(moe.experts.num_experts)
+                    )
                 h = combine_tokens(expert_output, plan)
             else:
                 gate_up_layers = self.gate_up_layers[i]

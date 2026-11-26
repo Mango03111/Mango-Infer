@@ -14,6 +14,7 @@ class DispatchPlan:
     token_rows: torch.Tensor
     expert_ids: torch.Tensor
     weights: torch.Tensor
+    restore_order: torch.Tensor
     num_tokens: int
     top_k: int
 
@@ -37,12 +38,15 @@ def dispatch_tokens(
     flat_weights = weights.reshape(-1)
     token_rows = torch.arange(tokens, device=hidden_states.device).repeat_interleave(top_k)
     order = torch.argsort(flat_experts, stable=True)
+    packed_positions = torch.arange(order.numel(), device=order.device)
+    restore_order = torch.empty_like(order).scatter_(0, order, packed_positions)
     packed_rows = token_rows.index_select(0, order)
     packed = hidden_states.index_select(0, packed_rows)
     plan = DispatchPlan(
         token_rows=packed_rows,
         expert_ids=flat_experts.index_select(0, order),
         weights=flat_weights.index_select(0, order),
+        restore_order=restore_order,
         num_tokens=tokens,
         top_k=top_k,
     )
@@ -57,15 +61,28 @@ def combine_tokens(expert_outputs: torch.Tensor, plan: DispatchPlan) -> torch.Te
     if expert_outputs.shape[0] != plan.token_rows.numel():
         raise ValueError("expert output count does not match dispatch plan")
 
-    output = torch.zeros(
-        plan.num_tokens,
-        expert_outputs.shape[-1],
-        dtype=torch.float32,
-        device=expert_outputs.device,
-    )
-    output.index_add_(
-        0,
-        plan.token_rows,
-        expert_outputs.float() * plan.weights.float().unsqueeze(-1),
-    )
+    combine = _compiled_combine if torch.compiler.is_compiling() else _weighted_sum
+    return combine(expert_outputs, plan.weights, plan.restore_order, plan.top_k)
+
+
+def _weighted_sum(expert_outputs, weights, restore_order, top_k):
+    weighted = expert_outputs.float() * weights.float().unsqueeze(-1)
+    # Restore each token's original top-k order before reducing. CUDA index_add
+    # can accumulate the same token's expert contributions in varying order.
+    output = weighted.index_select(0, restore_order).reshape(
+        expert_outputs.shape[0] // top_k, top_k, expert_outputs.shape[-1]
+    ).sum(dim=1)
     return output.to(expert_outputs.dtype)
+
+
+@torch.library.custom_op("mango::moe_combine", mutates_args=())
+def _compiled_combine(
+    outputs: torch.Tensor, weights: torch.Tensor, restore_order: torch.Tensor, top_k: int,
+) -> torch.Tensor:
+    # Use the same FP32 reduction as the eager path before rounding to BF16.
+    return _weighted_sum(outputs, weights, restore_order, top_k)
+
+
+@_compiled_combine.register_fake
+def _compiled_combine_fake(outputs, weights, restore_order, top_k):
+    return outputs.new_empty((outputs.shape[0] // top_k, outputs.shape[1]))

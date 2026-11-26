@@ -1,0 +1,59 @@
+{
+  "native": [
+    {
+      "stream": false,
+      "chunks": 1,
+      "token_ids": [
+        151667,
+        198,
+        99692,
+        3837,
+        20002,
+        28291,
+        36407,
+        2073
+      ],
+      "seconds": 2.552102832007222
+    },
+    {
+      "stream": true,
+      "chunks": 8,
+      "token_ids": [
+        151667,
+        198,
+        99692,
+        3837,
+        20002,
+        28291,
+        36407,
+        2073
+      ],
+      "seconds": 2.562687753001228
+    }
+  ],
+  "chat": {
+    "message": {
+      "role": "assistant",
+      "content": "太阳系是由太阳及其围绕其运行的行星、卫星、小行星、"
+    },
+    "usage": {
+      "prompt_tokens": 18,
+      "completion_tokens": 16,
+      "total_tokens": 34
+    },
+    "finish_reason": "length"
+  },
+  "metrics": {
+    "worker_requests": 0,
+    "unfinished_requests": 0,
+    "kv_free_blocks": 8,
+    "kv_total_blocks": 8,
+    "kv_reserved_blocks": 0,
+    "completed_requests": 3,
+    "failed_requests": 0,
+    "graph_captures": 2,
+    "graph_replays": 23,
+    "gpu_metadata_updates": 19,
+    "lookahead_steps": 19
+  }
+}
