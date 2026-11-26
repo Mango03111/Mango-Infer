@@ -6,6 +6,7 @@ import math
 import time
 from collections import OrderedDict, deque
 from dataclasses import dataclass, field, replace
+from functools import partial
 from importlib.util import find_spec
 from itertools import count as request_counter
 from uuid import uuid4
@@ -79,6 +80,8 @@ class RuntimeConfig:
             raise ValueError("attention_backend must be sdpa or flash")
         if self.moe_decode_backend not in {"auto", "torch", "triton"}:
             raise ValueError("moe_decode_backend must be auto, torch or triton")
+        if self.compile_prefill and self.attention_backend != "flash":
+            raise ValueError("compiled prefill requires paged FlashAttention")
         if self.cuda_graph and self.attention_backend != "flash":
             raise ValueError("CUDA Graph requires paged FlashAttention")
         if self.attention_backend == "flash" and self.block_size % 256:
@@ -254,10 +257,13 @@ class SingleGPURuntime:
         self.model.fused_add_norm = config.fast_ops and config.fused_add_norm
         self.prefill_forward = self.model
         if config.compile_prefill:
-            if config.attention_backend != "flash":
-                raise ValueError("compiled prefill requires paged FlashAttention")
-            self.prefill_forward = torch.compile(
-                self.model, dynamic=True, fullgraph=True, options={"triton.cudagraphs": False}
+            pipeline_parallel = pipeline_stage is not None and pipeline_stage.state.pp_size > 1
+            target = self.model.forward_stage if pipeline_parallel else self.model
+            compiled = torch.compile(
+                target, dynamic=True, fullgraph=True, options={"triton.cudagraphs": False},
+            )
+            self.prefill_forward = (
+                partial(self.model, stage_forward=compiled) if pipeline_parallel else compiled
             )
         self.requests: dict[str, RuntimeRequest] = {}
         self._completed: OrderedDict[str, RuntimeRequest] = OrderedDict()
