@@ -12,6 +12,7 @@ from itertools import count as request_counter
 from uuid import uuid4
 
 import torch
+import torch.distributed as dist
 
 from mango.compute.model_runner import ModelRunner
 from mango.compute.native_model import MOE_TRITON_DECODE_MAX_BATCH, NativeQwen3
@@ -24,6 +25,7 @@ from mango.control.plan import (
 )
 from mango.control.scheduler import Scheduler
 from mango.control.validation import validate_plan
+from mango.distributed.communication import Communicator
 from mango.distributed.pp import PipelineStage
 from mango.kv import KVLayout, PagedKVCache
 from mango.kv.capacity import KVCapacityError, estimate_capacity, validate_capacity_options
@@ -197,13 +199,6 @@ class SingleGPURuntime:
             torch.float16, torch.bfloat16,
         ):
             raise ValueError("Triton MoE Decode requires float16 or bfloat16")
-        layout = KVLayout(
-            runner.config.num_hidden_layers,
-            runner.config.num_key_value_heads,
-            runner.config.head_dim,
-            config.block_size,
-            str(next(runner.model.parameters()).dtype).removeprefix("torch."),
-        )
         pipeline_stage = None
         if runner.parallel_state is not None:
             pipeline_stage = PipelineStage.for_model(
@@ -217,6 +212,15 @@ class SingleGPURuntime:
             context_length=config.context_length,
             pipeline_stage=pipeline_stage,
             moe_decode_backend=self.moe_decode_backend,
+        )
+        dtype = self.model.weight_dtype
+        local_shard = self.model.weight_shard is not None
+        layout = KVLayout(
+            self.model.layer_stop - self.model.layer_start if local_shard else runner.config.num_hidden_layers,
+            self.model.kv_heads,
+            runner.config.head_dim,
+            config.block_size,
+            str(dtype).removeprefix("torch."),
         )
         model_bytes = sum(p.numel() * p.element_size() for p in self.model.parameters())
         if config.num_blocks is None and self.device.type != "cuda":
@@ -235,21 +239,40 @@ class SingleGPURuntime:
         reserve = int(config.memory_reserve_mb * 1024**2)
         if config.cuda_graph:
             reserve += 256 * 1024**2
-        self.capacity = estimate_capacity(
-            bytes_per_block=layout.bytes_per_block,
-            num_blocks=config.num_blocks,
-            utilization=config.gpu_memory_utilization,
-            reserve_bytes=reserve,
-            model_bytes=model_bytes,
-            **memory,
-        )
+        try:
+            self.capacity = estimate_capacity(
+                bytes_per_block=layout.bytes_per_block,
+                num_blocks=config.num_blocks,
+                utilization=config.gpu_memory_utilization,
+                reserve_bytes=reserve,
+                model_bytes=model_bytes,
+                **memory,
+            )
+        except MemoryError:
+            if not local_shard:
+                raise
+            self.capacity = None
+        if local_shard and config.num_blocks is None:
+            state = self.model.weight_shard
+            blocks = torch.tensor(
+                self.capacity.num_blocks if self.capacity is not None else 0, device=self.device
+            )
+            comm = Communicator(state)
+            if state.tp_size > 1:
+                comm.all_reduce(blocks, op=dist.ReduceOp.MIN, group=state.tensor_group)
+            if state.pp_size > 1:
+                comm.all_reduce(blocks, op=dist.ReduceOp.MIN, group=state.pipeline_group)
+            common_blocks = blocks.item()
+            if common_blocks < 1:
+                raise MemoryError("at least one model rank cannot allocate a KV block")
+            self.capacity = replace(self.capacity, num_blocks=common_blocks)
         config = replace(config, num_blocks=self.capacity.num_blocks)
         self.config = config
         self.pool = PagedKVCache(
             layout,
             config.num_blocks,
             device=self.device,
-            dtype=next(runner.model.parameters()).dtype,
+            dtype=dtype,
             prefix_backend=config.prefix_backend,
         )
         self.model.pool = self.pool
@@ -640,7 +663,21 @@ class SingleGPURuntime:
         return tensors, max(counts), max(lengths)
 
     def _sample(self, logits, seqs):
-        return sample_batch(logits, seqs)
+        state = self.model.weight_shard
+        if state is None:
+            return sample_batch(logits, seqs)
+        last_stage = state.pipeline_rank == state.pp_size - 1
+        if last_stage and state.tensor_rank == 0:
+            tokens = sample_batch(logits, seqs)
+        else:
+            tokens = torch.empty(len(seqs), dtype=torch.long, device=self.device)
+        comm = Communicator(state)
+        if last_stage and state.tp_size > 1:
+            comm.broadcast(tokens, src=state.rank - state.tensor_rank, group=state.tensor_group)
+        if state.pp_size > 1:
+            source = state.rank + (state.pp_size - 1 - state.pipeline_rank) * state.tp_size
+            comm.broadcast(tokens, src=source, group=state.pipeline_group)
+        return tokens
 
     def _decode_graph(self, tensors, max_key):
         batch = tensors[0].numel()

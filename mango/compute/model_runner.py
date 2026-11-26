@@ -27,9 +27,9 @@ class GenerationResult:
 class ModelRunner:
     """Loads a causal model and exposes inference primitives.
 
-    Dense and MoE checkpoints are loaded through Transformers. The native
-    runtime consumes the loaded Qwen3 or Qwen3-MoE decoder with its own paged
-    attention and execution loop.
+    The native runtime consumes Qwen3 and Qwen3-MoE decoders with its own
+    paged attention and execution loop. Dense TP/PP can load checkpoint shards
+    directly for the native Engine. Other loads go through Transformers.
     """
 
     def __init__(
@@ -55,16 +55,28 @@ class ModelRunner:
         *,
         device: str | torch.device | None = None,
         low_cpu_mem_usage: bool = True,
+        rank_local: bool = False,
         parallel_state: ParallelState | None = None,
     ) -> ModelRunner:
         model_config = model if isinstance(model, ModelConfig) else ModelConfig(model)
         runner = cls(model_config, device=device, parallel_state=parallel_state)
-        runner.load(low_cpu_mem_usage=low_cpu_mem_usage)
+        runner.load(low_cpu_mem_usage=low_cpu_mem_usage, rank_local=rank_local)
         return runner
 
-    def load(self, *, low_cpu_mem_usage: bool = True) -> None:
+    def load(self, *, low_cpu_mem_usage: bool = True, rank_local: bool = False) -> None:
         if self.model is not None:
             return
+        state = self.parallel_state
+        if (
+            rank_local and state is not None and (state.tp_size > 1 or state.pp_size > 1)
+            and self.config.quantization != "fp8"
+            and checkpoint_quantization(self.config.hf_config) is None
+        ):
+            from mango.models.qwen3_shards import can_load_qwen3_shard, load_qwen3_shard
+
+            if can_load_qwen3_shard(self.config, state.config):
+                self.model = load_qwen3_shard(self.config, state, self.device, self._torch_dtype())
+                return
         if self.config.is_moe:
             from mango.models import validate_qwen3_moe_checkpoint
 
@@ -120,6 +132,7 @@ class ModelRunner:
         use_cache: bool = True,
     ) -> CausalLMOutputWithPast:
         self._require_loaded()
+        self._require_reference_model()
         input_ids = input_ids.to(self.device)
         if attention_mask is not None:
             attention_mask = attention_mask.to(self.device)
@@ -143,6 +156,7 @@ class ModelRunner:
         eos_token_id: int | list[int] | None = None,
     ) -> tuple[int, ...]:
         self._require_loaded()
+        self._require_reference_model()
         if input_ids.ndim != 2 or input_ids.shape[0] != 1:
             raise ValueError("generate currently expects input_ids with shape [1, sequence]")
         if max_new_tokens <= 0:
@@ -189,6 +203,10 @@ class ModelRunner:
     def _require_loaded(self) -> None:
         if self.model is None:
             self.load()
+
+    def _require_reference_model(self) -> None:
+        if getattr(self.model, "_mango_weight_shard", None) is not None:
+            raise ValueError("rank-local Qwen3 execution requires the native Engine")
 
     def _resolve_device(self, device: str | torch.device | None) -> torch.device:
         if device is None:

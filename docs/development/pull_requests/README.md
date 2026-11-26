@@ -22,4 +22,5 @@
 | [#27](https://github.com/Mango03111/Mango-Infer/pull/27) | Fine-grained FP8 Linear backend for dense Qwen3 | One-commit implementation and RTX 4090 validation; NVFP4, MoE and distributed FP8 remain open | [Design, error analysis and benchmark](0027-fp8-quantization.md) |
 | [#31](https://github.com/Mango03111/Mango-Infer/pull/31) | A100 single-GPU Qwen3-30B-A3B BF16 validation | Merged | [MoE fixes, execution modes and benchmark](0031-a100-moe-validation.md) |
 | [#33](https://github.com/Mango03111/Mango-Infer/pull/33) | PP2 residual handoff and Decode CUDA Graph correctness | Merged | [Correctness, request lifecycle and benchmark](0033-pp2-output-correctness.md) |
-| [#34](https://github.com/Mango03111/Mango-Infer/pull/34) | Compiled Prefill with PP2 Decode CUDA Graph | Validated, awaiting review | [Execution boundary, validation and benchmark](0034-pp2-compiled-prefill.md) |
+| [#34](https://github.com/Mango03111/Mango-Infer/pull/34) | Compiled Prefill with PP2 Decode CUDA Graph | Merged | [Execution boundary, validation and benchmark](0034-pp2-compiled-prefill.md) |
+| [#35](https://github.com/Mango03111/Mango-Infer/pull/35) | Rank-local TP and PP weights and KV cache | Validated, awaiting review | [Sharding, memory and generation](0035-rank-local-sharding.md) |

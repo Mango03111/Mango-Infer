@@ -38,14 +38,13 @@ def test_pp2_fused_residual_and_request_lifecycle(tmp_path, dtype):
         for name in ("single.pt", "pp-0.pt", "pp-1.pt")
     )
     torch.testing.assert_close(first["boundary"], single["boundary"], rtol=0, atol=0)
-    for stage in (first, last):
-        for key in ("hidden", "logits"):
-            error = (stage[key].float() - single[key].float()).abs().max().item()
-            print(f"{dtype} {key} max abs error: {error:.6g}")
-            torch.testing.assert_close(stage[key], single[key], rtol=0.01, atol=0.125)
-        assert torch.equal(stage["logits"].argmax(-1), single["logits"].argmax(-1))
-        assert stage["tokens"] == single["tokens"]
-    torch.testing.assert_close(first["logits"], last["logits"], rtol=0, atol=0)
+    for key in ("hidden", "logits"):
+        error = (last[key].float() - single[key].float()).abs().max().item()
+        print(f"{dtype} {key} max abs error: {error:.6g}")
+        torch.testing.assert_close(last[key], single[key], rtol=0.01, atol=0.125)
+    assert torch.equal(last["logits"].argmax(-1), single["logits"].argmax(-1))
+    assert first["tokens"] == last["tokens"] == single["tokens"]
+    assert "logits" not in first
 
 
 @pytest.mark.skipif(
@@ -103,8 +102,9 @@ def run_worker(checkpoint: str, output_dir: Path, dtype: str) -> None:
 
         def record_logits(hidden):
             result = logits(hidden)
-            hidden_states.append(hidden.detach().cpu())
-            step_logits.append(result.detach().cpu())
+            if result is not None:
+                hidden_states.append(hidden.detach().cpu())
+                step_logits.append(result.detach().cpu())
             return result
 
         with patch.object(model, "logits", record_logits):
@@ -134,11 +134,9 @@ def run_worker(checkpoint: str, output_dir: Path, dtype: str) -> None:
             else:
                 request = finish_request(engine, prompt)
 
-        measurements.update(
-            tokens=engine.output(request).token_ids,
-            hidden=torch.cat(hidden_states),
-            logits=torch.cat(step_logits),
-        )
+        measurements["tokens"] = engine.output(request).token_ids
+        if step_logits:
+            measurements.update(hidden=torch.cat(hidden_states), logits=torch.cat(step_logits))
         engine.release(request)
         assert_clean(engine)
 

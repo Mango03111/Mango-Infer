@@ -63,15 +63,24 @@ class NativeQwen3(nn.Module):
             self._add_norm = add_norm
             self._norm_rope = norm_rope
         self.hidden_size = cfg.hidden_size
-        self.q_heads = cfg.num_attention_heads
-        self.kv_heads = cfg.num_key_value_heads
+        self.weight_shard = getattr(reference, "_mango_weight_shard", None)
+        self.weight_dtype = next(reference.parameters()).dtype
+        self._tensor_comm = (
+            Communicator(self.weight_shard) if self.weight_shard and self.weight_shard.tp_size > 1
+            else None
+        )
+        tp_size = self.weight_shard.tp_size if self.weight_shard is not None else 1
+        self.q_heads = cfg.num_attention_heads // tp_size
+        self.kv_heads = cfg.num_key_value_heads // tp_size
+        self.vocab_start = (cfg.vocab_size // tp_size) * (
+            self.weight_shard.tensor_rank if self.weight_shard is not None else 0
+        )
         self.head_dim = cfg.head_dim
         self.q_size = self.q_heads * self.head_dim
         self.kv_size = self.kv_heads * self.head_dim
         self.qkv_weights = nn.ParameterList()
         self.qkv_biases = nn.ParameterList()
         self.qkv_layers: list[tuple[nn.Module, nn.Module, nn.Module] | None] = []
-        self._parallel_state = getattr(reference, "_mango_parallel_state", None)
         self.gate_up_weights = nn.ParameterList()
         self.gate_up_layers: list[tuple[nn.Module, nn.Module] | None] = []
         self.moe_layers: list[object | None] = []
@@ -89,10 +98,11 @@ class NativeQwen3(nn.Module):
                 bias = communicator.all_gather(bias, dim=0)
             return bias
 
-        if pipeline_stage is None:
+        if pipeline_stage is None or self.weight_shard is not None:
             layer_start, layer_stop = 0, len(self.backbone.layers)
         else:
             layer_start, layer_stop = pipeline_stage.first_layer, pipeline_stage.last_layer
+        self.layer_start, self.layer_stop = layer_start, layer_stop
         for layer in self.backbone.layers[layer_start:layer_stop]:
             attn = layer.self_attn
             quantized_qkv = tuple(is_fp8_linear(proj) for proj in (attn.q_proj, attn.k_proj, attn.v_proj))
@@ -178,7 +188,7 @@ class NativeQwen3(nn.Module):
         if stage is not None and not stage.is_first:
             hidden = torch.empty(
                 (ids.shape[0], self.hidden_size),
-                dtype=self.backbone.embed_tokens.weight.dtype,
+                dtype=self.weight_dtype,
                 device=ids.device,
             )
             self._pipeline.recv_forward(hidden)
@@ -189,10 +199,11 @@ class NativeQwen3(nn.Module):
         )
         if stage is not None and stage.state.pp_size > 1:
             self._pipeline.send_forward(hidden)
-            self._pipeline.recv_backward(hidden)
-            self._pipeline.send_backward(hidden)
-            source = stage.state.rank - stage.state.pipeline_rank * stage.state.tp_size
-            Communicator(stage.state).broadcast(hidden, src=source, group=stage.state.pipeline_group)
+            if self.weight_shard is None:
+                self._pipeline.recv_backward(hidden)
+                self._pipeline.send_backward(hidden)
+                source = stage.state.rank - stage.state.pipeline_rank * stage.state.tp_size
+                Communicator(stage.state).broadcast(hidden, src=source, group=stage.state.pipeline_group)
         return hidden
 
     def forward_stage(
@@ -208,13 +219,20 @@ class NativeQwen3(nn.Module):
         max_query: int,
         max_key: int,
     ):
-        h = self.backbone.embed_tokens(ids) if hidden is None else hidden
+        if hidden is None:
+            if self._tensor_comm is None:
+                h = self.backbone.embed_tokens(ids)
+            else:
+                local_ids = ids - self.vocab_start
+                owned = (local_ids >= 0) & (local_ids < self.backbone.embed_tokens.num_embeddings)
+                h = self.backbone.embed_tokens(local_ids.masked_fill(~owned, 0))
+                h = self._tensor_comm.all_reduce(h.masked_fill(~owned[:, None], 0))
+        else:
+            h = hidden
         cosine = self.cos[positions].to(h.dtype)[:, None] if not self.fused_norm_rope else None
         sine = self.sin[positions].to(h.dtype)[:, None] if not self.fused_norm_rope else None
         residual = None
-        layer_start = self.pipeline_stage.first_layer if self.pipeline_stage else 0
-        layer_stop = self.pipeline_stage.last_layer if self.pipeline_stage else len(self.backbone.layers)
-        for i, layer in enumerate(self.backbone.layers[layer_start:layer_stop]):
+        for i, layer in enumerate(self.backbone.layers[self.layer_start:self.layer_stop]):
             if residual is None:
                 residual = h
                 h = self.norm(h, layer.input_layernorm)
@@ -272,7 +290,7 @@ class NativeQwen3(nn.Module):
                 self.backend,
                 i,
             )
-            h = apply_linear(layer.self_attn.o_proj, attended.flatten(1))
+            h = self._output_projection(layer.self_attn.o_proj, attended.flatten(1))
             if self.fused_add_norm:
                 h, residual = self._add_norm(
                     h,
@@ -319,7 +337,7 @@ class NativeQwen3(nn.Module):
                     activated = fast_activation(projected)
                 else:
                     activated = F.silu(gate) * up
-                h = apply_linear(layer.mlp.down_proj, activated)
+                h = self._output_projection(layer.mlp.down_proj, activated)
             if not self.fused_add_norm:
                 h = residual + h
         stage = self.pipeline_stage
@@ -336,5 +354,15 @@ class NativeQwen3(nn.Module):
             h = residual + h
         return h
 
+    def _output_projection(self, projection, hidden):
+        if self._tensor_comm is None:
+            return apply_linear(projection, hidden)
+        partial = F.linear(hidden, projection.weight)
+        output = self._tensor_comm.all_reduce(partial)
+        return output if projection.bias is None else output + projection.bias
+
     def logits(self, hidden):
-        return apply_linear(self.head, hidden)
+        if self.head is None:
+            return None
+        output = apply_linear(self.head, hidden)
+        return output if self._tensor_comm is None else self._tensor_comm.all_gather(output)

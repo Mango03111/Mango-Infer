@@ -1,0 +1,2983 @@
+{
+  "baseline_commit": "8b61eb9b6b6cf55322ba883731a48b5ea6291d80",
+  "gpu": "2 × NVIDIA GeForce RTX 4090",
+  "startup_layout": {
+    "before-1-2": [
+      {
+        "rank": 0,
+        "weights_bytes": 1485701120,
+        "peak_startup_bytes": 2426289152,
+        "kv_shape": [
+          28,
+          32,
+          256,
+          8,
+          128
+        ],
+        "kv_bytes_per_block": 29360128,
+        "qkv": [
+          4096,
+          1024
+        ],
+        "gate_up": [
+          6144,
+          1024
+        ]
+      },
+      {
+        "rank": 1,
+        "weights_bytes": 1485701120,
+        "peak_startup_bytes": 2426289152,
+        "kv_shape": [
+          28,
+          32,
+          256,
+          8,
+          128
+        ],
+        "kv_bytes_per_block": 29360128,
+        "qkv": [
+          4096,
+          1024
+        ],
+        "gate_up": [
+          6144,
+          1024
+        ]
+      }
+    ],
+    "before-2-1": [
+      {
+        "rank": 0,
+        "weights_bytes": 1632501760,
+        "peak_startup_bytes": 2602449920,
+        "kv_shape": [
+          28,
+          32,
+          256,
+          8,
+          128
+        ],
+        "kv_bytes_per_block": 29360128,
+        "qkv": [
+          4096,
+          1024
+        ],
+        "gate_up": [
+          6144,
+          1024
+        ]
+      },
+      {
+        "rank": 1,
+        "weights_bytes": 1632501760,
+        "peak_startup_bytes": 2602449920,
+        "kv_shape": [
+          28,
+          32,
+          256,
+          8,
+          128
+        ],
+        "kv_bytes_per_block": 29360128,
+        "qkv": [
+          4096,
+          1024
+        ],
+        "gate_up": [
+          6144,
+          1024
+        ]
+      }
+    ],
+    "before-single": [
+      {
+        "rank": 0,
+        "weights_bytes": 1779302400,
+        "peak_startup_bytes": 2719890432,
+        "kv_shape": [
+          28,
+          32,
+          256,
+          8,
+          128
+        ],
+        "kv_bytes_per_block": 29360128,
+        "qkv": [
+          4096,
+          1024
+        ],
+        "gate_up": [
+          6144,
+          1024
+        ]
+      }
+    ],
+    "after-1-2": [
+      {
+        "rank": 0,
+        "weights_bytes": 1045232640,
+        "peak_startup_bytes": 1516050432,
+        "kv_shape": [
+          14,
+          32,
+          256,
+          8,
+          128
+        ],
+        "kv_bytes_per_block": 14680064,
+        "qkv": [
+          4096,
+          1024
+        ],
+        "gate_up": [
+          6144,
+          1024
+        ]
+      },
+      {
+        "rank": 1,
+        "weights_bytes": 1045234688,
+        "peak_startup_bytes": 1516052480,
+        "kv_shape": [
+          14,
+          32,
+          256,
+          8,
+          128
+        ],
+        "kv_bytes_per_block": 14680064,
+        "qkv": [
+          4096,
+          1024
+        ],
+        "gate_up": [
+          6144,
+          1024
+        ]
+      }
+    ],
+    "after-2-1": [
+      {
+        "rank": 0,
+        "weights_bytes": 889716736,
+        "peak_startup_bytes": 1369978880,
+        "kv_shape": [
+          28,
+          32,
+          256,
+          4,
+          128
+        ],
+        "kv_bytes_per_block": 14680064,
+        "qkv": [
+          2048,
+          1024
+        ],
+        "gate_up": [
+          3072,
+          1024
+        ]
+      },
+      {
+        "rank": 1,
+        "weights_bytes": 889716736,
+        "peak_startup_bytes": 1369978880,
+        "kv_shape": [
+          28,
+          32,
+          256,
+          4,
+          128
+        ],
+        "kv_bytes_per_block": 14680064,
+        "qkv": [
+          2048,
+          1024
+        ],
+        "gate_up": [
+          3072,
+          1024
+        ]
+      }
+    ]
+  },
+  "automatic_capacity": {
+    "capacity-1-2": [
+      {
+        "rank": 0,
+        "local_blocks": 46,
+        "allocated_blocks": 37
+      },
+      {
+        "rank": 1,
+        "local_blocks": 37,
+        "allocated_blocks": 37
+      }
+    ],
+    "capacity-2-1": [
+      {
+        "rank": 0,
+        "local_blocks": 56,
+        "allocated_blocks": 47
+      },
+      {
+        "rank": 1,
+        "local_blocks": 47,
+        "allocated_blocks": 47
+      }
+    ]
+  },
+  "throughput": {
+    "1-2-combined": {
+      "model": "Qwen3-0.6B",
+      "mode": "combined",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 128,
+        "output_tokens": 32,
+        "batch_size": 1,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 16.03816780896159,
+          "generated_tokens": 32,
+          "throughput_tok_s": 1.995240377901488,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 16.03816780896159,
+              "generated_tokens": 32,
+              "throughput_tok_s": 1.995240377901488,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 16.038044274959248,
+              "generated_tokens": 32,
+              "throughput_tok_s": 1.9952557463607146,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 2,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.07766138599254191,
+          "generated_tokens": 32,
+          "throughput_tok_s": 412.04518295711426,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.07766138599254191,
+              "generated_tokens": 32,
+              "throughput_tok_s": 412.04518295711426,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.07764843199402094,
+              "generated_tokens": 32,
+              "throughput_tok_s": 412.1139239806421,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        },
+        {
+          "elapsed_s": 0.07623175496701151,
+          "generated_tokens": 32,
+          "throughput_tok_s": 419.77257396012544,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.07623001094907522,
+              "generated_tokens": 32,
+              "throughput_tok_s": 419.7821776698591,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.07623175496701151,
+              "generated_tokens": 32,
+              "throughput_tok_s": 419.77257396012544,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        },
+        {
+          "elapsed_s": 0.07420082704629749,
+          "generated_tokens": 32,
+          "throughput_tok_s": 431.26203943836975,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.07419889298034832,
+              "generated_tokens": 32,
+              "throughput_tok_s": 431.27328070076794,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.07420082704629749,
+              "generated_tokens": 32,
+              "throughput_tok_s": 431.26203943836975,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        }
+      ],
+      "median_throughput_tok_s": 419.77257396012544,
+      "min_throughput_tok_s": 412.04518295711426,
+      "max_throughput_tok_s": 431.26203943836975
+    },
+    "1-2-compile-graph": {
+      "model": "Qwen3-0.6B",
+      "mode": "compile-graph",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 128,
+        "output_tokens": 32,
+        "batch_size": 1,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 20.842113207036164,
+          "generated_tokens": 32,
+          "throughput_tok_s": 1.5353529501603995,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 20.842113207036164,
+              "generated_tokens": 32,
+              "throughput_tok_s": 1.5353529501603995,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 20.84203197195893,
+              "generated_tokens": 32,
+              "throughput_tok_s": 1.5353589344384992,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 2,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.0819723280146718,
+          "generated_tokens": 32,
+          "throughput_tok_s": 390.3756398655957,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.08196924201911315,
+              "generated_tokens": 32,
+              "throughput_tok_s": 390.3903368111957,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.0819723280146718,
+              "generated_tokens": 32,
+              "throughput_tok_s": 390.3756398655957,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        },
+        {
+          "elapsed_s": 0.07847618398955092,
+          "generated_tokens": 32,
+          "throughput_tok_s": 407.7670239962329,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.07846918102586642,
+              "generated_tokens": 32,
+              "throughput_tok_s": 407.80341506879734,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.07847618398955092,
+              "generated_tokens": 32,
+              "throughput_tok_s": 407.7670239962329,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        },
+        {
+          "elapsed_s": 0.07828340900596231,
+          "generated_tokens": 32,
+          "throughput_tok_s": 408.77116117366296,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.07827651698607951,
+              "generated_tokens": 32,
+              "throughput_tok_s": 408.80715228669146,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.07828340900596231,
+              "generated_tokens": 32,
+              "throughput_tok_s": 408.77116117366296,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        }
+      ],
+      "median_throughput_tok_s": 407.7670239962329,
+      "min_throughput_tok_s": 390.3756398655957,
+      "max_throughput_tok_s": 408.77116117366296
+    },
+    "1-2-eager": {
+      "model": "Qwen3-0.6B",
+      "mode": "eager",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 128,
+        "output_tokens": 32,
+        "batch_size": 1,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 2.1893896809779108,
+          "generated_tokens": 32,
+          "throughput_tok_s": 14.615945383330258,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 2.1893896809779108,
+              "generated_tokens": 32,
+              "throughput_tok_s": 14.615945383330258,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 2.1891103929956444,
+              "generated_tokens": 32,
+              "throughput_tok_s": 14.617810094177225,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 1.1558636219706386,
+          "generated_tokens": 32,
+          "throughput_tok_s": 27.684927003276574,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 1.1558636219706386,
+              "generated_tokens": 32,
+              "throughput_tok_s": 27.684927003276574,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 1.1558386239921674,
+              "generated_tokens": 32,
+              "throughput_tok_s": 27.685525760918722,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 1.1560524060041644,
+          "generated_tokens": 32,
+          "throughput_tok_s": 27.68040603851719,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 1.155875060998369,
+              "generated_tokens": 32,
+              "throughput_tok_s": 27.68465302154759,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 1.1560524060041644,
+              "generated_tokens": 32,
+              "throughput_tok_s": 27.68040603851719,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 1.161562678986229,
+          "generated_tokens": 32,
+          "throughput_tok_s": 27.54909449047422,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 1.161562678986229,
+              "generated_tokens": 32,
+              "throughput_tok_s": 27.54909449047422,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 1.1615550739807077,
+              "generated_tokens": 32,
+              "throughput_tok_s": 27.54927486161667,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "median_throughput_tok_s": 27.68040603851719,
+      "min_throughput_tok_s": 27.54909449047422,
+      "max_throughput_tok_s": 27.684927003276574
+    },
+    "1-2-graph": {
+      "model": "Qwen3-0.6B",
+      "mode": "graph",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 128,
+        "output_tokens": 32,
+        "batch_size": 1,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 2.4126443880377337,
+          "generated_tokens": 32,
+          "throughput_tok_s": 13.263454887367976,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 2.4125396800227463,
+              "generated_tokens": 32,
+              "throughput_tok_s": 13.26403054216223,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 2.4126443880377337,
+              "generated_tokens": 32,
+              "throughput_tok_s": 13.263454887367976,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 2,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.08338068798184395,
+          "generated_tokens": 32,
+          "throughput_tok_s": 383.78191370845923,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.08337348396889865,
+              "generated_tokens": 32,
+              "throughput_tok_s": 383.815074969605,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.08338068798184395,
+              "generated_tokens": 32,
+              "throughput_tok_s": 383.78191370845923,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 0.07870097400154918,
+          "generated_tokens": 32,
+          "throughput_tok_s": 406.6023375945779,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.07869154599029571,
+              "generated_tokens": 32,
+              "throughput_tok_s": 406.65105250246654,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.07870097400154918,
+              "generated_tokens": 32,
+              "throughput_tok_s": 406.6023375945779,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 0.07834953902056441,
+          "generated_tokens": 32,
+          "throughput_tok_s": 408.4261426426639,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.07834601303329691,
+              "generated_tokens": 32,
+              "throughput_tok_s": 408.4445239912854,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.07834953902056441,
+              "generated_tokens": 32,
+              "throughput_tok_s": 408.4261426426639,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "median_throughput_tok_s": 406.6023375945779,
+      "min_throughput_tok_s": 383.78191370845923,
+      "max_throughput_tok_s": 408.4261426426639
+    },
+    "2-1-combined": {
+      "model": "Qwen3-0.6B",
+      "mode": "combined",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 128,
+        "output_tokens": 32,
+        "batch_size": 1,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 15.801162544987164,
+          "generated_tokens": 32,
+          "throughput_tok_s": 2.025167446312476,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 15.801160531002097,
+              "generated_tokens": 32,
+              "throughput_tok_s": 2.0251677044363645,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 15.801162544987164,
+              "generated_tokens": 32,
+              "throughput_tok_s": 2.025167446312476,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 2,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.09873093903297558,
+          "generated_tokens": 32,
+          "throughput_tok_s": 324.11319403446754,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.09873093903297558,
+              "generated_tokens": 32,
+              "throughput_tok_s": 324.11319403446754,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.09872450697002932,
+              "generated_tokens": 32,
+              "throughput_tok_s": 324.1343105386642,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        },
+        {
+          "elapsed_s": 0.09725951898144558,
+          "generated_tokens": 32,
+          "throughput_tok_s": 329.0166385267103,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.09725951898144558,
+              "generated_tokens": 32,
+              "throughput_tok_s": 329.0166385267103,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.09724917903076857,
+              "generated_tokens": 32,
+              "throughput_tok_s": 329.05162098978286,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        },
+        {
+          "elapsed_s": 0.09865426504984498,
+          "generated_tokens": 32,
+          "throughput_tok_s": 324.3650944420095,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.09847987396642566,
+              "generated_tokens": 32,
+              "throughput_tok_s": 324.93948977747095,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.09865426504984498,
+              "generated_tokens": 32,
+              "throughput_tok_s": 324.3650944420095,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        }
+      ],
+      "median_throughput_tok_s": 324.3650944420095,
+      "min_throughput_tok_s": 324.11319403446754,
+      "max_throughput_tok_s": 329.0166385267103
+    },
+    "2-1-compile-graph": {
+      "model": "Qwen3-0.6B",
+      "mode": "compile-graph",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 128,
+        "output_tokens": 32,
+        "batch_size": 1,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 25.370687511982396,
+          "generated_tokens": 32,
+          "throughput_tok_s": 1.2612981017911566,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 25.370646324008703,
+              "generated_tokens": 32,
+              "throughput_tok_s": 1.2613001494454565,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 25.370687511982396,
+              "generated_tokens": 32,
+              "throughput_tok_s": 1.2612981017911566,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 2,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.10224245197605342,
+          "generated_tokens": 32,
+          "throughput_tok_s": 312.98153928756363,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.10219180700369179,
+              "generated_tokens": 32,
+              "throughput_tok_s": 313.136648996176,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.10224245197605342,
+              "generated_tokens": 32,
+              "throughput_tok_s": 312.98153928756363,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        },
+        {
+          "elapsed_s": 0.09892172698164359,
+          "generated_tokens": 32,
+          "throughput_tok_s": 323.4880847352986,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.09892172698164359,
+              "generated_tokens": 32,
+              "throughput_tok_s": 323.4880847352986,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.09891584498109296,
+              "generated_tokens": 32,
+              "throughput_tok_s": 323.5073208555876,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        },
+        {
+          "elapsed_s": 0.09968246700009331,
+          "generated_tokens": 32,
+          "throughput_tok_s": 321.01934234803844,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.09968246700009331,
+              "generated_tokens": 32,
+              "throughput_tok_s": 321.01934234803844,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.09950895799556747,
+              "generated_tokens": 32,
+              "throughput_tok_s": 321.5790884015227,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 1,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 2
+        }
+      ],
+      "median_throughput_tok_s": 321.01934234803844,
+      "min_throughput_tok_s": 312.98153928756363,
+      "max_throughput_tok_s": 323.4880847352986
+    },
+    "2-1-eager": {
+      "model": "Qwen3-0.6B",
+      "mode": "eager",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 128,
+        "output_tokens": 32,
+        "batch_size": 1,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 1.8690355209982954,
+          "generated_tokens": 32,
+          "throughput_tok_s": 17.121129930643615,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 1.868897599983029,
+              "generated_tokens": 32,
+              "throughput_tok_s": 17.12239343679963,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 1.8690355209982954,
+              "generated_tokens": 32,
+              "throughput_tok_s": 17.121129930643615,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 1.406555216992274,
+          "generated_tokens": 32,
+          "throughput_tok_s": 22.750617688815392,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 1.406555216992274,
+              "generated_tokens": 32,
+              "throughput_tok_s": 22.750617688815392,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 1.406545970006846,
+              "generated_tokens": 32,
+              "throughput_tok_s": 22.750767257073193,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 1.3897265539853834,
+          "generated_tokens": 32,
+          "throughput_tok_s": 23.02611251705029,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 1.3897265539853834,
+              "generated_tokens": 32,
+              "throughput_tok_s": 23.02611251705029,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 1.3895122279645875,
+              "generated_tokens": 32,
+              "throughput_tok_s": 23.029664191494643,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 1.3629581980057992,
+          "generated_tokens": 32,
+          "throughput_tok_s": 23.478342950517874,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 1.362946636043489,
+              "generated_tokens": 32,
+              "throughput_tok_s": 23.478542118782517,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 1.3629581980057992,
+              "generated_tokens": 32,
+              "throughput_tok_s": 23.478342950517874,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 0,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "median_throughput_tok_s": 23.02611251705029,
+      "min_throughput_tok_s": 22.750617688815392,
+      "max_throughput_tok_s": 23.478342950517874
+    },
+    "2-1-graph": {
+      "model": "Qwen3-0.6B",
+      "mode": "graph",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 128,
+        "output_tokens": 32,
+        "batch_size": 1,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 2.115671287989244,
+          "generated_tokens": 32,
+          "throughput_tok_s": 15.125222987930764,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 2.115671287989244,
+              "generated_tokens": 32,
+              "throughput_tok_s": 15.125222987930764,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 2.115628778003156,
+              "generated_tokens": 32,
+              "throughput_tok_s": 15.125526903733705,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 1,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 2,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.09581153199542314,
+          "generated_tokens": 32,
+          "throughput_tok_s": 333.98902338320426,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.0958080249838531,
+              "generated_tokens": 32,
+              "throughput_tok_s": 334.0012489078351,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.09581153199542314,
+              "generated_tokens": 32,
+              "throughput_tok_s": 333.98902338320426,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 0.0938220460084267,
+          "generated_tokens": 32,
+          "throughput_tok_s": 341.0712232509393,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.0938220460084267,
+              "generated_tokens": 32,
+              "throughput_tok_s": 341.0712232509393,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.09381882002344355,
+              "generated_tokens": 32,
+              "throughput_tok_s": 341.08295107531524,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 0.09904856001958251,
+          "generated_tokens": 32,
+          "throughput_tok_s": 323.0738538114376,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.09891678998246789,
+              "generated_tokens": 32,
+              "throughput_tok_s": 323.5042302289805,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.09904856001958251,
+              "generated_tokens": 32,
+              "throughput_tok_s": 323.0738538114376,
+              "output_sha256": "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+              "completed_requests": 1,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 31,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9",
+            "d3fe6149a8e99c77f410b7c5ef4d260b75d9af1811cf351172d4be6c592448e9"
+          ],
+          "completed_requests": 2,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 62,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "median_throughput_tok_s": 333.98902338320426,
+      "min_throughput_tok_s": 323.0738538114376,
+      "max_throughput_tok_s": 341.0712232509393
+    },
+    "wide-1-1-compile-graph": {
+      "model": "Qwen3-0.6B",
+      "mode": "compile-graph",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "workload": {
+        "prompt_length": 512,
+        "output_tokens": 32,
+        "batch_size": 4,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 38.1273362810025,
+          "generated_tokens": 128,
+          "throughput_tok_s": 3.357171323394492,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 38.1273362810025,
+              "generated_tokens": 128,
+              "throughput_tok_s": 3.357171323394492,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 4,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 4,
+          "graph_replays": 35,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 5
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.2262283600284718,
+          "generated_tokens": 128,
+          "throughput_tok_s": 565.7999730179305,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.2262283600284718,
+              "generated_tokens": 128,
+              "throughput_tok_s": 565.7999730179305,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 5
+        },
+        {
+          "elapsed_s": 0.2224659450002946,
+          "generated_tokens": 128,
+          "throughput_tok_s": 575.3689626510273,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.2224659450002946,
+              "generated_tokens": 128,
+              "throughput_tok_s": 575.3689626510273,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 5
+        },
+        {
+          "elapsed_s": 0.22046256699832156,
+          "generated_tokens": 128,
+          "throughput_tok_s": 580.5974308598816,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.22046256699832156,
+              "generated_tokens": 128,
+              "throughput_tok_s": 580.5974308598816,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 5
+        }
+      ],
+      "median_throughput_tok_s": 575.3689626510273,
+      "min_throughput_tok_s": 565.7999730179305,
+      "max_throughput_tok_s": 580.5974308598816
+    },
+    "wide-1-1-graph": {
+      "model": "Qwen3-0.6B",
+      "mode": "graph",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 1
+      },
+      "workload": {
+        "prompt_length": 512,
+        "output_tokens": 32,
+        "batch_size": 4,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 1.5214080439764075,
+          "generated_tokens": 128,
+          "throughput_tok_s": 84.13259053465666,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 1.5214080439764075,
+              "generated_tokens": 128,
+              "throughput_tok_s": 84.13259053465666,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 4,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 4,
+          "graph_replays": 35,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.21117127098841593,
+          "generated_tokens": 128,
+          "throughput_tok_s": 606.1430581957411,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.21117127098841593,
+              "generated_tokens": 128,
+              "throughput_tok_s": 606.1430581957411,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 0.20576211001025513,
+          "generated_tokens": 128,
+          "throughput_tok_s": 622.0776021086706,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.20576211001025513,
+              "generated_tokens": 128,
+              "throughput_tok_s": 622.0776021086706,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 0.20175237499643117,
+          "generated_tokens": 128,
+          "throughput_tok_s": 634.4411063426847,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.20175237499643117,
+              "generated_tokens": 128,
+              "throughput_tok_s": 634.4411063426847,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 4,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 35,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "median_throughput_tok_s": 622.0776021086706,
+      "min_throughput_tok_s": 606.1430581957411,
+      "max_throughput_tok_s": 634.4411063426847
+    },
+    "wide-1-2-compile-graph": {
+      "model": "Qwen3-0.6B",
+      "mode": "compile-graph",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 512,
+        "output_tokens": 32,
+        "batch_size": 4,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 29.21975791704608,
+          "generated_tokens": 128,
+          "throughput_tok_s": 4.380597551950558,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 29.21975791704608,
+              "generated_tokens": 128,
+              "throughput_tok_s": 4.380597551950558,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 4,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 29.219710175995715,
+              "generated_tokens": 128,
+              "throughput_tok_s": 4.380604709253868,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 4,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 8,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 10
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.1630424610339105,
+          "generated_tokens": 128,
+          "throughput_tok_s": 785.0715647218906,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.1630424610339105,
+              "generated_tokens": 128,
+              "throughput_tok_s": 785.0715647218906,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.16303852398414165,
+              "generated_tokens": 128,
+              "throughput_tok_s": 785.0905226083269,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 10
+        },
+        {
+          "elapsed_s": 0.15754060196923092,
+          "generated_tokens": 128,
+          "throughput_tok_s": 812.4889609409994,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.15754060196923092,
+              "generated_tokens": 128,
+              "throughput_tok_s": 812.4889609409994,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.1575332090142183,
+              "generated_tokens": 128,
+              "throughput_tok_s": 812.5270906431371,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 10
+        },
+        {
+          "elapsed_s": 0.15534208697499707,
+          "generated_tokens": 128,
+          "throughput_tok_s": 823.9878998188179,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.15534138499060646,
+              "generated_tokens": 128,
+              "throughput_tok_s": 823.9916234024835,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.15534208697499707,
+              "generated_tokens": 128,
+              "throughput_tok_s": 823.9878998188179,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 10
+        }
+      ],
+      "median_throughput_tok_s": 812.4889609409994,
+      "min_throughput_tok_s": 785.0715647218906,
+      "max_throughput_tok_s": 823.9878998188179
+    },
+    "wide-1-2-graph": {
+      "model": "Qwen3-0.6B",
+      "mode": "graph",
+      "topology": {
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 2,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 512,
+        "output_tokens": 32,
+        "batch_size": 4,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 2.739683886000421,
+          "generated_tokens": 128,
+          "throughput_tok_s": 46.72071863986586,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 2.739583585993387,
+              "generated_tokens": 128,
+              "throughput_tok_s": 46.72242915106624,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 4,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 2.739683886000421,
+              "generated_tokens": 128,
+              "throughput_tok_s": 46.72071863986586,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 4,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 8,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.1684915919904597,
+          "generated_tokens": 128,
+          "throughput_tok_s": 759.6818244037221,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.16032407199963927,
+              "generated_tokens": 128,
+              "throughput_tok_s": 798.382915325953,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.1684915919904597,
+              "generated_tokens": 128,
+              "throughput_tok_s": 759.6818244037221,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 0.15766150900162756,
+          "generated_tokens": 128,
+          "throughput_tok_s": 811.8658816000464,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.15765267302049324,
+              "generated_tokens": 128,
+              "throughput_tok_s": 811.9113843592193,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.15766150900162756,
+              "generated_tokens": 128,
+              "throughput_tok_s": 811.8658816000464,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 0.15755246294429526,
+          "generated_tokens": 128,
+          "throughput_tok_s": 812.4277945769472,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.15754027001094073,
+              "generated_tokens": 128,
+              "throughput_tok_s": 812.4906729632414,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.15755246294429526,
+              "generated_tokens": 128,
+              "throughput_tok_s": 812.4277945769472,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "median_throughput_tok_s": 811.8658816000464,
+      "min_throughput_tok_s": 759.6818244037221,
+      "max_throughput_tok_s": 812.4277945769472
+    },
+    "wide-2-1-compile-graph": {
+      "model": "Qwen3-0.6B",
+      "mode": "compile-graph",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 512,
+        "output_tokens": 32,
+        "batch_size": 4,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 47.00106905202847,
+          "generated_tokens": 128,
+          "throughput_tok_s": 2.7233423107527335,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 47.000978640979156,
+              "generated_tokens": 128,
+              "throughput_tok_s": 2.723347549372079,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 4,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 47.00106905202847,
+              "generated_tokens": 128,
+              "throughput_tok_s": 2.7233423107527335,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 4,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 8,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 10
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.26647392997983843,
+          "generated_tokens": 128,
+          "throughput_tok_s": 480.34717696280666,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.2664714050479233,
+              "generated_tokens": 128,
+              "throughput_tok_s": 480.3517284602449,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.26647392997983843,
+              "generated_tokens": 128,
+              "throughput_tok_s": 480.34717696280666,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 10
+        },
+        {
+          "elapsed_s": 0.26630509103415534,
+          "generated_tokens": 128,
+          "throughput_tok_s": 480.6517198110312,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.26629224698990583,
+              "generated_tokens": 128,
+              "throughput_tok_s": 480.6749030318258,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.26630509103415534,
+              "generated_tokens": 128,
+              "throughput_tok_s": 480.6517198110312,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 10
+        },
+        {
+          "elapsed_s": 0.26687262300401926,
+          "generated_tokens": 128,
+          "throughput_tok_s": 479.6295646933865,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.26687262300401926,
+              "generated_tokens": 128,
+              "throughput_tok_s": 479.6295646933865,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.2668499309802428,
+              "generated_tokens": 128,
+              "throughput_tok_s": 479.67035078407775,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 5,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 10
+        }
+      ],
+      "median_throughput_tok_s": 480.34717696280666,
+      "min_throughput_tok_s": 479.6295646933865,
+      "max_throughput_tok_s": 480.6517198110312
+    },
+    "wide-2-1-graph": {
+      "model": "Qwen3-0.6B",
+      "mode": "graph",
+      "topology": {
+        "tensor_parallel_size": 2,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "world_size": 2
+      },
+      "workload": {
+        "prompt_length": 512,
+        "output_tokens": 32,
+        "batch_size": 4,
+        "dtype": "float16",
+        "warmup": 1,
+        "repeats": 3
+      },
+      "warmup": [
+        {
+          "elapsed_s": 2.0506484390352853,
+          "generated_tokens": 128,
+          "throughput_tok_s": 62.41928044000404,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 2.050557137001306,
+              "generated_tokens": 128,
+              "throughput_tok_s": 62.4220596882195,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 4,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 2.0506484390352853,
+              "generated_tokens": 128,
+              "throughput_tok_s": 62.41928044000404,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 4,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 8,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "records": [
+        {
+          "elapsed_s": 0.2566387939732522,
+          "generated_tokens": 128,
+          "throughput_tok_s": 498.7554610054029,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.2566342849750072,
+              "generated_tokens": 128,
+              "throughput_tok_s": 498.7642240103092,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.2566387939732522,
+              "generated_tokens": 128,
+              "throughput_tok_s": 498.7554610054029,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 0
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 0.23867172002792358,
+          "generated_tokens": 128,
+          "throughput_tok_s": 536.3014938888635,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.23866291396552697,
+              "generated_tokens": 128,
+              "throughput_tok_s": 536.3212820676807,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.23867172002792358,
+              "generated_tokens": 128,
+              "throughput_tok_s": 536.3014938888635,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 1
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        },
+        {
+          "elapsed_s": 0.25216131599154323,
+          "generated_tokens": 128,
+          "throughput_tok_s": 507.61156403662153,
+          "rank_results": [
+            {
+              "rank": 0,
+              "elapsed_s": 0.25215235899668187,
+              "generated_tokens": 128,
+              "throughput_tok_s": 507.62959549263775,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            },
+            {
+              "rank": 1,
+              "elapsed_s": 0.25216131599154323,
+              "generated_tokens": 128,
+              "throughput_tok_s": 507.61156403662153,
+              "output_sha256": "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+              "completed_requests": 4,
+              "failed_requests": 0,
+              "graph_captures": 0,
+              "graph_replays": 35,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0,
+              "trial": 2
+            }
+          ],
+          "output_sha256": [
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767",
+            "abe8451275c9c5d35a0d1177b8d6ccd2b56a340db84ee8486efaf2290b010767"
+          ],
+          "completed_requests": 8,
+          "failed_requests": 0,
+          "graph_captures": 0,
+          "graph_replays": 70,
+          "graph_eager_fallbacks": 0,
+          "compiled_prefills": 0
+        }
+      ],
+      "median_throughput_tok_s": 507.61156403662153,
+      "min_throughput_tok_s": 498.7554610054029,
+      "max_throughput_tok_s": 536.3014938888635
+    }
+  }
+}
