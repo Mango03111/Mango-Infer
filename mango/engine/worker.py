@@ -97,21 +97,30 @@ class SingleGPUWorker:
             or parallel_config.data_parallel_size > 1
         ):
             raise ValueError("quantized execution currently supports single-GPU mode only")
+        if parallel_config.is_distributed and checkpoint_method is None:
+            from mango.models.qwen3_shards import can_load_qwen3_shard, validate_qwen3_sharding
+
+            if can_load_qwen3_shard(model_config, parallel_config):
+                validate_qwen3_sharding(model_config, parallel_config)
         state = initialize_parallel_state(
             parallel_config, device_type=requested_device.type
         )
         device = args.device
         if state.is_distributed and requested_device.type == "cuda":
             device = f"cuda:{state.local_rank}"
-        runner = ModelRunner.from_pretrained(
-            model_config, device=device, parallel_state=state
-        )
-        tokenizer = Tokenizer.from_pretrained(
-            str(model_config.model_path), trust_remote_code=model_config.trust_remote_code
-        )
-        worker = cls.from_runner(
-            runner, config, tokenizer=tokenizer, parallel_state=state, owns_parallel_state=True
-        )
+        try:
+            runner = ModelRunner.from_pretrained(
+                model_config, device=device, parallel_state=state, rank_local=True
+            )
+            tokenizer = Tokenizer.from_pretrained(
+                str(model_config.model_path), trust_remote_code=model_config.trust_remote_code
+            )
+            worker = cls.from_runner(
+                runner, config, tokenizer=tokenizer, parallel_state=state, owns_parallel_state=True
+            )
+        except Exception:
+            shutdown_parallel_state()
+            raise
         worker.pipeline_stage = PipelineStage.for_model(state, model_config.num_hidden_layers)
         logger = get_logger("worker")
         if logger.isEnabledFor(logging.INFO):

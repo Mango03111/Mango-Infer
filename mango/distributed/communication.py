@@ -18,9 +18,9 @@ class Communicator:
     def _available(self) -> bool:
         return self.state.is_distributed and dist.is_available() and dist.is_initialized()
 
-    def all_reduce(self, tensor: torch.Tensor, *, group=None) -> torch.Tensor:
+    def all_reduce(self, tensor: torch.Tensor, *, group=None, op=dist.ReduceOp.SUM) -> torch.Tensor:
         if self._available:
-            dist.all_reduce(tensor, group=group or self.state.tensor_group)
+            dist.all_reduce(tensor, op=op, group=group or self.state.tensor_group)
         return tensor
 
     def all_gather(self, tensor: torch.Tensor, *, dim: int = -1, group=None) -> torch.Tensor:
