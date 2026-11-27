@@ -119,7 +119,11 @@ def test_models_and_reject_unsupported():
         async def receive(): return {"type": "http.request", "body": b"{}"}
         async def send(message): messages.append(message)
         await app({"type": "http", "method": "GET", "path": "/v1/models"}, receive, send)
-        assert json.loads(messages[-1]["body"])["data"][0]["id"] == "qwen"
+        assert messages[0]["status"] == 200
+        assert dict(messages[0]["headers"])[b"content-type"] == b"application/json; charset=utf-8"
+        body = messages[-1]["body"]
+        assert body.endswith(b"}\n")
+        assert json.loads(body)["data"][0]["id"] == "qwen"
         messages = await call(app, {"model": "qwen", "prompt": "x", "n": 2}, "/v1/completions")
         assert messages[0]["status"] == 400
     asyncio.run(run())
