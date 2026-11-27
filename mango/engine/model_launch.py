@@ -59,12 +59,14 @@ def validate_model_launch(
     if online_dp and (method is not None or checkpoint_method is not None):
         raise ValueError("online data parallelism requires an unquantized checkpoint")
     if method == "fp8" and not architecture.supports_fp8:
-        raise ValueError("fine-grained FP8 MoE expert execution is not implemented yet")
+        detail = "MoE expert execution" if model.is_moe else model.model_type
+        raise ValueError(f"fine-grained FP8 {detail} is not implemented yet")
     if method == "fp8" and distributed:
         raise ValueError("quantized execution currently supports single-GPU mode only")
 
     adapter = architecture.load_adapter()
     adapter.validate_config(model)
+    adapter.validate_runtime(config)
     for device in devices:
         validate_quantization_device(method, device)
         adapter.resolve_decode_backend(

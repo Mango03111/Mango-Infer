@@ -100,23 +100,27 @@ mango/
 │   ├── loaders/                     # Safetensors 索引、张量与切片读取
 │   └── architectures/
 │       ├── qwen3/                   # 稠密/MoE 前向，权重映射与分片规则
-│       ├── llama/                   # 4.3，第二个全注意力模型家族
-│       └── qwen3_5/                 # 4.4，混合层执行与状态规格
+│       └── qwen3_5/                 # Qwen3.5 纯文本混合层、权重映射与状态规格
 ├── compute/
 │   ├── model_runner.py              # 模型加载与 Transformers 对照
 │   ├── runtime.py                   # 批次、采样与设备执行
-│   └── layers/                      # 可复用注意力、MoE、Gated DeltaNet 算子
+│   └── layers/
+│       └── gated_delta.py           # Triton 和 PyTorch 递归后端
 ├── kv/
 │   ├── paged_cache.py、kv_layout.py
-│   ├── recurrent_state.py           # 请求的卷积及递归状态
-│   └── coordinator.py               # 状态容量、生命周期与前缀恢复
+│   ├── recurrent_state.py           # 每请求卷积、递归状态和槽位池
+│   └── coordinator.py               # 4.5，状态容量、生命周期与前缀恢复
 ├── distributed/                     # 进程组、通信和并行原语
 └── quantization/                    # 量化格式与算子
 ```
 
 `interfaces.py` 定义 `ModelAdapter` 与 `NativeModel`。Qwen3 适配器负责 checkpoint 验证、模型模块路径、并行切分与融合映射。通用 Safetensors 读取器负责打开分片、查找键名、核对形状和读取切片。Runtime 按执行对象给出的 rank 本地布局分配 Paged KV，再通过同一个对象调用前向、logits 和可编译的 Prefill。图回放的批量边界也由执行对象提供。Transformers 对照路径可以加载未进入原生注册表的 checkpoint，用于接入新架构时对比数值。
 
-全注意力模型沿用 Paged KV。混合模型同时持有全注意力层的 KV 页和 Gated DeltaNet 层的卷积及递归状态。缓存协调器统一容量判断、分配、释放和恢复。前缀命中以各类状态均可恢复的 token 边界为准。`control/` 读取 CPU 容量和命中元数据，物理张量由设备执行层持有。
+全注意力模型沿用 Paged KV。Qwen3.5 适配器通过 `RecurrentModel` 提供混合层前向与状态规格。Runtime 只给全注意力层分配 KV 页，为每个活跃请求另分配一个状态槽保存 Gated DeltaNet 的卷积与 FP32 递归状态。状态池按并发上限预分配，运行时确认 KV 预算前会计入这部分显存。请求完成、取消或失败时释放槽位，下次分配时清零。
+
+混合模型的 CUDA Graph 只捕获单步 Decode。Graph 持有固定地址的 KV 元数据和 GPU 状态槽索引，捕获使用调度器不可分配的临时 KV 页和状态槽，回放前切换到真实请求索引。编译 Prefill 由模型适配器提供独立入口。卷积和变长 Gated DeltaNet 递归使用显式标注状态写入的自定义算子，批次边界在编译区外准备。组合模式继续由 MangoInfer 自己管理 Decode 图。
+
+4.5 计划增加缓存协调器，统一容量判断、分配、释放和恢复。前缀命中以 KV 页与递归快照均可恢复的 token 边界为准。`control/` 读取 CPU 容量和命中元数据，物理张量由设备执行层持有。
 
 上述目录按阶段落地。每步都要对现有模型做实机 A/B 测试，并在修复可复现的性能退化后提交验收。阶段范围和依赖见 [Roadmap 第四阶段](../development/ROADMAP.md#第四阶段模型架构扩展与执行解耦)。
 

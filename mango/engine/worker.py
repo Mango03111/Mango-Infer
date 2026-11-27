@@ -223,6 +223,13 @@ class SingleGPUWorker:
         metrics["kv_memory_reserve_bytes"] = capacity.reserve_bytes
         metrics["model_parameter_bytes"] = capacity.model_bytes
         metrics["kv_auto_capacity"] = int(capacity.automatic)
+        recurrent = self.runtime._recurrent
+        if recurrent is not None:
+            metrics.update({
+                "recurrent_total_slots": recurrent.capacity,
+                "recurrent_free_slots": recurrent.free_slots,
+                "recurrent_state_bytes": recurrent.nbytes,
+            })
         if self.parallel_state is not None:
             metrics.update({
                 "distributed_rank": self.parallel_state.rank,

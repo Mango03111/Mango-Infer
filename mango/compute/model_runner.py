@@ -80,7 +80,7 @@ class ModelRunner:
             if architecture is not None:
                 self._adapter = architecture.load_adapter()
         if (
-            rank_local and state is not None and (state.tp_size > 1 or state.pp_size > 1)
+            rank_local
             and self.config.quantization != "fp8"
             and checkpoint_quantization(self.config.hf_config) is None
         ):
@@ -235,6 +235,8 @@ class ModelRunner:
     def _torch_dtype(self) -> torch.dtype:
         if self.config.dtype == "auto":
             configured = getattr(self.config.hf_config, "torch_dtype", None)
+            if configured is None and self.config.text_config is not self.config.hf_config:
+                configured = getattr(self.config.text_config, "torch_dtype", None)
             if configured in (torch.float16, torch.bfloat16, torch.float32):
                 return configured
             return torch.float16 if self.device.type == "cuda" else torch.float32

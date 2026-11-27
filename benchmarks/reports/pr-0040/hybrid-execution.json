@@ -1,0 +1,1080 @@
+{
+  "environment": {
+    "torch": "2.13.0+cu130",
+    "transformers": "5.22.1",
+    "fla_core": "0.6.0",
+    "cuda": "13.0",
+    "driver": "595.99.02",
+    "dtype": "bfloat16",
+    "attention": "flash",
+    "fast_ops": true,
+    "context_length": 4096,
+    "token_budget": 128,
+    "num_blocks": 48,
+    "max_batch_size": 4
+  },
+  "qwen35": {
+    "rtx4090": {
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "modes": {
+        "eager": {
+          "init_ms": 5540.425766026601,
+          "rows": [
+            {
+              "shape": [
+                128,
+                1,
+                64
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 2.7234179319930263, "throughput_tok_s": 23.499881985855957, "ttft_ms": [1104.7162410104647], "tpot_ms": [25.692890587610208], "latency_ms": [2723.368348029908], "peak_allocated_bytes": 1768768000, "resident_allocated_bytes": 1755652096, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 1.5695316049968824, "throughput_tok_s": 40.776496501405035, "ttft_ms": [39.46448501665145], "tpot_ms": [24.28641550830521], "latency_ms": [1569.5086620398797], "peak_allocated_bytes": 1768770048, "resident_allocated_bytes": 1755654144, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 1.5540079200291075, "throughput_tok_s": 41.18383128884005, "ttft_ms": [39.136392006184906], "tpot_ms": [24.045249174666843], "latency_ms": [1553.987090010196], "peak_allocated_bytes": 1768771584, "resident_allocated_bytes": 1755655680, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 1.5558873980189674, "throughput_tok_s": 41.13408212026652, "ttft_ms": [38.543937960639596], "tpot_ms": [24.084442794056876], "latency_ms": [1555.8638339862227], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"}
+              ]
+            },
+            {
+              "shape": [
+                768,
+                4,
+                48
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 2.656815990980249, "throughput_tok_s": 72.26695437389338, "ttft_ms": [230.8666339959018, 672.1277320175432, 1057.6745830476284, 1462.8869920270517], "tpot_ms": [41.41263980814751, 35.85088921294726, 30.955227190985326, 25.401452637990896], "latency_ms": [2177.260704978835, 2357.1195250260644, 2512.5702610239387, 2656.755266012624], "peak_allocated_bytes": 1769711616, "resident_allocated_bytes": 1755657216, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.6851062059868127, "throughput_tok_s": 71.5055514645602, "ttft_ms": [230.34527199342847, 668.8342560082674, 1065.1835420285352, 1451.0015390114859], "tpot_ms": [41.61956268139778, 36.21256436181671, 31.176727085542726, 26.256282446024187], "latency_ms": [2186.464718019124, 2370.8247810136527, 2530.4897150490433, 2685.0468139746226], "peak_allocated_bytes": 1771809280, "resident_allocated_bytes": 1755657216, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.6449492539977655, "throughput_tok_s": 72.59118476840244, "ttft_ms": [233.86668402235955, 676.9166400190443, 1062.1538080158643, 1447.669483954087], "tpot_ms": [41.03682463755831, 35.435664787036465, 30.60338104223, 25.47278804357778], "latency_ms": [2162.5974419876, 2342.392885009758, 2500.5127170006745, 2644.8905220022425], "peak_allocated_bytes": 1769711616, "resident_allocated_bytes": 1755657216, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.670582979975734, "throughput_tok_s": 71.89441460521276, "ttft_ms": [230.07498995866627, 669.9516890221275, 1058.3565279957838, 1445.703609031625], "tpot_ms": [41.535484106676215, 36.09986317051733, 31.180777871842555, 26.060068169905943], "latency_ms": [2182.2427429724485, 2366.645258036442, 2523.853087972384, 2670.5268130172044], "peak_allocated_bytes": 1771809280, "resident_allocated_bytes": 1755657216, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"}
+              ]
+            },
+            {
+              "shape": [
+                3073,
+                1,
+                32
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 1.7010406689951196, "throughput_tok_s": 18.812013482842726, "ttft_ms": [943.8938010134734], "tpot_ms": [24.42286016171678], "latency_ms": [1701.0024660266936], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.6912392049562186, "throughput_tok_s": 18.92103725257977, "ttft_ms": [944.6299460250884], "tpot_ms": [24.083359063708134], "latency_ms": [1691.2140770000406], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.691693947010208, "throughput_tok_s": 18.91595111311639, "ttft_ms": [941.7326519615017], "tpot_ms": [24.19157525817413], "latency_ms": [1691.6714849648997], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.7075618950184435, "throughput_tok_s": 18.74016988394694, "ttft_ms": [957.5484790257178], "tpot_ms": [24.19280667691642], "latency_ms": [1707.5254860101268], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"}
+              ]
+            },
+            {
+              "shape": [
+                128,
+                1,
+                2048
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 49.82424458803143, "throughput_tok_s": 41.104486719944404, "ttft_ms": [38.85565500240773], "tpot_ms": [24.321110179764048], "latency_ms": [49824.168192979414], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "0d5eaa29e35516dc7cb957cd1e48cd965c2a0f2f4b9956d3273a480eb18e4110"},
+                {"elapsed_s": 49.85142350400565, "throughput_tok_s": 41.082076619846966, "ttft_ms": [40.50680197542533], "tpot_ms": [24.33357727014936], "latency_ms": [49851.339473971166], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "0d5eaa29e35516dc7cb957cd1e48cd965c2a0f2f4b9956d3273a480eb18e4110"}
+              ]
+            }
+          ]
+        },
+        "graph": {
+          "init_ms": 1045.6539129954763,
+          "rows": [
+            {
+              "shape": [
+                128,
+                1,
+                64
+              ],
+              "counters": {
+                "graph_replays": 252,
+                "graph_captures": 1,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 0.3548430820228532, "throughput_tok_s": 180.36141393867774, "ttft_ms": [41.378862981218845], "tpot_ms": [4.974838507930851], "latency_ms": [354.7936889808625], "peak_allocated_bytes": 1860916736, "resident_allocated_bytes": 1856821760, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 0.24127135798335075, "throughput_tok_s": 265.2614903606437, "ttft_ms": [40.850842953659594], "tpot_ms": [3.1807891588421566], "latency_ms": [241.24055996071547], "peak_allocated_bytes": 1869937664, "resident_allocated_bytes": 1856821760, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 0.2390498560271226, "throughput_tok_s": 267.72657831150735, "ttft_ms": [39.30755704641342], "tpot_ms": [3.1701636025756006], "latency_ms": [239.02786400867626], "peak_allocated_bytes": 1869937664, "resident_allocated_bytes": 1856821760, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 0.23885945498477668, "throughput_tok_s": 267.9399900836203, "ttft_ms": [38.859638036228716], "tpot_ms": [3.1741707140417206], "latency_ms": [238.83239302085713], "peak_allocated_bytes": 1869937664, "resident_allocated_bytes": 1856821760, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"}
+              ]
+            },
+            {
+              "shape": [
+                768,
+                4,
+                48
+              ],
+              "counters": {
+                "graph_replays": 264,
+                "graph_captures": 3,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 1.5470601770211942, "throughput_tok_s": 124.10635530008194, "ttft_ms": [234.4246789580211, 528.9895919850096, 876.0710199712776, 1216.114304959774], "tpot_ms": [26.434101128425606, 20.75511114944288, 13.863483063648752, 7.0397697235556675], "latency_ms": [1476.8274319940247, 1504.4798160088249, 1527.654723962769, 1546.9834819668904], "peak_allocated_bytes": 1893477888, "resident_allocated_bytes": 1886864384, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.3772264780127443, "throughput_tok_s": 139.41062204746785, "ttft_ms": [391.43827196676284, 690.8175479620695, 946.7141340137459, 1200.650253042113], "tpot_ms": [19.527304553466433, 13.721026787336202, 8.748149105466585, 3.75535838216781], "latency_ms": [1309.2215859796852, 1335.705806966871, 1357.8771419706754, 1377.152097004], "peak_allocated_bytes": 1903016448, "resident_allocated_bytes": 1886864384, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.2135612170095555, "throughput_tok_s": 158.21204345432554, "ttft_ms": [233.30217698821798, 527.1563089918345, 782.4004160356708, 1036.9379129842855], "tpot_ms": [19.407766999954237, 13.719292766256059, 8.76089555280719, 3.756484340014372], "latency_ms": [1145.4672259860672, 1171.9630690058693, 1194.1625070176087, 1213.492676964961], "peak_allocated_bytes": 1900918784, "resident_allocated_bytes": 1886864384, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.2204851020360366, "throughput_tok_s": 157.31449706325947, "ttft_ms": [232.90127696236596, 528.0447290278971, 783.7853649980389, 1040.0841099908575], "tpot_ms": [19.48305787246159, 13.766287489140288, 8.846367722961734, 3.8360898727253874], "latency_ms": [1148.6049969680607, 1175.0602410174906, 1199.5646479772404, 1220.3803340089507], "peak_allocated_bytes": 1903016448, "resident_allocated_bytes": 1886864384, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"}
+              ]
+            },
+            {
+              "shape": [
+                3073,
+                1,
+                32
+              ],
+              "counters": {
+                "graph_replays": 124,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 1.0494345970219001, "throughput_tok_s": 30.49261010720443, "ttft_ms": [948.4122329740785], "tpot_ms": [3.2574550320033824], "latency_ms": [1049.3933389661834], "peak_allocated_bytes": 1899980800, "resident_allocated_bytes": 1886864384, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.04555226204684, "throughput_tok_s": 30.605834984618323, "ttft_ms": [944.634618004784], "tpot_ms": [3.254217871149341], "latency_ms": [1045.5153720104136], "peak_allocated_bytes": 1899980800, "resident_allocated_bytes": 1886864384, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.0468100699945353, "throughput_tok_s": 30.569060154500665, "ttft_ms": [945.8392950473353], "tpot_ms": [3.2554495471319362], "latency_ms": [1046.7582310084254], "peak_allocated_bytes": 1899980800, "resident_allocated_bytes": 1886864384, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.0455068739829585, "throughput_tok_s": 30.60716366033342, "ttft_ms": [944.5437639951706], "tpot_ms": [3.255633096541128], "latency_ms": [1045.4683899879456], "peak_allocated_bytes": 1899980800, "resident_allocated_bytes": 1886864384, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"}
+              ]
+            },
+            {
+              "shape": [
+                128,
+                1,
+                2048
+              ],
+              "counters": {
+                "graph_replays": 4094,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 6.563430964015424, "throughput_tok_s": 312.03192525804513, "ttft_ms": [38.67004602216184], "tpot_ms": [3.187445668789363], "latency_ms": [6563.371330033988], "peak_allocated_bytes": 1899980288, "resident_allocated_bytes": 1886864384, "output_sha256": "0d5eaa29e35516dc7cb957cd1e48cd965c2a0f2f4b9956d3273a480eb18e4110"},
+                {"elapsed_s": 6.58100927300984, "throughput_tok_s": 311.1984674446967, "ttft_ms": [46.02304199943319], "tpot_ms": [3.1924409711695696], "latency_ms": [6580.949709983543], "peak_allocated_bytes": 1899980288, "resident_allocated_bytes": 1886864384, "output_sha256": "0d5eaa29e35516dc7cb957cd1e48cd965c2a0f2f4b9956d3273a480eb18e4110"}
+              ]
+            }
+          ]
+        },
+        "compile": {
+          "init_ms": 5637.819919036701,
+          "rows": [
+            {
+              "shape": [
+                128,
+                1,
+                64
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 4
+              },
+              "samples": [
+                {"elapsed_s": 32.329150345001835, "throughput_tok_s": 1.9796375505394175, "ttft_ms": [30635.63166698441], "tpot_ms": [26.88034382622896], "latency_ms": [32329.093328036834], "peak_allocated_bytes": 1835610624, "resident_allocated_bytes": 1755657728, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 1.6066511379904114, "throughput_tok_s": 39.83440990186008, "ttft_ms": [47.22033400321379], "tpot_ms": [24.752400460697356], "latency_ms": [1606.6215630271472], "peak_allocated_bytes": 1768217088, "resident_allocated_bytes": 1755657728, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 1.5977459799614735, "throughput_tok_s": 40.05642999742877, "ttft_ms": [46.63876205449924], "tpot_ms": [24.620365920580095], "latency_ms": [1597.7218150510453], "peak_allocated_bytes": 1768217088, "resident_allocated_bytes": 1755657728, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 1.596545608015731, "throughput_tok_s": 40.086546653397825, "ttft_ms": [45.99844798212871], "tpot_ms": [24.611470857746014], "latency_ms": [1596.5211120201275], "peak_allocated_bytes": 1768217088, "resident_allocated_bytes": 1755657728, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"}
+              ]
+            },
+            {
+              "shape": [
+                768,
+                4,
+                48
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 100
+              },
+              "samples": [
+                {"elapsed_s": 32.32936462602811, "throughput_tok_s": 5.93887328813825, "ttft_ms": [274.08429799834266, 30200.863902980927, 30637.495164002758, 31093.963310006075], "tpot_ms": [671.5237185534862, 38.73319576613288, 32.81585302109771, 26.283789702265107], "latency_ms": [31835.699070012197, 32021.324103989173, 32179.84025599435, 32329.301426012535], "peak_allocated_bytes": 1834752512, "resident_allocated_bytes": 1755657728, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.9151420230045915, "throughput_tok_s": 65.86300032205929, "ttft_ms": [281.39463800471276, 777.1765510551631, 1214.0062639955431, 1655.477348016575], "tpot_ms": [45.363599020849044, 38.877688488239386, 33.02547089418674, 26.79998280871858], "latency_ms": [2413.4837919846177, 2604.427910002414, 2766.20339602232, 2915.076540026348], "peak_allocated_bytes": 1771257856, "resident_allocated_bytes": 1755657728, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.870840910007246, "throughput_tok_s": 66.87935905146182, "ttft_ms": [274.1138430428691, 769.81942798011, 1201.5830799937248, 1638.4992020321079], "tpot_ms": [44.7177516167706, 38.16144989352634, 32.342262171020614, 26.21868657359378], "latency_ms": [2375.8481690310873, 2563.407572975848, 2721.6694020316936, 2870.7774709910154], "peak_allocated_bytes": 1769160192, "resident_allocated_bytes": 1755657728, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.9238366009667516, "throughput_tok_s": 65.66714430502586, "ttft_ms": [283.69730402482674, 779.1808050242253, 1215.743331995327, 1654.2806209763512], "tpot_ms": [45.4704442341376, 38.96486268136056, 33.16143146800274, 27.01028857499044], "latency_ms": [2420.808183029294, 2610.5293510481715, 2774.3306109914556, 2923.764184000902], "peak_allocated_bytes": 1771257856, "resident_allocated_bytes": 1755657728, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"}
+              ]
+            },
+            {
+              "shape": [
+                3073,
+                1,
+                32
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 100
+              },
+              "samples": [
+                {"elapsed_s": 19.341819015040528, "throughput_tok_s": 1.6544462532255242, "ttft_ms": [18569.0122449887], "tpot_ms": [24.928529936474778], "latency_ms": [19341.796673019417], "peak_allocated_bytes": 1831185408, "resident_allocated_bytes": 1755657728, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.89954754099017, "throughput_tok_s": 16.84611693546742, "ttft_ms": [1119.58182399394], "tpot_ms": [25.159186709882512], "latency_ms": [1899.5166120002978], "peak_allocated_bytes": 1768217088, "resident_allocated_bytes": 1755657728, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.8801276960293762, "throughput_tok_s": 17.02012053095143, "ttft_ms": [1114.2931909998879], "tpot_ms": [24.702993097654993], "latency_ms": [1880.0859770271927], "peak_allocated_bytes": 1768217088, "resident_allocated_bytes": 1755657728, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.8803851539851166, "throughput_tok_s": 17.01779017568934, "ttft_ms": [1111.590284970589], "tpot_ms": [24.79895893597014], "latency_ms": [1880.3580119856633], "peak_allocated_bytes": 1768217088, "resident_allocated_bytes": 1755657728, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"}
+              ]
+            },
+            {
+              "shape": [
+                128,
+                1,
+                2048
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 2
+              },
+              "samples": [
+                {"elapsed_s": 50.653537896985654, "throughput_tok_s": 40.43152926780806, "ttft_ms": [46.51223198743537], "tpot_ms": [24.72251914021876], "latency_ms": [50653.50891201524], "peak_allocated_bytes": 1768217088, "resident_allocated_bytes": 1755657728, "output_sha256": "50d5d87cdc44b87b12ff5426129966d731478f7c951d40a238a642a27a31edba"},
+                {"elapsed_s": 50.495700575993396, "throughput_tok_s": 40.55790842861694, "ttft_ms": [47.21856297692284], "tpot_ms": [24.645066792872186], "latency_ms": [50495.670287986286], "peak_allocated_bytes": 1768217088, "resident_allocated_bytes": 1755657728, "output_sha256": "50d5d87cdc44b87b12ff5426129966d731478f7c951d40a238a642a27a31edba"}
+              ]
+            }
+          ]
+        },
+        "combined": {
+          "init_ms": 1155.2146930480376,
+          "rows": [
+            {
+              "shape": [
+                128,
+                1,
+                64
+              ],
+              "counters": {
+                "graph_replays": 252,
+                "graph_captures": 1,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 4
+              },
+              "samples": [
+                {"elapsed_s": 28.648183208017144, "throughput_tok_s": 2.2339985588366984, "ttft_ms": [28307.801409973763], "tpot_ms": [5.402101333149606], "latency_ms": [28648.133793962188], "peak_allocated_bytes": 1927759872, "resident_allocated_bytes": 1856822272, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 0.24945731001207605, "throughput_tok_s": 256.5569234948529, "ttft_ms": [48.249497020151466], "tpot_ms": [3.19323109533076], "latency_ms": [249.42305602598935], "peak_allocated_bytes": 1869381632, "resident_allocated_bytes": 1856822272, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 0.24838749499758705, "throughput_tok_s": 257.6619245691967, "ttft_ms": [47.71440295735374], "tpot_ms": [3.184905174993984], "latency_ms": [248.36342898197472], "peak_allocated_bytes": 1869381632, "resident_allocated_bytes": 1856822272, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 0.24641424702713266, "throughput_tok_s": 259.72524223793346, "ttft_ms": [45.96660303650424], "tpot_ms": [3.1812918254189073], "latency_ms": [246.3879880378954], "peak_allocated_bytes": 1869381632, "resident_allocated_bytes": 1856822272, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"}
+              ]
+            },
+            {
+              "shape": [
+                768,
+                4,
+                48
+              ],
+              "counters": {
+                "graph_replays": 264,
+                "graph_captures": 3,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 100
+              },
+              "samples": [
+                {"elapsed_s": 21.89120307198027, "throughput_tok_s": 8.770646335365237, "ttft_ms": [272.45201799087226, 20838.91091600526, 21222.49636601191, 21617.03112901887], "tpot_ms": [458.42330512823537, 21.4478269583506, 13.79890214810346, 5.831488701663515], "latency_ms": [21818.347359017935, 21846.95878304774, 21871.044766972773, 21891.111097997054], "peak_allocated_bytes": 1893478400, "resident_allocated_bytes": 1886864896, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.3993669979972765, "throughput_tok_s": 137.20489355171551, "ttft_ms": [281.6164009855129, 624.8377870069817, 921.2321449886076, 1221.210308955051], "tpot_ms": [22.33112242538482, 15.592442765990471, 9.758577850508564, 3.788528468539106], "latency_ms": [1331.1791549785994, 1357.6825970085338, 1379.88530396251, 1399.271146976389], "peak_allocated_bytes": 1902465024, "resident_allocated_bytes": 1886864896, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.3822737119626254, "throughput_tok_s": 138.90157813056305, "ttft_ms": [275.9800760541111, 615.5630510183983, 909.4428059761412, 1205.5394469643943], "tpot_ms": [22.089895744005496, 15.428267958068705, 9.646882469012859, 3.75844831974741], "latency_ms": [1314.2051760223694, 1340.6916450476274, 1362.8462820197456, 1382.1865179925226], "peak_allocated_bytes": 1900367360, "resident_allocated_bytes": 1886864896, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.3894866179907694, "throughput_tok_s": 138.18053194181644, "ttft_ms": [273.038785031531, 621.7278749682009, 916.0376520012505, 1212.4616230139509], "tpot_ms": [22.301305637774156, 15.44631249023641, 9.6563362984601, 3.7614810639655496], "latency_ms": [1321.2001500069164, 1347.7045620093122, 1369.8854580288753, 1389.2512330203317], "peak_allocated_bytes": 1902465024, "resident_allocated_bytes": 1886864896, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"}
+              ]
+            },
+            {
+              "shape": [
+                3073,
+                1,
+                32
+              ],
+              "counters": {
+                "graph_replays": 124,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 100
+              },
+              "samples": [
+                {"elapsed_s": 13.976250753039494, "throughput_tok_s": 2.289598302537666, "ttft_ms": [13871.141362003982], "tpot_ms": [3.3883127428951765], "latency_ms": [13976.179057033733], "peak_allocated_bytes": 1899424768, "resident_allocated_bytes": 1886864896, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.23873373598326, "throughput_tok_s": 25.83283160089251, "ttft_ms": [1137.5439389958046], "tpot_ms": [3.2628764841525304], "latency_ms": [1238.693110004533], "peak_allocated_bytes": 1899424768, "resident_allocated_bytes": 1886864896, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.2319701040396467, "throughput_tok_s": 25.974656280271386, "ttft_ms": [1130.6482669897377], "tpot_ms": [3.267107998967291], "latency_ms": [1231.9286149577238], "peak_allocated_bytes": 1899424768, "resident_allocated_bytes": 1886864896, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.2330513990018517, "throughput_tok_s": 25.951878426076824, "ttft_ms": [1131.6864110413007], "tpot_ms": [3.268455386146783], "latency_ms": [1233.008528011851], "peak_allocated_bytes": 1899424768, "resident_allocated_bytes": 1886864896, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"}
+              ]
+            },
+            {
+              "shape": [
+                128,
+                1,
+                2048
+              ],
+              "counters": {
+                "graph_replays": 4094,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 2
+              },
+              "samples": [
+                {"elapsed_s": 6.597450877015945, "throughput_tok_s": 310.422925183843, "ttft_ms": [46.62925301818177], "tpot_ms": [3.2001840830250528], "latency_ms": [6597.4060709704645], "peak_allocated_bytes": 1899424256, "resident_allocated_bytes": 1886864896, "output_sha256": "50d5d87cdc44b87b12ff5426129966d731478f7c951d40a238a642a27a31edba"},
+                {"elapsed_s": 6.609210277034435, "throughput_tok_s": 309.870606949268, "ttft_ms": [46.963164990302175], "tpot_ms": [3.205760765512955], "latency_ms": [6609.155451995321], "peak_allocated_bytes": 1899424256, "resident_allocated_bytes": 1886864896, "output_sha256": "50d5d87cdc44b87b12ff5426129966d731478f7c951d40a238a642a27a31edba"}
+              ]
+            }
+          ]
+        }
+      },
+      "fixed_history_correctness": [
+        {
+          "graph": true,
+          "compile": false,
+          "max_logits_rmse": 0.0
+        },
+        {
+          "graph": false,
+          "compile": true,
+          "max_logits_rmse": 0.062382
+        },
+        {
+          "graph": true,
+          "compile": true,
+          "max_logits_rmse": 0.062382
+        }
+      ]
+    },
+    "a100": {
+      "hardware": "NVIDIA A100 80GB PCIe",
+      "modes": {
+        "eager": {
+          "init_ms": 5979.066580999643,
+          "rows": [
+            {
+              "shape": [
+                128,
+                1,
+                64
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 2.743880754976999, "throughput_tok_s": 23.32462877036961, "ttft_ms": [1105.108026007656], "tpot_ms": [26.01153733363996], "latency_ms": [2743.8348780269735], "peak_allocated_bytes": 1768768000, "resident_allocated_bytes": 1755652096, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 1.567800237040501, "throughput_tok_s": 40.82152718691462, "ttft_ms": [39.28771399660036], "tpot_ms": [24.26172376218592], "latency_ms": [1567.7763110143133], "peak_allocated_bytes": 1768770048, "resident_allocated_bytes": 1755654144, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 1.5684461419587024, "throughput_tok_s": 40.80471639279606, "ttft_ms": [38.39301801053807], "tpot_ms": [24.286135444454555], "latency_ms": [1568.419551011175], "peak_allocated_bytes": 1768771584, "resident_allocated_bytes": 1755655680, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 1.5812561709899455, "throughput_tok_s": 40.474150345881526, "ttft_ms": [38.688046974129975], "tpot_ms": [24.484779095343715], "latency_ms": [1581.229129980784], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"}
+              ]
+            },
+            {
+              "shape": [
+                768,
+                4,
+                48
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 2.6693615099648014, "throughput_tok_s": 71.92731268629544, "ttft_ms": [238.800901977811, 680.1483079907484, 1064.9428910110146, 1466.8202280299738], "tpot_ms": [41.50594936242882, 35.942568807823065, 31.011464211723194, 25.584327510280655], "latency_ms": [2189.5805220119655, 2369.4490419584326, 2522.4817089620046, 2669.2836210131645], "peak_allocated_bytes": 1769711616, "resident_allocated_bytes": 1755657216, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.688051904027816, "throughput_tok_s": 71.4271922027638, "ttft_ms": [228.86467399075627, 691.4798999787308, 1080.8150609955192, 1466.5698789758608], "tpot_ms": [42.00430227656591, 36.06901117080347, 31.11871540486971, 25.98694644675174], "latency_ms": [2203.066880989354, 2386.723425006494, 2543.3946850243956, 2687.9563619731925], "peak_allocated_bytes": 1771809280, "resident_allocated_bytes": 1755657216, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.6314679970382713, "throughput_tok_s": 72.96307620540962, "ttft_ms": [228.87993103358895, 669.6626680204645, 1052.042839990463, 1436.0491819679737], "tpot_ms": [40.91152431879272, 35.3933435535316, 30.523921872063124, 25.432800404737367], "latency_ms": [2151.7215740168467, 2333.1498150364496, 2486.66716797743, 2631.39080099063], "peak_allocated_bytes": 1769711616, "resident_allocated_bytes": 1755657216, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.6640608399757184, "throughput_tok_s": 72.07042614002388, "ttft_ms": [228.68969896808267, 665.6924210255966, 1055.0242380122654, 1440.733574971091], "tpot_ms": [41.47084785174539, 36.089633638534615, 31.15282582981076, 26.02668974469317], "latency_ms": [2177.819548000116, 2361.9052020367235, 2519.207052013371, 2663.98799297167], "peak_allocated_bytes": 1771809280, "resident_allocated_bytes": 1755657216, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"}
+              ]
+            },
+            {
+              "shape": [
+                3073,
+                1,
+                32
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 1.6876059729838744, "throughput_tok_s": 18.96177218632407, "ttft_ms": [939.3112090183422], "tpot_ms": [24.1377683217457], "latency_ms": [1687.5820269924589], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.6986519389902242, "throughput_tok_s": 18.83846788472901, "ttft_ms": [947.5080920383334], "tpot_ms": [24.22957338633076], "latency_ms": [1698.624867014587], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.6872591249994002, "throughput_tok_s": 18.96567013677367, "ttft_ms": [940.5998190050013], "tpot_ms": [24.08459828978765], "latency_ms": [1687.2223659884185], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.6925490470021032, "throughput_tok_s": 18.906394504005316, "ttft_ms": [939.7287130123004], "tpot_ms": [24.28334370826281], "latency_ms": [1692.5123679684475], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"}
+              ]
+            },
+            {
+              "shape": [
+                128,
+                1,
+                2048
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 49.827272875991184, "throughput_tok_s": 41.10198856551931, "ttft_ms": [38.445413985755295], "tpot_ms": [24.322792200797476], "latency_ms": [49827.201049018186], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "0d5eaa29e35516dc7cb957cd1e48cd965c2a0f2f4b9956d3273a480eb18e4110"},
+                {"elapsed_s": 49.99845576600637, "throughput_tok_s": 40.961265075559034, "ttft_ms": [40.05751200020313], "tpot_ms": [24.405629273083626], "latency_ms": [49998.38063400239], "peak_allocated_bytes": 1768773120, "resident_allocated_bytes": 1755657216, "output_sha256": "0d5eaa29e35516dc7cb957cd1e48cd965c2a0f2f4b9956d3273a480eb18e4110"}
+              ]
+            }
+          ]
+        },
+        "graph": {
+          "init_ms": 5888.520767039154,
+          "rows": [
+            {
+              "shape": [
+                128,
+                1,
+                64
+              ],
+              "counters": {
+                "graph_replays": 252,
+                "graph_captures": 1,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 1.5775864140014164, "throughput_tok_s": 40.56830068513923, "ttft_ms": [1125.6513579864986], "tpot_ms": [7.172858571663262], "latency_ms": [1577.5414480012842], "peak_allocated_bytes": 1859994112, "resident_allocated_bytes": 1855899136, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 0.30113445897586644, "throughput_tok_s": 212.5296461177467, "ttft_ms": [48.306013050023466], "tpot_ms": [4.0123668722882275], "latency_ms": [301.0851260041818], "peak_allocated_bytes": 1869017088, "resident_allocated_bytes": 1855901184, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 0.2909575380035676, "throughput_tok_s": 219.96336798538368, "ttft_ms": [38.43916900223121], "tpot_ms": [4.007858967977679], "latency_ms": [290.934283984825], "peak_allocated_bytes": 1869018624, "resident_allocated_bytes": 1855902720, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"},
+                {"elapsed_s": 0.2907468780176714, "throughput_tok_s": 220.12274194087863, "ttft_ms": [37.91282104793936], "tpot_ms": [4.012882618957923], "latency_ms": [290.72442604228854], "peak_allocated_bytes": 1869020160, "resident_allocated_bytes": 1855904256, "output_sha256": "d653da887fba37eedd22a9e39a1b11657d69379c8f1bb8e4f367535c533ce49d"}
+              ]
+            },
+            {
+              "shape": [
+                768,
+                4,
+                48
+              ],
+              "counters": {
+                "graph_replays": 264,
+                "graph_captures": 3,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 1.532555155979935, "throughput_tok_s": 125.28097227093454, "ttft_ms": [227.83265396719798, 526.1562000378035, 867.7607720019296, 1227.5080700055696], "tpot_ms": [25.932963447090476, 20.300313638414238, 13.626323233883669, 6.488796318583983], "latency_ms": [1446.6819359804504, 1480.2709410432726, 1508.197963994462, 1532.4814969790168], "peak_allocated_bytes": 1892560384, "resident_allocated_bytes": 1885946880, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.2594708609976806, "throughput_tok_s": 152.444971889154, "ttft_ms": [228.0199279775843, 532.1863769786432, 787.3897200333886, 1042.0518569881096], "tpot_ms": [20.161377319303202, 14.382229681978835, 9.526579276698225, 4.624406766255406], "latency_ms": [1175.6046619848348, 1208.1511720316485, 1235.1389460382052, 1259.3989750021137], "peak_allocated_bytes": 1902098944, "resident_allocated_bytes": 1885946880, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.2558537289733067, "throughput_tok_s": 152.88404658157523, "ttft_ms": [225.24559404700994, 522.2379470360465, 784.145813959185, 1038.4359169984236], "tpot_ms": [20.143030616306167, 14.516651211801838, 9.518108979620514, 4.624421892816478], "latency_ms": [1171.9680330133997, 1204.5205539907329, 1231.4969360013492, 1255.7837459607981], "peak_allocated_bytes": 1900001280, "resident_allocated_bytes": 1885946880, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.2557299910113215, "throughput_tok_s": 152.89911157204253, "ttft_ms": [227.82372497022152, 521.5734880184755, 781.8417100352235, 1037.852430017665], "tpot_ms": [20.07825238298268, 14.52004036152775, 9.559330638210746, 4.631078106034151], "latency_ms": [1171.5015869704075, 1204.0153850102797, 1231.1302500311285, 1255.5131010012701], "peak_allocated_bytes": 1902098944, "resident_allocated_bytes": 1885946880, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"}
+              ]
+            },
+            {
+              "shape": [
+                3073,
+                1,
+                32
+              ],
+              "counters": {
+                "graph_replays": 124,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 1.0577667970210314, "throughput_tok_s": 30.252414889672274, "ttft_ms": [926.7358380020596], "tpot_ms": [4.224654934894774], "latency_ms": [1057.7001409837976], "peak_allocated_bytes": 1899063296, "resident_allocated_bytes": 1885946880, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.0565163780120201, "throughput_tok_s": 30.288219535424876, "ttft_ms": [931.4657030045055], "tpot_ms": [4.032559257241026], "latency_ms": [1056.4750399789773], "peak_allocated_bytes": 1899063296, "resident_allocated_bytes": 1885946880, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.0509477109881118, "throughput_tok_s": 30.448708023649694, "ttft_ms": [925.9179970249534], "tpot_ms": [4.031376355522943], "latency_ms": [1050.8906640461646], "peak_allocated_bytes": 1899063296, "resident_allocated_bytes": 1885946880, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.0516548680025153, "throughput_tok_s": 30.42823360935887, "ttft_ms": [926.7166060162708], "tpot_ms": [4.029133708231272], "latency_ms": [1051.6197509714402], "peak_allocated_bytes": 1899063296, "resident_allocated_bytes": 1885946880, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"}
+              ]
+            },
+            {
+              "shape": [
+                128,
+                1,
+                2048
+              ],
+              "counters": {
+                "graph_replays": 4094,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 0
+              },
+              "samples": [
+                {"elapsed_s": 8.255778443010058, "throughput_tok_s": 248.06867264394498, "ttft_ms": [37.750514049548656], "tpot_ms": [4.014551319969244], "latency_ms": [8255.53706602659], "peak_allocated_bytes": 1899062784, "resident_allocated_bytes": 1885946880, "output_sha256": "0d5eaa29e35516dc7cb957cd1e48cd965c2a0f2f4b9956d3273a480eb18e4110"},
+                {"elapsed_s": 8.263837524980772, "throughput_tok_s": 247.82675044240602, "ttft_ms": [42.48787398682907], "tpot_ms": [4.016217015644751], "latency_ms": [8263.684105011635], "peak_allocated_bytes": 1899062784, "resident_allocated_bytes": 1885946880, "output_sha256": "0d5eaa29e35516dc7cb957cd1e48cd965c2a0f2f4b9956d3273a480eb18e4110"}
+              ]
+            }
+          ]
+        },
+        "compile": {
+          "init_ms": 1054.9124850076623,
+          "rows": [
+            {
+              "shape": [
+                128,
+                1,
+                64
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 4
+              },
+              "samples": [
+                {"elapsed_s": 31.096763251989614, "throughput_tok_s": 2.0580920104572358, "ttft_ms": [29549.544145993423], "tpot_ms": [24.55839236444306], "latency_ms": [31096.722864953335], "peak_allocated_bytes": 1802127360, "resident_allocated_bytes": 1756575232, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 1.5969282860169187, "throughput_tok_s": 40.07694056170156, "ttft_ms": [46.414335956797004], "tpot_ms": [24.610738397487218], "latency_ms": [1596.8908549984917], "peak_allocated_bytes": 1768094208, "resident_allocated_bytes": 1756575232, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 1.5976684339693747, "throughput_tok_s": 40.05837421535162, "ttft_ms": [45.806525042280555], "tpot_ms": [24.631881539428992], "latency_ms": [1597.615062026307], "peak_allocated_bytes": 1768094208, "resident_allocated_bytes": 1756575232, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 1.583192449004855, "throughput_tok_s": 40.424649599755476, "ttft_ms": [47.31278703548014], "tpot_ms": [24.37848422218055], "latency_ms": [1583.1572930328548], "peak_allocated_bytes": 1768094208, "resident_allocated_bytes": 1756575232, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"}
+              ]
+            },
+            {
+              "shape": [
+                768,
+                4,
+                48
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 100
+              },
+              "samples": [
+                {"elapsed_s": 32.46231718698982, "throughput_tok_s": 5.914550057965343, "ttft_ms": [272.81609596684575, 30350.220424006693, 30789.487633039244, 31225.791372009553], "tpot_ms": [674.3791033835844, 38.382018382532245, 32.423001446543225, 26.30742489325596], "latency_ms": [31968.63395499531, 32154.17528798571, 32313.368701026775, 32462.240341992583], "peak_allocated_bytes": 1802115584, "resident_allocated_bytes": 1756575232, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.912812856025994, "throughput_tok_s": 65.91566622716341, "ttft_ms": [275.5340990261175, 769.4917110493407, 1208.942394994665, 1648.8819160149433], "tpot_ms": [45.48358014893738, 38.99048646773271, 33.078062702267566, 26.890462128187906], "latency_ms": [2413.2623660261743, 2602.044575032778, 2763.6113420012407, 2912.733636039775], "peak_allocated_bytes": 1772175360, "resident_allocated_bytes": 1756575232, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.8464027909794822, "throughput_tok_s": 67.45355949216535, "ttft_ms": [272.713225975167, 763.145330012776, 1192.7130210096948, 1630.932282016147], "tpot_ms": [44.43758625556973, 37.880815851670555, 32.0576022767977, 25.859325383591685], "latency_ms": [2361.279779986944, 2543.543675041292, 2699.420328019187, 2846.320575044956], "peak_allocated_bytes": 1770077696, "resident_allocated_bytes": 1756575232, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 2.860016625956632, "throughput_tok_s": 67.13247687354927, "ttft_ms": [270.1555729727261, 757.9563329927623, 1186.1051339656115, 1618.0755719542503], "tpot_ms": [44.55941589425338, 38.19907019088203, 32.48377802207115, 26.42264527744277], "latency_ms": [2364.448120002635, 2553.312631964218, 2712.8427010029554, 2859.9398999940604], "peak_allocated_bytes": 1772175360, "resident_allocated_bytes": 1756575232, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"}
+              ]
+            },
+            {
+              "shape": [
+                3073,
+                1,
+                32
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 100
+              },
+              "samples": [
+                {"elapsed_s": 19.27870574896224, "throughput_tok_s": 1.659862462588939, "ttft_ms": [18514.250355015974], "tpot_ms": [24.658653353746498], "latency_ms": [19278.668608982116], "peak_allocated_bytes": 1798548480, "resident_allocated_bytes": 1756575232, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.8712497010128573, "throughput_tok_s": 17.10087113584, "ttft_ms": [1109.1816399712116], "tpot_ms": [24.581473936597185], "latency_ms": [1871.2073320057243], "peak_allocated_bytes": 1768094208, "resident_allocated_bytes": 1756575232, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.850649481988512, "throughput_tok_s": 17.291226843030366, "ttft_ms": [1090.138710977044], "tpot_ms": [24.53131438796258], "latency_ms": [1850.609457003884], "peak_allocated_bytes": 1768094208, "resident_allocated_bytes": 1756575232, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.850044702005107, "throughput_tok_s": 17.2968793485465, "ttft_ms": [1090.693948965054], "tpot_ms": [24.493887644982145], "latency_ms": [1850.0044659595005], "peak_allocated_bytes": 1768094208, "resident_allocated_bytes": 1756575232, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"}
+              ]
+            },
+            {
+              "shape": [
+                128,
+                1,
+                2048
+              ],
+              "counters": {
+                "graph_replays": 0,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 2
+              },
+              "samples": [
+                {"elapsed_s": 51.581211956974585, "throughput_tok_s": 39.70437921676399, "ttft_ms": [45.947125996463], "tpot_ms": [25.175865752323116], "latency_ms": [51580.94432100188], "peak_allocated_bytes": 1768094208, "resident_allocated_bytes": 1756575232, "output_sha256": "50d5d87cdc44b87b12ff5426129966d731478f7c951d40a238a642a27a31edba"},
+                {"elapsed_s": 50.76721699198242, "throughput_tok_s": 40.34099407740702, "ttft_ms": [50.60184799367562], "tpot_ms": [24.775933961404018], "latency_ms": [50766.9386669877], "peak_allocated_bytes": 1768094208, "resident_allocated_bytes": 1756575232, "output_sha256": "50d5d87cdc44b87b12ff5426129966d731478f7c951d40a238a642a27a31edba"}
+              ]
+            }
+          ]
+        },
+        "combined": {
+          "init_ms": 1511.583371029701,
+          "rows": [
+            {
+              "shape": [
+                128,
+                1,
+                64
+              ],
+              "counters": {
+                "graph_replays": 252,
+                "graph_captures": 1,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 4
+              },
+              "samples": [
+                {"elapsed_s": 30.70872693200363, "throughput_tok_s": 2.084098117831817, "ttft_ms": [30362.238500034437], "tpot_ms": [5.49832087320586], "latency_ms": [30708.632715046406], "peak_allocated_bytes": 1894205440, "resident_allocated_bytes": 1856822272, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 0.30569608497899026, "throughput_tok_s": 209.35825856061768, "ttft_ms": [52.09536699112505], "tpot_ms": [4.024028158118386], "latency_ms": [305.6091409525834], "peak_allocated_bytes": 1869381632, "resident_allocated_bytes": 1856822272, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 0.3040442280471325, "throughput_tok_s": 210.49569140341916, "ttft_ms": [50.215408962685615], "tpot_ms": [4.027223714353842], "latency_ms": [303.93050296697766], "peak_allocated_bytes": 1869381632, "resident_allocated_bytes": 1856822272, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"},
+                {"elapsed_s": 0.31871248997049406, "throughput_tok_s": 200.80794450799536, "ttft_ms": [58.277593983802944], "tpot_ms": [4.120819729804579], "latency_ms": [317.8892369614914], "peak_allocated_bytes": 1869381632, "resident_allocated_bytes": 1856822272, "output_sha256": "fdd2aa15b4b0e1e9e7e878b213692647ae6aeaff69346b3e92564e9cd49f9e7c"}
+              ]
+            },
+            {
+              "shape": [
+                768,
+                4,
+                48
+              ],
+              "counters": {
+                "graph_replays": 264,
+                "graph_captures": 3,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 100
+              },
+              "samples": [
+                {"elapsed_s": 22.93083620601101, "throughput_tok_s": 8.373004729311607, "ttft_ms": [309.38248394522816, 21811.517085006926, 22218.695002957247, 22618.70676703984], "tpot_ms": [479.50504170334403, 22.710971191198507, 14.626515064477683, 6.6380385740442165], "latency_ms": [22846.119444002397, 22878.932730993256, 22906.1412109877, 22930.694580019917], "peak_allocated_bytes": 1893478400, "resident_allocated_bytes": 1886864896, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.4511887499829754, "throughput_tok_s": 132.30532554931426, "ttft_ms": [278.95888802595437, 627.2772059892304, 925.9386110352352, 1231.8777909968048], "tpot_ms": [23.136284147844986, 16.423824276685952, 10.649275105258331, 4.659243254981776], "latency_ms": [1366.3642429746687, 1399.1969469934702, 1426.4545409823768, 1450.8622239809483], "peak_allocated_bytes": 1902465024, "resident_allocated_bytes": 1886864896, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.490937374997884, "throughput_tok_s": 128.77804475206244, "ttft_ms": [300.5235900054686, 654.1722129913978, 969.6022680145688, 1272.1852069953457], "tpot_ms": [23.528766212737228, 16.701098829953672, 10.568226297494975, 4.651019085902087], "latency_ms": [1406.3756020041183, 1439.1238579992205, 1466.3089039968327, 1490.7831040327437], "peak_allocated_bytes": 1900367360, "resident_allocated_bytes": 1886864896, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"},
+                {"elapsed_s": 1.458374787995126, "throughput_tok_s": 131.65340047049804, "ttft_ms": [274.0494700265117, 624.0055380039848, 928.9850839995779, 1237.8731869976036], "tpot_ms": [23.367760084975668, 16.619278255483493, 10.731244935317243, 4.683288532566834], "latency_ms": [1372.3341940203682, 1405.111616011709, 1433.3535959594883, 1457.9877480282448], "peak_allocated_bytes": 1902465024, "resident_allocated_bytes": 1886864896, "output_sha256": "43cc72e5185178ac49e0770541a99cf4efdedbe886b69332d5902e15c693feb9"}
+              ]
+            },
+            {
+              "shape": [
+                3073,
+                1,
+                32
+              ],
+              "counters": {
+                "graph_replays": 124,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 100
+              },
+              "samples": [
+                {"elapsed_s": 14.559105154010467, "throughput_tok_s": 2.197937281274821, "ttft_ms": [14432.4613440549], "tpot_ms": [4.060128643628089], "latency_ms": [14558.32533200737], "peak_allocated_bytes": 1899424768, "resident_allocated_bytes": 1886864896, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.2624543769634329, "throughput_tok_s": 25.34745063577603, "ttft_ms": [1132.837956014555], "tpot_ms": [4.170884483403737], "latency_ms": [1262.1353750000708], "peak_allocated_bytes": 1899424768, "resident_allocated_bytes": 1886864896, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.2343628590460867, "throughput_tok_s": 25.924305616850415, "ttft_ms": [1109.0603979537264], "tpot_ms": [4.040173001422156], "latency_ms": [1234.3057609978132], "peak_allocated_bytes": 1899424768, "resident_allocated_bytes": 1886864896, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"},
+                {"elapsed_s": 1.2350934499991126, "throughput_tok_s": 25.908970693693657, "ttft_ms": [1108.2955959718674], "tpot_ms": [4.088895936166087], "latency_ms": [1235.0513699930161], "peak_allocated_bytes": 1899424768, "resident_allocated_bytes": 1886864896, "output_sha256": "d74a12b93cc4c93cafb98661559fb802f8d6662d988f40af6f865fc2faa3b2fb"}
+              ]
+            },
+            {
+              "shape": [
+                128,
+                1,
+                2048
+              ],
+              "counters": {
+                "graph_replays": 4094,
+                "graph_captures": 0,
+                "graph_eager_fallbacks": 0,
+                "compiled_prefills": 2
+              },
+              "samples": [
+                {"elapsed_s": 8.316887655993924, "throughput_tok_s": 246.24596179605967, "ttft_ms": [45.289462024811655], "tpot_ms": [4.040673460180561], "latency_ms": [8316.54803501442], "peak_allocated_bytes": 1899424256, "resident_allocated_bytes": 1886864896, "output_sha256": "50d5d87cdc44b87b12ff5426129966d731478f7c951d40a238a642a27a31edba"},
+                {"elapsed_s": 8.296261904994026, "throughput_tok_s": 246.85816617809328, "ttft_ms": [62.05880700144917], "tpot_ms": [4.022406973109663], "latency_ms": [8295.92588095693], "peak_allocated_bytes": 1899424256, "resident_allocated_bytes": 1886864896, "output_sha256": "50d5d87cdc44b87b12ff5426129966d731478f7c951d40a238a642a27a31edba"}
+              ]
+            }
+          ]
+        }
+      },
+      "fixed_history_correctness": [
+        {
+          "graph": true,
+          "compile": false,
+          "max_logits_rmse": 0.0
+        },
+        {
+          "graph": false,
+          "compile": true,
+          "max_logits_rmse": 0.062977
+        },
+        {
+          "graph": true,
+          "compile": true,
+          "max_logits_rmse": 0.062977
+        }
+      ]
+    }
+  },
+  "qwen3_ab": {
+    "baseline_commit": "3e00acf",
+    "baseline": {
+      "eager": {
+        "init_ms": 4682.621943997219,
+        "rows": [
+          {
+            "shape": [
+              128,
+              1,
+              64
+            ],
+            "counters": {
+              "graph_replays": 0,
+              "graph_captures": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0
+            },
+            "samples": [
+              {"elapsed_s": 2.2681063410127535, "throughput_tok_s": 28.217371841314442, "ttft_ms": [984.1553670121357], "tpot_ms": [20.379129364820464], "latency_ms": [2268.040516995825], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.2249576880130917, "throughput_tok_s": 52.24670258105764, "ttft_ms": [22.647063015028834], "tpot_ms": [19.083015586523015], "latency_ms": [1224.8770449659787], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.1982976410072297, "throughput_tok_s": 53.409101219797755, "ttft_ms": [22.457374026998878], "tpot_ms": [18.66339092024617], "latency_ms": [1198.2510020025074], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.2042279579909518, "throughput_tok_s": 53.14608382516965, "ttft_ms": [22.350801969878376], "tpot_ms": [18.759096253825913], "latency_ms": [1204.173865960911], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"}
+            ]
+          },
+          {
+            "shape": [
+              768,
+              4,
+              48
+            ],
+            "counters": {
+              "graph_replays": 0,
+              "graph_captures": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0
+            },
+            "samples": [
+              {"elapsed_s": 1.8625702110002749, "throughput_tok_s": 103.08336236994164, "ttft_ms": [144.2101420252584, 427.6360649964772, 684.9974219803698, 950.8196849492379], "tpot_ms": [28.749958233055757, 25.638135127782665, 22.622319192259, 19.396599510962023], "latency_ms": [1495.458178978879, 1632.6284160022624, 1748.2464240165427, 1862.459861964453], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.822892503987532, "throughput_tok_s": 105.3271103918661, "ttft_ms": [131.85501098632812, 417.2331899753772, 664.1917639644817, 913.7987529975362], "tpot_ms": [28.152987446408083, 25.004879063728485, 22.23095274530351, 19.33991910637099], "latency_ms": [1455.045420967508, 1592.462505970616, 1709.0465429937467, 1822.7749509969726], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.8304517829674296, "throughput_tok_s": 104.89213744201443, "ttft_ms": [131.62846100749448, 415.35850800573826, 672.827156027779, 921.3166479603387], "tpot_ms": [28.424856510568173, 25.264414531386834, 22.251667830092398, 19.34126517091422], "latency_ms": [1467.5967170041986, 1602.7859909809195, 1718.6555440421216, 1830.356110993307], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.8076227069832385, "throughput_tok_s": 106.2168555740434, "ttft_ms": [134.95816598879173, 417.70028200699016, 664.8327820003033, 910.8752890024334], "tpot_ms": [27.929857170130028, 24.74650925525682, 21.966112637644674, 19.07733819160135], "latency_ms": [1447.661452984903, 1580.7862170040607, 1697.240075969603, 1807.5101840076968], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"}
+            ]
+          }
+        ]
+      },
+      "graph": {
+        "init_ms": 1452.9076420003548,
+        "rows": [
+          {
+            "shape": [
+              128,
+              1,
+              64
+            ],
+            "counters": {
+              "graph_replays": 252,
+              "graph_captures": 1,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0
+            },
+            "samples": [
+              {"elapsed_s": 0.23566750495228916, "throughput_tok_s": 271.5690481509395, "ttft_ms": [25.32310102833435], "tpot_ms": [3.3383132697689155], "latency_ms": [235.63683702377602], "peak_allocated_bytes": 3208054272, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.16131701797712594, "throughput_tok_s": 396.73433592155124, "ttft_ms": [22.953694046009332], "tpot_ms": [2.1958831902815117], "latency_ms": [161.29433503374457], "peak_allocated_bytes": 3215786496, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.16024910495616496, "throughput_tok_s": 399.3782056848727, "ttft_ms": [21.858358988538384], "tpot_ms": [2.196321968868789], "latency_ms": [160.22664302727208], "peak_allocated_bytes": 3215786496, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.16092729900265113, "throughput_tok_s": 397.6951107527484, "ttft_ms": [21.75838901894167], "tpot_ms": [2.2081424600429953], "latency_ms": [160.87136400165036], "peak_allocated_bytes": 3215786496, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"}
+            ]
+          },
+          {
+            "shape": [
+              768,
+              4,
+              48
+            ],
+            "counters": {
+              "graph_replays": 264,
+              "graph_captures": 3,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0
+            },
+            "samples": [
+              {"elapsed_s": 1.0895144839887507, "throughput_tok_s": 176.2252845846356, "ttft_ms": [130.78959000995383, 299.20737695647404, 504.63987700641155, 710.7501809950918], "tpot_ms": [16.8688834045439, 14.958734596841671, 12.154313978402222, 8.05704138350693], "latency_ms": [923.6271100235172, 1002.2679030080326, 1075.892633991316, 1089.4311260199174], "peak_allocated_bytes": 3236366848, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.7501433370052837, "throughput_tok_s": 255.95108365089382, "ttft_ms": [136.61638501798734, 312.1040519909002, 461.40058198943734, 610.7706420007162], "tpot_ms": [11.994985191082145, 8.679485341107988, 5.849687978278529, 2.9600536601835903], "latency_ms": [700.3806889988482, 720.0398630229756, 736.3359169685282, 749.8931640293449], "peak_allocated_bytes": 3244093440, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.7381258459645323, "throughput_tok_s": 260.1182454857783, "ttft_ms": [131.88355101738125, 301.5242130495608, 450.15670702559873, 599.2400229442865], "tpot_ms": [11.846219808695482, 8.65517761632602, 5.83924391391152, 2.9535534682663833], "latency_ms": [688.6558820260689, 708.3175610168837, 724.6011709794402, 738.0570359528065], "peak_allocated_bytes": 3244093440, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.7384060960030183, "throughput_tok_s": 260.0195218312704, "ttft_ms": [131.73128198832273, 301.14124703686684, 449.0546780289151, 597.5549800205044], "tpot_ms": [11.851205616852546, 8.665110659537877, 5.864180297531346, 2.995592871423256], "latency_ms": [688.7379459803924, 708.401448035147, 724.6711520128883, 738.3478449773975], "peak_allocated_bytes": 3244093440, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"}
+            ]
+          }
+        ]
+      },
+      "compile": {
+        "init_ms": 1289.8839230183512,
+        "rows": [
+          {
+            "shape": [
+              128,
+              1,
+              64
+            ],
+            "counters": {
+              "graph_replays": 0,
+              "graph_captures": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 4
+            },
+            "samples": [
+              {"elapsed_s": 20.285177823971026, "throughput_tok_s": 3.1550130127215894, "ttft_ms": [19081.91753999563], "tpot_ms": [19.09574495244121], "latency_ms": [20284.949471999425], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.2341105680097826, "throughput_tok_s": 51.859210721459995, "ttft_ms": [28.23243901366368], "tpot_ms": [19.140217841292422], "latency_ms": [1234.0661630150862], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.2232445559930056, "throughput_tok_s": 52.319873149197115, "ttft_ms": [27.558923000469804], "tpot_ms": [18.97857182600077], "latency_ms": [1223.2089480385184], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.2198665339965373, "throughput_tok_s": 52.46475595188487, "ttft_ms": [27.39568502875045], "tpot_ms": [18.927598698249472], "latency_ms": [1219.8344030184671], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"}
+            ]
+          },
+          {
+            "shape": [
+              768,
+              4,
+              48
+            ],
+            "counters": {
+              "graph_replays": 0,
+              "graph_captures": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 100
+            },
+            "samples": [
+              {"elapsed_s": 35.49284462101059, "throughput_tok_s": 5.40954105116563, "ttft_ms": [164.35656300745904, 33996.58919702051, 34279.99780897517, 34562.38165101968], "tpot_ms": [743.726829957326, 26.83504816996766, 23.3432564257763, 19.791739446636132], "latency_ms": [35119.51757100178, 35257.83646100899, 35377.130860986654, 35492.593405011576], "peak_allocated_bytes": 3241428992, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.9810192679869942, "throughput_tok_s": 96.91980441719788, "ttft_ms": [166.03403602493927, 489.1753650153987, 769.4330280064605, 1050.7439370267093], "tpot_ms": [30.69486804281738, 26.766246042283687, 23.34025874486233, 19.79133242523258], "latency_ms": [1608.692834037356, 1747.188929002732, 1866.4251890149899, 1980.9365610126406], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.9842036699992605, "throughput_tok_s": 96.76426009234807, "ttft_ms": [163.6106469668448, 487.6717849983834, 769.2150419461541, 1051.7325149849057], "tpot_ms": [30.83122314939751, 26.876441660049828, 23.41073657450405, 19.838186170400537], "latency_ms": [1612.6781349885277, 1750.8645430207253, 1869.5196609478444, 1984.127264993731], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.9856222880189307, "throughput_tok_s": 96.69512734547301, "ttft_ms": [165.9428629791364, 490.8751489710994, 771.287925017532, 1054.5915350085124], "tpot_ms": [30.770683467903353, 26.81979212781137, 23.389086744034703, 19.80751865924871], "latency_ms": [1612.164985970594, 1751.4053789782338, 1870.575001987163, 1985.5449119932018], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"}
+            ]
+          }
+        ]
+      },
+      "combined": {
+        "init_ms": 1827.2093380219303,
+        "rows": [
+          {
+            "shape": [
+              128,
+              1,
+              64
+            ],
+            "counters": {
+              "graph_replays": 252,
+              "graph_captures": 1,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 4
+            },
+            "samples": [
+              {"elapsed_s": 0.2659268000279553, "throughput_tok_s": 240.66773259886577, "ttft_ms": [29.83522100839764], "tpot_ms": [3.7470165555114074], "latency_ms": [265.8972640056163], "peak_allocated_bytes": 3208054272, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.1586064170114696, "throughput_tok_s": 403.5145689935852, "ttft_ms": [28.74684100970626], "tpot_ms": [2.060932650541266], "latency_ms": [158.585597993806], "peak_allocated_bytes": 3211067904, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.1581522070337087, "throughput_tok_s": 404.6734547710674, "ttft_ms": [28.46108004450798], "tpot_ms": [2.058270476048901], "latency_ms": [158.13212003558874], "peak_allocated_bytes": 3211067904, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.15696460800245404, "throughput_tok_s": 407.73522652316245, "ttft_ms": [27.21520996419713], "tpot_ms": [2.059192380993553], "latency_ms": [156.94432996679097], "peak_allocated_bytes": 3211067904, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"}
+            ]
+          },
+          {
+            "shape": [
+              768,
+              4,
+              48
+            ],
+            "counters": {
+              "graph_replays": 264,
+              "graph_captures": 3,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 100
+            },
+            "samples": [
+              {"elapsed_s": 1.0474756180192344, "throughput_tok_s": 183.29782259091627, "ttft_ms": [162.81814296962693, 366.353977995459, 606.3041720190085, 849.8195690335706], "tpot_ms": [17.82170565987125, 13.888904978422092, 9.113985702068485, 4.204076318506231], "latency_ms": [1000.4383089835756, 1019.1325119812973, 1034.6615000162274, 1047.4111560033634], "peak_allocated_bytes": 3236366848, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.8646131440182216, "throughput_tok_s": 222.0646324062286, "ttft_ms": [166.7814189568162, 370.8380880416371, 548.6514790100046, 733.0732950358652], "tpot_ms": [13.847007532604039, 9.902312020285729, 6.4493347234290805, 2.797069595234984], "latency_ms": [817.590772989206, 836.2467529950663, 851.7702110111713, 864.5355660119094], "peak_allocated_bytes": 3239374848, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.8514827059698291, "throughput_tok_s": 225.48901892412974, "ttft_ms": [161.35672497330233, 364.67033700319007, 540.9172010258771, 719.8605210287496], "tpot_ms": [13.681085426063138, 9.754278467958198, 6.334853446497482, 2.7990356592976666], "latency_ms": [804.3677399982698, 823.1214249972254, 838.6553130112588, 851.41519701574], "peak_allocated_bytes": 3239374848, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.8517449810169637, "throughput_tok_s": 225.41958482779253, "ttft_ms": [162.30295604327694, 365.0701839942485, 540.6894080224447, 720.2770190197043], "tpot_ms": [13.669274531879482, 9.751892638729608, 6.345408531450766, 2.7958860638194736], "latency_ms": [804.7588590416126, 823.4091380145401, 838.9236090006307, 851.6836640192196], "peak_allocated_bytes": 3239374848, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"}
+            ]
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "eager": {
+        "init_ms": 4350.834721990395,
+        "rows": [
+          {
+            "shape": [
+              128,
+              1,
+              64
+            ],
+            "counters": {
+              "graph_replays": 0,
+              "graph_captures": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0
+            },
+            "samples": [
+              {"elapsed_s": 2.228543784993235, "throughput_tok_s": 28.718304944676813, "ttft_ms": [956.2089210376143], "tpot_ms": [20.194955301352792], "latency_ms": [2228.49110502284], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.219423739996273, "throughput_tok_s": 52.48380681861713, "ttft_ms": [22.379170986823738], "tpot_ms": [19.000180888854498], "latency_ms": [1219.3905669846572], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.2019575710291974, "throughput_tok_s": 53.246471874376454, "ttft_ms": [22.29476999491453], "tpot_ms": [18.724351206661336], "latency_ms": [1201.9288960145786], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.2017200170084834, "throughput_tok_s": 53.25699754866295, "ttft_ms": [22.332892986014485], "tpot_ms": [18.719932460780477], "latency_ms": [1201.6886380151846], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"}
+            ]
+          },
+          {
+            "shape": [
+              768,
+              4,
+              48
+            ],
+            "counters": {
+              "graph_replays": 0,
+              "graph_captures": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0
+            },
+            "samples": [
+              {"elapsed_s": 1.8508445019833744, "throughput_tok_s": 103.73642939439365, "ttft_ms": [132.0448800106533, 416.50317201856524, 673.2887600082904, 940.3697130037472], "tpot_ms": [28.79689338225673, 25.67345542496348, 22.676328531506055, 19.369381107142235], "latency_ms": [1485.4988689767197, 1623.1555769918486, 1739.076200989075, 1850.7306250394322], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.8188766750390641, "throughput_tok_s": 105.55965813123443, "ttft_ms": [131.57989899627864, 414.58535904530436, 661.8703629937954, 911.4017120446078], "tpot_ms": [28.136510554294876, 24.993795850760044, 22.19634885067477, 19.306394084544973], "latency_ms": [1453.9958950481378, 1589.2937640310265, 1705.0987589755096, 1818.8022340182215], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.820791043981444, "throughput_tok_s": 105.44867333055528, "ttft_ms": [131.53343001613393, 414.85173196997494, 661.8051669793203, 910.6074339943007], "tpot_ms": [28.16869844707284, 25.02518563848385, 22.24331623329682, 19.36388119158553], "latency_ms": [1455.4622570285574, 1591.035456978716, 1707.2410299442708, 1820.7098499988206], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.8274885910213925, "throughput_tok_s": 105.06221540496198, "ttft_ms": [143.5879580094479, 427.4057649890892, 674.146767007187, 920.9784309496172], "tpot_ms": [28.121017616866354, 24.958797277228786, 22.169204935322497, 19.286052681793002], "latency_ms": [1465.2757860021666, 1600.4692370188423, 1716.0993989673443, 1827.4229069938883], "peak_allocated_bytes": 3206565376, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"}
+            ]
+          }
+        ]
+      },
+      "graph": {
+        "init_ms": 1500.0522580230609,
+        "rows": [
+          {
+            "shape": [
+              128,
+              1,
+              64
+            ],
+            "counters": {
+              "graph_replays": 252,
+              "graph_captures": 1,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0
+            },
+            "samples": [
+              {"elapsed_s": 0.24074351298622787, "throughput_tok_s": 265.8430925350052, "ttft_ms": [26.48474497254938], "tpot_ms": [3.400393397665568], "latency_ms": [240.70952902548015], "peak_allocated_bytes": 3208054272, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.1623066950123757, "throughput_tok_s": 394.31521906795075, "ttft_ms": [23.389011970721185], "tpot_ms": [2.2046688568985298], "latency_ms": [162.28314995532855], "peak_allocated_bytes": 3215786496, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.16119584097759798, "throughput_tok_s": 397.03257610036184, "ttft_ms": [22.237171011511236], "tpot_ms": [2.2053377460762267], "latency_ms": [161.17344901431352], "peak_allocated_bytes": 3215786496, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.16118803701829165, "throughput_tok_s": 397.05179853227736, "ttft_ms": [22.23966602468863], "tpot_ms": [2.2051898413337767], "latency_ms": [161.16662602871656], "peak_allocated_bytes": 3215786496, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"}
+            ]
+          },
+          {
+            "shape": [
+              768,
+              4,
+              48
+            ],
+            "counters": {
+              "graph_replays": 264,
+              "graph_captures": 3,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 0
+            },
+            "samples": [
+              {"elapsed_s": 0.9419109640293755, "throughput_tok_s": 203.8409226904509, "ttft_ms": [145.12945502065122, 316.52387097710744, 524.9498029588722, 733.8364870520309], "tpot_ms": [15.852831383334829, 12.64842714931063, 8.582503127399832, 4.425573381942082], "latency_ms": [890.2125300373882, 910.999946994707, 928.3274499466643, 941.8384360033087], "peak_allocated_bytes": 3236366848, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.7478089060168713, "throughput_tok_s": 256.75008475449783, "ttft_ms": [136.9236460304819, 308.0666539608501, 457.90715102339163, 608.3114860230125], "tpot_ms": [11.939285915008092, 8.717830680518787, 5.8777992343629135, 2.965800020784298], "latency_ms": [698.0700840358622, 717.8046959452331, 734.1637150384486, 747.7040869998746], "peak_allocated_bytes": 3244093440, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.7450823709950782, "throughput_tok_s": 257.68962932726305, "ttft_ms": [132.93413998326287, 304.95170498033985, 456.17217500694096, 605.7617570040748], "tpot_ms": [11.967074914904748, 8.727338680244507, 5.858075085462645, 2.9627258933961707], "latency_ms": [695.386660983786, 715.1366229518317, 731.5017040236853, 745.0098739936948], "peak_allocated_bytes": 3244093440, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.740804978995584, "throughput_tok_s": 259.177523699047, "ttft_ms": [132.78493902180344, 302.969119977206, 451.99530402896926, 601.5675129601732], "tpot_ms": [11.880176914657683, 8.678450745758303, 5.856637659660996, 2.9611925748077796], "latency_ms": [691.1532540107146, 710.8563050278462, 727.2572740330361, 740.7435639761388], "peak_allocated_bytes": 3244093440, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"}
+            ]
+          }
+        ]
+      },
+      "compile": {
+        "init_ms": 1377.9531699838117,
+        "rows": [
+          {
+            "shape": [
+              128,
+              1,
+              64
+            ],
+            "counters": {
+              "graph_replays": 0,
+              "graph_captures": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 4
+            },
+            "samples": [
+              {"elapsed_s": 12.439519300009124, "throughput_tok_s": 5.144893340046754, "ttft_ms": [11248.634587042034], "tpot_ms": [18.89956193617619], "latency_ms": [12439.306989021134], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.2081166930147447, "throughput_tok_s": 52.97501505445956, "ttft_ms": [27.465481020044535], "tpot_ms": [18.739968729538045], "latency_ms": [1208.0835109809414], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.2165945449960418, "throughput_tok_s": 52.60585810057879, "ttft_ms": [27.112843003124], "tpot_ms": [18.87997061971368], "latency_ms": [1216.5509920450859], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 1.2099066770169884, "throughput_tok_s": 52.896641712723905, "ttft_ms": [27.773193025495857], "tpot_ms": [18.763382809184904], "latency_ms": [1209.866310004145], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"}
+            ]
+          },
+          {
+            "shape": [
+              768,
+              4,
+              48
+            ],
+            "counters": {
+              "graph_replays": 0,
+              "graph_captures": 0,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 100
+            },
+            "samples": [
+              {"elapsed_s": 20.01582078402862, "throughput_tok_s": 9.592412026051116, "ttft_ms": [167.67999302828684, 18537.51634102082, 18817.12761701783, 19097.568714991212], "tpot_ms": [414.48552046773676, 26.550481808025072, 23.098877808227737, 19.535488914698362], "latency_ms": [19648.499455011915, 19785.388985997997, 19902.774874004535, 20015.736693982035], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.9626716690254398, "throughput_tok_s": 97.82583762231468, "ttft_ms": [162.77887602336705, 484.4725910224952, 762.5681959907524, 1042.3186250263825], "tpot_ms": [30.478303042052193, 26.551444381921293, 23.129025020914032, 19.580186893321336], "latency_ms": [1595.2591189998202, 1732.390476972796, 1849.632371973712, 1962.5874090124853], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.9567253009881824, "throughput_tok_s": 98.12312433586689, "ttft_ms": [162.18155401293188, 480.09096196619794, 757.4021610198542, 1035.730476025492], "tpot_ms": [30.345841681218133, 26.51294478725523, 23.10518234066586, 19.593603510231254], "latency_ms": [1588.436113030184, 1726.1993669671938, 1843.3457310311496, 1956.629841006361], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 1.956257138052024, "throughput_tok_s": 98.14660673452532, "ttft_ms": [161.76424297736958, 481.52841202681884, 757.7575410250574, 1036.284670990426], "tpot_ms": [30.34669595790353, 26.458510574191173, 23.073889170228405, 19.572223170085792], "latency_ms": [1588.0589529988356, 1725.078409013804, 1842.2303320257924, 1956.1791599844582], "peak_allocated_bytes": 3202240000, "resident_allocated_bytes": 3199220736, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"}
+            ]
+          }
+        ]
+      },
+      "combined": {
+        "init_ms": 1675.5021029966883,
+        "rows": [
+          {
+            "shape": [
+              128,
+              1,
+              64
+            ],
+            "counters": {
+              "graph_replays": 252,
+              "graph_captures": 1,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 4
+            },
+            "samples": [
+              {"elapsed_s": 0.2197493159910664, "throughput_tok_s": 291.24095204283515, "ttft_ms": [28.454051993321627], "tpot_ms": [3.0359435708276807], "latency_ms": [219.71849695546553], "peak_allocated_bytes": 3208054272, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.15826367400586605, "throughput_tok_s": 404.38843848417065, "ttft_ms": [28.472615987993777], "tpot_ms": [2.059756937096753], "latency_ms": [158.2373030250892], "peak_allocated_bytes": 3211198976, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.15762353094760329, "throughput_tok_s": 406.0307469020896, "ttft_ms": [27.74948801379651], "tpot_ms": [2.06098338082758], "latency_ms": [157.59144100593403], "peak_allocated_bytes": 3211198976, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"},
+              {"elapsed_s": 0.15759751200675964, "throughput_tok_s": 406.0977815262396, "ttft_ms": [27.840378985274583], "tpot_ms": [2.0592703016489624], "latency_ms": [157.57440798915923], "peak_allocated_bytes": 3211198976, "resident_allocated_bytes": 3208048640, "output_sha256": "9521b3c02df2dc690babb28010859bc44df968cec2570dc5604e4f8ccb56a9f2"}
+            ]
+          },
+          {
+            "shape": [
+              768,
+              4,
+              48
+            ],
+            "counters": {
+              "graph_replays": 264,
+              "graph_captures": 3,
+              "graph_eager_fallbacks": 0,
+              "compiled_prefills": 100
+            },
+            "samples": [
+              {"elapsed_s": 1.0331205110414885, "throughput_tok_s": 185.8447276459983, "ttft_ms": [160.5102380272001, 361.9844060158357, 600.2005900372751, 838.3847530349158], "tpot_ms": [17.56431206322691, 13.675434127241928, 8.938046021169011, 4.1419149777713296], "latency_ms": [986.032904998865, 1004.7298099962063, 1020.2887530322187, 1033.0547569901682], "peak_allocated_bytes": 3236366848, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.8469621239928529, "throughput_tok_s": 226.69254570068614, "ttft_ms": [161.99249401688576, 363.02996502490714, 537.8659600391984, 715.3056049719453], "tpot_ms": [13.572749020432697, 9.692354169872372, 6.303592425265766, 2.7996623836596437], "latency_ms": [799.9116979772225, 818.5706110089086, 834.1348040266894, 846.8897370039485], "peak_allocated_bytes": 3239505920, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.8479446329874918, "throughput_tok_s": 226.42987823809037, "ttft_ms": [162.93653094908223, 363.41655696742237, 538.5037880041637, 716.2404350237921], "tpot_ms": [13.572503873295686, 9.704081680962538, 6.310595022365847, 2.8006546806167574], "latency_ms": [800.8442129939795, 819.5083959726617, 835.1017540553585, 847.8712050127797], "peak_allocated_bytes": 3239505920, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"},
+              {"elapsed_s": 0.8542025719652884, "throughput_tok_s": 224.77103944824245, "ttft_ms": [159.86003499710932, 362.7262889640406, 544.8889170074835, 722.5100560463034], "tpot_ms": [13.77198478811361, 9.852668552837791, 6.307986914180219, 2.8003131700778736], "latency_ms": [807.143320038449, 825.8017109474167, 841.3643019739538, 854.1247750399634], "peak_allocated_bytes": 3239505920, "resident_allocated_bytes": 3236355072, "output_sha256": "c9603a0d66de06725b0a95e7390018d5ab92de4ab9b3f505cab358ca56d52c6f"}
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "http": {
+    "rtx": {
+      "chat_sse_matches": true,
+      "chat_usage": {
+        "prompt_tokens": 20,
+        "completion_tokens": 51,
+        "total_tokens": 71
+      },
+      "sse_events": 51,
+      "serial_parallel_match_counts": [
+        18,
+        22,
+        32,
+        32
+      ],
+      "cancelled_and_reused": true,
+      "metrics": {
+        "recurrent_free_slots": 2,
+        "recurrent_total_slots": 2,
+        "recurrent_state_bytes": 78151680,
+        "kv_free_blocks": 32,
+        "kv_total_blocks": 32,
+        "worker_requests": 0,
+        "cancelled_requests": 1,
+        "graph_replays": 298,
+        "compiled_prefills": 27
+      }
+    }
+  },
+  "first_decode_capture_rtx4090": [
+    {
+      "batch": 1,
+      "first_decode_graph_ms": 80.55921900086105
+    }
+  ]
+}

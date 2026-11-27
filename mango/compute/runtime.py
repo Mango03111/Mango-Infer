@@ -25,7 +25,8 @@ from mango.control.validation import validate_plan
 from mango.distributed.communication import Communicator
 from mango.kv import PagedKVCache
 from mango.kv.capacity import KVCapacityError, estimate_capacity, validate_capacity_options
-from mango.models.interfaces import ExecutionOptions, NativeModel
+from mango.kv.recurrent_state import RecurrentStatePool
+from mango.models.interfaces import ExecutionOptions, NativeModel, RecurrentModel
 from mango.sampling import SamplingParams, resolve_sampling
 
 
@@ -113,6 +114,7 @@ class RuntimeRequest:
     waiting_seconds: float = 0.0
     sampling_params: SamplingParams | None = None
     generator: torch.Generator | None = None
+    recurrent_slot: int | None = None
 
     @property
     def input_ids(self):
@@ -144,6 +146,7 @@ class SingleGPURuntime:
         config = config or RuntimeConfig()
         adapter = runner.native_adapter()
         adapter.validate_config(runner.config)
+        adapter.validate_runtime(config)
         self.moe_decode_backend = adapter.resolve_decode_backend(
             runner.config, runner.device, backend=config.moe_decode_backend,
             cuda_graph=config.cuda_graph,
@@ -185,6 +188,23 @@ class SingleGPURuntime:
         )
         self._graph_batch_limit = self.model.graph_batch_limit
         self._weight_shard = self.model.weight_shard
+        self._recurrent = None
+        self._forward_recurrent = None
+        self._recurrent_decode = None
+        scratch_slots = 0
+        if hasattr(self.model, "recurrent_layout"):
+            model: RecurrentModel = self.model
+            if config.cuda_graph:
+                scratch_slots = min(
+                    config.max_batch_size, self._graph_batch_limit or config.max_batch_size,
+                )
+                self._recurrent_decode = model.forward_decode
+            self._recurrent = RecurrentStatePool(
+                model.recurrent_layout(), config.max_batch_size,
+                device=self.device, dtype=model.weight_dtype, scratch_slots=scratch_slots,
+            )
+            model.bind_recurrent_state(self._recurrent)
+            self._forward_recurrent = model.forward_recurrent
         layout = self.model.cache_layout(config.block_size)
         model_bytes = sum(p.numel() * p.element_size() for p in self.model.parameters())
         if config.num_blocks is None and self.device.type != "cuda":
@@ -202,7 +222,7 @@ class SingleGPURuntime:
         # It is an estimate, not a guarantee against workload-specific CUDA OOM.
         reserve = int(config.memory_reserve_mb * 1024**2)
         if config.cuda_graph:
-            reserve += 256 * 1024**2
+            reserve += 256 * 1024**2 + scratch_slots * layout.bytes_per_block
         try:
             self.capacity = estimate_capacity(
                 bytes_per_block=layout.bytes_per_block,
@@ -238,9 +258,13 @@ class SingleGPURuntime:
             device=self.device,
             dtype=self.model.weight_dtype,
             prefix_backend=config.prefix_backend,
+            scratch_blocks=scratch_slots,
         )
         self.model.bind_cache(self.pool)
-        self.prefill_forward = self.model.compile_prefill() if config.compile_prefill else self.model
+        self.prefill_forward = (
+            self.model.compile_prefill() if config.compile_prefill
+            else (self._forward_recurrent or self.model)
+        )
         self.requests: dict[str, RuntimeRequest] = {}
         self._completed: OrderedDict[str, RuntimeRequest] = OrderedDict()
         self._request_ids = request_counter(1)
@@ -434,6 +458,8 @@ class SingleGPURuntime:
     def _apply_admissions(self, plan):
         for admission in plan.admissions:
             request = self.requests[admission.request_id]
+            if self._recurrent is not None:
+                request.recurrent_slot = self._recurrent.acquire(request.request_id)
             self.pool.attach_prefix(request.request_id, admission.prefix_blocks)
             request.cached_tokens = admission.cached_tokens
             request.prefix_hit_tokens = admission.cached_tokens
@@ -468,6 +494,9 @@ class SingleGPURuntime:
         req.finished_at = time.perf_counter()
         self.stats["kv_released_references"] += self.pool.allocated_blocks(req.request_id)
         self.pool.release(req.request_id)
+        if self._recurrent is not None:
+            self._recurrent.release(req.request_id)
+            req.recurrent_slot = None
         if req in self.active:
             self.active.remove(req)
             self._reserved -= self._pages(req) if self.config.kv_policy == "reserved" else 0
@@ -632,13 +661,33 @@ class SingleGPURuntime:
             comm.broadcast(tokens, src=source, group=state.pipeline_group)
         return tokens
 
-    def _decode_graph(self, tensors, max_key):
+    def _decode_graph(self, tensors, max_key, *, state_slots=None):
         batch = tensors[0].numel()
         if batch not in self._graphs:
             static = tuple(t.clone() for t in tensors)
+            static_state = None
+            if state_slots is not None:
+                # Capture against inaccessible slots and pages. Warmup advances
+                # recurrent state, so it cannot run against an active request.
+                scratch_pages = torch.arange(batch, device=self.device) + self.config.num_blocks
+                static[0].zero_()
+                static[1].zero_()
+                static[2].copy_(scratch_pages * self.config.block_size)
+                static[3].zero_()
+                static[3][:, 0].copy_(scratch_pages)
+                static[4].fill_(1)
+                start = self._recurrent.capacity
+                self._recurrent.conv[:, start:start + batch].zero_()
+                self._recurrent.recurrent[:, start:start + batch].zero_()
+                static_state = torch.arange(start, start + batch, device=self.device)
 
             def forward():
-                hidden = self.model(*static, False, 1, self.config.context_length)
+                if static_state is None:
+                    hidden = self.model(*static, False, 1, self.config.context_length)
+                else:
+                    hidden = self._recurrent_decode(
+                        *static, static_state, self.config.context_length,
+                    )
                 return self.model.logits(hidden)
 
             stream = torch.cuda.Stream(device=self.device)
@@ -650,19 +699,21 @@ class SingleGPURuntime:
             graph = torch.cuda.CUDAGraph()
             with torch.cuda.graph(graph, stream=stream):
                 output = forward()
-            self._graphs[batch] = (graph, static, output)
+            self._graphs[batch] = (graph, static, output, static_state, None)
             self.stats["graph_captures"] += 1
-        graph, static, output = self._graphs[batch]
+        graph, static, output, static_state, previous_slots = self._graphs[batch]
         if static is tensors:
             self.stats["graph_metadata_direct_replays"] += 1
         else:
             for dst, src in zip(static, tensors):
                 dst.copy_(src)
-            # Future stable steps update the graph-owned buffers on the same
-            # stream, eliminating these six metadata copies before replay.
+            # Future stable steps update the graph-owned metadata on the same stream.
             if self._decode_metadata is not None and self._decode_metadata[2] is tensors:
                 signature, ends, _ = self._decode_metadata
                 self._decode_metadata = (signature, ends, static)
+        if static_state is not None and state_slots != previous_slots:
+            static_state.copy_(torch.tensor(state_slots, device=self.device))
+            self._graphs[batch] = (graph, static, output, static_state, state_slots)
         graph.replay()
         self.stats["graph_replays"] += 1
         return output
@@ -670,12 +721,24 @@ class SingleGPURuntime:
     def _execute(self, seqs, counts, *, prefill, gpu_ids=None):
         tensors, max_query, max_key = self._metadata(seqs, counts, gpu_ids)
         if not prefill and self._can_replay_decode_graph(len(seqs)):
-            logits = self._decode_graph(tensors, max_key)
+            if self._recurrent_decode is None:
+                logits = self._decode_graph(tensors, max_key)
+            else:
+                logits = self._decode_graph(
+                    tensors, max_key, state_slots=tuple(req.recurrent_slot for req in seqs),
+                )
         else:
             if not prefill and self.config.cuda_graph:
                 self.stats["graph_eager_fallbacks"] += 1
             forward = self.prefill_forward if prefill else self.model
-            hidden = forward(*tensors, prefill, max_query, max_key)
+            if self._forward_recurrent is None:
+                hidden = forward(*tensors, prefill, max_query, max_key)
+            else:
+                recurrent_forward = self.prefill_forward if prefill else self._forward_recurrent
+                hidden = recurrent_forward(
+                    *tensors, prefill, max_query, max_key,
+                    state_slots=tuple(req.recurrent_slot for req in seqs), counts=tuple(counts),
+                )
             last = tensors[-1][1:].long() - 1
             logits = self.model.logits(hidden[last])
         for req, count in zip(seqs, counts):
