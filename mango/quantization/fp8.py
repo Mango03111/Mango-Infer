@@ -23,29 +23,20 @@ def checkpoint_quantization(config) -> str | None:
     return method.lower()
 
 
-def prepare_quantization(config, mode: str, device: torch.device) -> str | None:
-    """Resolve explicit quantization selection against checkpoint metadata."""
-
-    method = checkpoint_quantization(config)
+def resolve_quantization(method: str | None, mode: str) -> str | None:
+    """Resolve the requested execution format without changing the checkpoint config."""
     if mode == "nvfp4":
         raise ValueError(
             "NVFP4 execution is not implemented; the current backend supports fine-grained FP8"
         )
     if method not in {None, "fp8"}:
         raise ValueError(f"checkpoint quantization method {method!r} is not supported")
-
     if mode == "none":
-        if method == "fp8":
-            value = config.quantization_config
-            if hasattr(value, "dequantize"):
-                value.dequantize = True
-            else:
-                config.quantization_config = {**value, "dequantize": True}
         return None
+    return "fp8" if mode == "fp8" else method
 
-    if mode == "fp8" and method is None:
-        method = "fp8"
 
+def validate_quantization_device(method: str | None, device: torch.device) -> None:
     if method == "fp8":
         if device.type != "cuda":
             raise ValueError("fine-grained FP8 execution requires a CUDA device")
@@ -54,6 +45,18 @@ def prepare_quantization(config, mode: str, device: torch.device) -> str | None:
             raise ValueError(
                 f"fine-grained FP8 execution requires compute capability 8.9 or newer; got {capability}"
             )
+
+
+def prepare_quantization(config, mode: str, device: torch.device) -> str | None:
+    checkpoint_method = checkpoint_quantization(config)
+    method = resolve_quantization(checkpoint_method, mode)
+    validate_quantization_device(method, device)
+    if mode == "none" and checkpoint_method == "fp8":
+        value = config.quantization_config
+        if hasattr(value, "dequantize"):
+            value.dequantize = True
+        else:
+            config.quantization_config = {**value, "dequantize": True}
     return method
 
 

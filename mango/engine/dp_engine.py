@@ -17,10 +17,10 @@ from mango.distributed.dp.metrics import aggregate_metrics
 from mango.distributed.errors import ReplicaUnavailable, RequestCapacityExceeded
 from mango.engine.async_engine import AsyncStream
 from mango.engine.dp_worker import run_replica
+from mango.engine.model_launch import runtime_config_from_args, validate_model_launch
 from mango.engine.output import GenerationOutput
 from mango.engine.stream import StreamOutput
 from mango.models import ModelConfig, Tokenizer
-from mango.quantization.fp8 import checkpoint_quantization
 
 _STARTUP_TIMEOUT = 300
 _CANCEL_TIMEOUT = 5
@@ -182,9 +182,13 @@ class DataParallelEngine:
 
     async def _start(self):
         def load_tokenizer():
-            config = ModelConfig(self.args.model, quantization=self.args.quantization)
-            if self.args.quantization in {"fp8", "nvfp4"} or checkpoint_quantization(config.hf_config):
-                raise ValueError("online data parallelism requires an unquantized checkpoint")
+            config = ModelConfig(
+                self.args.model, dtype=self.args.dtype, quantization=self.args.quantization,
+            )
+            validate_model_launch(
+                runtime_config_from_args(self.args), config,
+                tuple(torch.device(device) for device in self.devices), online_dp=True,
+            )
             return Tokenizer.from_pretrained(str(config.model_path), trust_remote_code=config.trust_remote_code)
 
         self._tokenizer = await asyncio.to_thread(load_tokenizer)

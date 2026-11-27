@@ -180,6 +180,7 @@ class SingleGPURuntime:
         self._runtime_id = uuid4().hex
         self._state_version = 0
         self._standalone_scheduler = Scheduler()
+        self._model_is_moe = runner.config.is_moe
         if config.context_length > runner.config.max_position_embeddings:
             raise ValueError("context_length exceeds model maximum")
         if (
@@ -371,7 +372,8 @@ class SingleGPURuntime:
             raise ValueError(
                 "non-empty prompt, positive output length and finite temperature required"
             )
-        if any(not isinstance(i, int) or i < 0 or i >= self.runner.config.vocab_size for i in ids):
+        vocab_size = self.runner.config.vocab_size
+        if any(not isinstance(i, int) or i < 0 or i >= vocab_size for i in ids):
             raise ValueError("prompt token is outside model vocabulary")
         if len(ids) + max_new_tokens > self.config.context_length:
             raise ValueError("prompt and output exceed context_length")
@@ -586,7 +588,7 @@ class SingleGPURuntime:
 
     def _can_replay_decode_graph(self, batch_size):
         return self.config.cuda_graph and (
-            not self.runner.config.is_moe or batch_size <= MOE_TRITON_DECODE_MAX_BATCH
+            not self._model_is_moe or batch_size <= MOE_TRITON_DECODE_MAX_BATCH
         )
 
     def _metadata(self, seqs, counts, gpu_ids=None):

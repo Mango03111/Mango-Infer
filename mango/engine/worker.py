@@ -17,8 +17,8 @@ from mango.distributed.parallel_state import initialize_parallel_state, shutdown
 from mango.distributed.pp import PipelineStage
 from mango.engine.engine_args import EngineArgs
 from mango.engine.executor import WorkerResult
+from mango.engine.model_launch import runtime_config_from_args, validate_model_launch
 from mango.models import ModelConfig, Tokenizer
-from mango.quantization.fp8 import checkpoint_quantization
 from mango.utils.logging import get_logger, log_fields
 
 
@@ -42,43 +42,8 @@ class SingleGPUWorker:
 
     @classmethod
     def from_engine_args(cls, args: EngineArgs) -> SingleGPUWorker:
-        config = RuntimeConfig(
-            context_length=args.context_length,
-            block_size=args.block_size,
-            num_blocks=args.num_blocks,
-            max_batch_size=args.max_batch_size,
-            token_budget=args.token_budget,
-            attention_backend=args.attention_backend,
-            fast_ops=args.fast_ops,
-            gpu_metadata=args.gpu_metadata,
-            fused_norm_rope=args.fused_norm_rope,
-            fused_add_norm=args.fused_add_norm,
-            compile_prefill=args.compile_prefill,
-            cuda_graph=args.cuda_graph,
-            moe_decode_backend=args.moe_decode_backend,
-            async_decode=args.async_decode,
-            max_completed_requests=args.max_completed_requests,
-            prefix_backend=args.prefix_backend,
-            gpu_memory_utilization=args.gpu_memory_utilization,
-            memory_reserve_mb=args.memory_reserve_mb,
-            kv_policy=args.kv_policy,
-            capacity_action=args.capacity_action,
-            max_wait_seconds=args.max_wait_seconds,
-            request_timeout_seconds=args.request_timeout_seconds,
-        )
+        config = runtime_config_from_args(args)
         model_config = ModelConfig(args.model, dtype=args.dtype, quantization=args.quantization)
-        if args.quantization == "nvfp4":
-            raise ValueError(
-                "NVFP4 execution is not implemented; the current backend supports fine-grained FP8"
-            )
-        checkpoint_method = checkpoint_quantization(model_config.hf_config)
-        uses_fp8 = args.quantization == "fp8" or (
-            args.quantization == "auto" and checkpoint_method == "fp8"
-        )
-        if uses_fp8 and model_config.is_moe:
-            raise ValueError("fine-grained FP8 MoE expert execution is not implemented yet")
-        if config.context_length > model_config.max_position_embeddings:
-            raise ValueError("context_length exceeds model maximum")
         requested_device = torch.device(args.device)
         parallel_config = DistributedConfig.from_environment(
             tensor_parallel_size=args.tensor_parallel_size,
@@ -88,15 +53,14 @@ class SingleGPUWorker:
             master_addr=args.master_addr,
             master_port=args.master_port,
         )
-        config.resolve_moe_decode_backend(
-            model_config, requested_device, distributed=parallel_config.is_distributed,
+        device = (
+            torch.device("cuda", parallel_config.local_rank)
+            if parallel_config.is_distributed and requested_device.type == "cuda"
+            else requested_device
         )
-        if uses_fp8 and (
-            parallel_config.tensor_parallel_size > 1
-            or parallel_config.pipeline_parallel_size > 1
-            or parallel_config.data_parallel_size > 1
-        ):
-            raise ValueError("quantized execution currently supports single-GPU mode only")
+        checkpoint_method = validate_model_launch(
+            config, model_config, (device,), distributed=parallel_config.is_distributed,
+        )
         if parallel_config.is_distributed and checkpoint_method is None:
             from mango.models.qwen3_shards import can_load_qwen3_shard, validate_qwen3_sharding
 
@@ -105,9 +69,6 @@ class SingleGPUWorker:
         state = initialize_parallel_state(
             parallel_config, device_type=requested_device.type
         )
-        device = args.device
-        if state.is_distributed and requested_device.type == "cuda":
-            device = f"cuda:{state.local_rank}"
         try:
             runner = ModelRunner.from_pretrained(
                 model_config, device=device, parallel_state=state, rank_local=True
