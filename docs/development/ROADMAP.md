@@ -19,7 +19,7 @@
 | FP8 性能 | FP8 常驻显存约为 BF16 的 46.8%，但 Qwen3-0.6B 实测吞吐约低 26%～31%；瓶颈尚未通过算子级 profiling 确认 | 分解 Prefill/Decode 与 Linear 耗时，评估量化/GEMM 融合和投影合并，增加不同模型及 batch 对比 | Issue [#28](https://github.com/Mango03111/Mango-Infer/issues/28) |
 | TP/PP/DP 完整性 | PP 正确性、编译及稠密 Qwen3 TP/PP 本地分片已合入。单机在线 DP 已完成实测，等待审阅 | 审阅在线 DP。四卡 NCCL 组合留待设备可用后验证 | Issue [#26](https://github.com/Mango03111/Mango-Infer/issues/26) |
 | OpenAI 工具调用 | `/v1/chat/completions` 尚不能生成标准 `tool_calls`，也没有 Qwen3 增量解析和多轮 tool 消息支持 | 建立可插拔 Parser，支持协议校验、非流式/流式 tool calls 与 `role=tool` 多轮对话 | Issue [#15](https://github.com/Mango03111/Mango-Infer/issues/15) |
-| 模型状态接口 | 已报告返回内容存在换行错误 | 修复响应格式并增加接口回归测试 | Issue [#14](https://github.com/Mango03111/Mango-Infer/issues/14) |
+| 模型列表接口 | `/v1/models` 响应缺少末尾换行，`curl` 输出与提示符连在一起 | 修复已通过回归和真实服务验证，待审阅 | Issue [#14](https://github.com/Mango03111/Mango-Infer/issues/14) |
 | 架构文档 | 已有架构文档与当前代码需要同步 | 更新模块职责、数据流和能力边界 | Issue [#4](https://github.com/Mango03111/Mango-Infer/issues/4) |
 
 ## 范围边界
@@ -95,3 +95,11 @@
 阶段 2.3 完成稠密 Qwen3 的 TP/PP 本地权重与 KV 分片。双卡实测及 TP2×PP2 Gloo 组合验证见 [PR #35 验证报告](pull_requests/0035-rank-local-sharding.md)。
 
 阶段 2.4 已验证单端口 DP2 的请求分流、断连取消、页回收及副本故障处理。吞吐、延迟和复现命令见 [PR #36 验证报告](pull_requests/0036-online-dp-routing.md)。
+
+## 第三阶段：修复模型列表输出换行
+
+跟踪 Issue [#14](https://github.com/Mango03111/Mango-Infer/issues/14)，阶段分支为 `fix/14-model-list-newline`。修复和验证已完成，[PR #37](https://github.com/Mango03111/Mango-Infer/pull/37) 待审阅。复现命令和结果见[阶段验证记录](pull_requests/0037-model-list-newline.md)。
+
+1. 在 `GET /v1/models` 的成功响应中，为序列化后的 JSON 追加一个 LF (`\n`)。其他响应沿用各自的序列化和分帧规则。
+2. 增加响应字节断言，验证状态码、内容类型、模型 ID 和 `7d 0a`（`}\n`）结尾。运行 OpenAI 协议和服务回归检查。
+3. 用 Qwen3-0.6B 启动真实 HTTP 服务，验证普通 `curl` 输出后终端提示符落到下一行，并检查响应仍可解析为 JSON。

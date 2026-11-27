@@ -79,11 +79,14 @@ class OpenAIService:
             error["code"] = code
         return {"error": error}, status
 
-    async def _json(self, send, status, payload):
+    async def _json(self, send, status, payload, *, trailing_newline=False):
+        body = json.dumps(payload, ensure_ascii=False).encode()
+        if trailing_newline:
+            body += b"\n"
         await send({"type": "http.response.start", "status": status,
                     "headers": [(b"content-type", b"application/json; charset=utf-8")],})
         await send({"type": "http.response.body",
-                    "body": json.dumps(payload, ensure_ascii=False).encode(), "more_body": False})
+                    "body": body, "more_body": False})
 
     async def _read(self, receive, limit=65536):
         body = bytearray()
@@ -127,7 +130,7 @@ class OpenAIService:
             await self._json(send, 200, {"object": "list", "data": [{
                 "id": self.model_name, "object": "model", "created": now,
                 "owned_by": "mango-infer",
-            }]})
+            }]}, trailing_newline=True)
             return
         if method != "POST" or path not in {"/v1/chat/completions", "/v1/completions"}:
             body, status = self.error_payload(ProtocolError("unknown endpoint"))
