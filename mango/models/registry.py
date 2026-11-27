@@ -23,7 +23,10 @@ class ModelArchitecture:
 
 
 _QWEN3 = "mango.models.architectures.qwen3.adapter"
+_QWEN35 = "mango.models.architectures.qwen3_5.adapter"
 _BUILTINS = (
+    ModelArchitecture("Qwen3_5ForCausalLM", "qwen3_5_text", False, _QWEN35),
+    ModelArchitecture("Qwen3_5ForConditionalGeneration", "qwen3_5", False, _QWEN35),
     ModelArchitecture("Qwen3ForCausalLM", "qwen3", supports_fp8=True, adapter_module=_QWEN3),
     ModelArchitecture("Qwen3MoeForCausalLM", "qwen3_moe", supports_fp8=False, adapter_module=_QWEN3),
 )

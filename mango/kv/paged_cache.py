@@ -22,6 +22,7 @@ class PagedKVCache:
         device: str | torch.device = "cpu",
         dtype: torch.dtype = torch.float16,
         prefix_backend: str = "none",
+        scratch_blocks: int = 0,
     ) -> None:
         if num_blocks <= 0:
             raise ValueError("num_blocks must be positive")
@@ -31,9 +32,10 @@ class PagedKVCache:
         self.manager = KVManager(num_blocks=num_blocks, block_size=layout.block_size)
         self.prefix = PrefixCache(self.manager, prefix_backend)
         self._tables: dict[str, list[int]] = {}
+        # Scratch blocks are addressable by graph capture only, outside KVManager.
         shape = (
             layout.num_layers,
-            num_blocks,
+            num_blocks + scratch_blocks,
             layout.block_size,
             layout.num_kv_heads,
             layout.head_size,

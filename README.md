@@ -28,7 +28,7 @@
 
 ---
 
-Mango-Infer 当前提供单卡 Qwen3 推理、连续 batching、Paged KV Cache、本地前缀缓存、请求调度、流式生成和在线服务，并包含 MoE、TP/PP/DP 与 dense FP8 的阶段性实现。项目仍在积极开发中，相关能力的限制和验证范围以文档中的状态说明为准。
+Mango-Infer 当前提供单卡 Qwen3 和 Qwen3.5 文本推理、连续 batching、Paged KV Cache、本地前缀缓存、请求调度、流式生成和在线服务，并包含 MoE、TP/PP/DP 与 dense FP8 的阶段性实现。项目仍在积极开发中，相关能力的限制和验证范围以文档中的状态说明为准。
 
 当前开发重点是完善 PD 分离之前的功能、硬件验证和性能优化。PD 分离、跨设备 KV 传输和光交换网络调度尚未实现。
 
@@ -37,6 +37,7 @@ Mango-Infer 当前提供单卡 Qwen3 推理、连续 batching、Paged KV Cache�
 | 领域 | 当前能力 | 状态说明 |
 |---|---|---|
 | 单卡推理 | Qwen3 dense、Prefill/Decode、连续 batching、Paged KV | 已实现并有 GPU 测试 |
+| 混合架构 | Qwen3.5 文本推理，Paged KV 与 Gated DeltaNet 状态 | Qwen3.5-0.8B 单卡 eager、CUDA Graph Decode 和编译 Prefill 已在 RTX 4090 与 A100 验证 |
 | 调度与 KV | CPU Scheduler、Hash/Radix 前缀缓存、容量管理、抢占和重计算 | 已实现；收益依负载而异 |
 | 执行优化 | FlashAttention、FlashInfer fast ops、CUDA Graph、compiled Prefill、异步 Decode | 需要匹配的 CUDA、PyTorch 与 GPU 软件栈 |
 | 服务 | 原生流式接口、文本生成 API、OpenAI 风格文本接口、Prometheus 指标 | 工具调用尚未实现 |
@@ -74,6 +75,8 @@ CUDA_VISIBLE_DEVICES=0 mango \
 `CUDA_VISIBLE_DEVICES` 选择宿主机可见的 GPU；进程内设备编号会从 `cuda:0` 重新开始。`sdpa` 是 PyTorch 路径；使用 `--attention flash`、`--fast-ops` 或 CUDA Graph 前，请先安装并验证兼容的 GPU 依赖。更多服务、Docker 和配置用法见[文档导航](docs/README.md)。
 
 单卡 Qwen3-MoE 使用 `--attention flash --cuda-graph` 时会自动选择 Triton 专家后端，适用于支持 FP16/BF16 的 NVIDIA SM 8.0 及以上设备。`--moe-decode-backend triton` 可在关闭图时使用同一后端。大于 4 的 Decode 批次使用 PyTorch eager。见 [A100 验证记录](docs/development/pull_requests/0031-a100-moe-validation.md)。
+
+Qwen3.5 文本推理需要 Transformers 5.2 及以上。`pip install -e '.[hybrid,serve]'` 安装在线服务和可选的 Triton 递归后端。启动命令与实机性能见 [Qwen3.5 验证记录](docs/development/pull_requests/0040-qwen35-hybrid-text.md)。
 
 ## Python API
 

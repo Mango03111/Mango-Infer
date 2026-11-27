@@ -22,12 +22,15 @@ class Qwen3Adapter:
     def validate_config(self, config):
         validate_qwen3_config(config.hf_config)
 
+    def validate_runtime(self, options):
+        pass
+
     def validate_parallel(self, config, parallel):
         if can_load_qwen3_shard(config, parallel):
             validate_qwen3_sharding(config, parallel)
 
     def load_local_weights(self, config, state, device, dtype):
-        if can_load_qwen3_shard(config, state.config):
+        if state is not None and can_load_qwen3_shard(config, state.config):
             return load_qwen3_shard(config, state, device, dtype)
         return None
 

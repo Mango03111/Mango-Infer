@@ -25,6 +25,12 @@ MODES = {
     "fast": {"attention_backend": "flash", "fast_ops": True},
     "graph": {"attention_backend": "flash", "fast_ops": True, "cuda_graph": True},
     "compile": {"attention_backend": "flash", "fast_ops": True, "compile_prefill": True},
+    "combined-sync": {
+        "attention_backend": "flash",
+        "fast_ops": True,
+        "cuda_graph": True,
+        "compile_prefill": True,
+    },
     "combined": {
         "attention_backend": "flash",
         "fast_ops": True,
@@ -40,6 +46,7 @@ COUNTERS = (
     "completed_requests",
     "graph_captures",
     "graph_replays",
+    "graph_eager_fallbacks",
     "lookahead_steps",
     "compiled_prefills",
     "metadata_rebuilds",
@@ -140,9 +147,9 @@ def benchmark(args):
                 model=args.model,
                 device="cuda:0",
                 max_batch_size=max(args.batch_sizes),
-                context_length=2048,
-                token_budget=1024,
-                num_blocks=64,
+                context_length=args.context_length,
+                token_budget=args.token_budget,
+                num_blocks=args.num_blocks,
                 **MODES[mode],
                 **{key: value for key, value in flags.items() if key in supported},
             )
@@ -154,13 +161,14 @@ def benchmark(args):
         original_graph = runtime._decode_graph
 
         def graph(
-            tensors, max_key, runtime=runtime, original_graph=original_graph, captures=captures
+            tensors, max_key, runtime=runtime, original_graph=original_graph, captures=captures,
+            **kwargs,
         ):
             missing = tensors[0].numel() not in runtime._graphs
             if missing:
                 torch.cuda.synchronize()
                 capture_start = time.perf_counter()
-            result = original_graph(tensors, max_key)
+            result = original_graph(tensors, max_key, **kwargs)
             if missing:
                 torch.cuda.synchronize()
                 captures.append(
@@ -263,6 +271,9 @@ def main():
         "--scenarios", nargs="+", choices=["batch", "staggered"], default=["batch", "staggered"]
     )
     parser.add_argument("--output-tokens", type=int, default=32)
+    parser.add_argument("--context-length", type=int, default=2048)
+    parser.add_argument("--token-budget", type=int, default=1024)
+    parser.add_argument("--num-blocks", type=int, default=64)
     parser.add_argument("--warmup", type=int, default=1)
     parser.add_argument("--repeats", type=int, default=5)
     args = parser.parse_args()
@@ -272,9 +283,10 @@ def main():
         or args.warmup < 0
         or min(args.batch_sizes) < 1
         or min(args.prompt_lengths) < 1
-        or max(args.prompt_lengths) + args.output_tokens > 2048
+        or args.token_budget < 1
+        or max(args.prompt_lengths) + args.output_tokens > args.context_length
         or max(args.batch_sizes) * ((max(args.prompt_lengths) + args.output_tokens + 255) // 256)
-        > 64
+        > args.num_blocks
     ):
         parser.error("invalid output/warmup/repeat/context/capacity limits")
     benchmark(args)
