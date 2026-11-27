@@ -109,18 +109,18 @@ mango/
 ├── kv/
 │   ├── paged_cache.py、kv_layout.py
 │   ├── recurrent_state.py           # 每请求卷积、递归状态和槽位池
-│   └── coordinator.py               # 4.5，状态容量、生命周期与前缀恢复
+│   └── hybrid_prefix.py             # 联合持有 KV 页与递归快照，命中、恢复和逐出
 ├── distributed/                     # 进程组、通信和并行原语
 └── quantization/                    # 量化格式与算子
 ```
 
 `interfaces.py` 定义 `ModelAdapter` 与 `NativeModel`。Qwen3 适配器负责 checkpoint 验证、模型模块路径、并行切分与融合映射。通用 Safetensors 读取器负责打开分片、查找键名、核对形状和读取切片。Runtime 按执行对象给出的 rank 本地布局分配 Paged KV，再通过同一个对象调用前向、logits 和可编译的 Prefill。图回放的批量边界也由执行对象提供。Transformers 对照路径可以加载未进入原生注册表的 checkpoint，用于接入新架构时对比数值。
 
-全注意力模型沿用 Paged KV。Qwen3.5 适配器通过 `RecurrentModel` 提供混合层前向与状态规格。Runtime 只给全注意力层分配 KV 页，为每个活跃请求另分配一个状态槽保存 Gated DeltaNet 的卷积与 FP32 递归状态。状态池按并发上限预分配，运行时确认 KV 预算前会计入这部分显存。请求完成、取消或失败时释放槽位，下次分配时清零。
+全注意力模型沿用 Paged KV。Qwen3.5 适配器通过 `RecurrentModel` 提供混合层前向与状态规格。Runtime 只给全注意力层分配 KV 页，为每个活跃请求另分配一个状态槽保存 Gated DeltaNet 的卷积与 FP32 递归状态。状态池按并发上限预分配，运行时确认 KV 预算前会计入这部分显存。请求完成、取消、失败或被抢占时释放槽位。新请求拿到槽位后清零，命中快照时直接覆盖两类状态。
 
 混合模型的 CUDA Graph 只捕获单步 Decode。Graph 持有固定地址的 KV 元数据和 GPU 状态槽索引，捕获使用调度器不可分配的临时 KV 页和状态槽，回放前切换到真实请求索引。编译 Prefill 由模型适配器提供独立入口。卷积和变长 Gated DeltaNet 递归使用显式标注状态写入的自定义算子，批次边界在编译区外准备。组合模式继续由 MangoInfer 自己管理 Decode 图。
 
-4.5 计划增加缓存协调器，统一容量判断、分配、释放和恢复。前缀命中以 KV 页与递归快照均可恢复的 token 边界为准。`control/` 读取 CPU 容量和命中元数据，物理张量由设备执行层持有。
+混合前缀缓存只索引页对齐的完整快照，每项联合持有自身计算时使用的 KV 页、卷积历史和 FP32 递归状态。在相同设备流上保存和恢复状态。调度器只读取 CPU 页引用、命中长度、对齐位置和并发上限。KV 按 `reserved` 预留或按 `dynamic` 增长，递归请求槽位数固定为并发上限。抢占时同时释放两类活跃资源，重新排队后从仍有效的快照或零状态重放已有 token。稠密模型继续使用独立的 `PrefixCache`。
 
 上述目录按阶段落地。每步都要对现有模型做实机 A/B 测试，并在修复可复现的性能退化后提交验收。阶段范围和依赖见 [Roadmap 第四阶段](../development/ROADMAP.md#第四阶段模型架构扩展与执行解耦)。
 

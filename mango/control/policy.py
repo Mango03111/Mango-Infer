@@ -125,7 +125,7 @@ class FIFOPolicy:
         for request in active:
             need = request.prompt_tokens - request.cached_tokens
             if need > 0 and budget > 0:
-                count = min(need, budget)
+                count = request.prefill_count(min(need, budget))
                 prefills.append(_item(request, count, limits.block_size))
                 scheduled_ids.add(request.request_id)
                 budget -= count

@@ -48,6 +48,12 @@ class RequestState:
     block_ids: tuple[int, ...] = ()
     original_prompt_tokens: int = 0
     expired_reason: str | None = None
+    prefill_checkpoint: int = 0
+
+    def prefill_count(self, count: int) -> int:
+        """Do not cross the requested checkpoint before it can be materialized."""
+        remaining = self.prefill_checkpoint - self.cached_tokens
+        return min(count, remaining) if remaining > 0 else count
 
     def reservation(self, block_size: int) -> int:
         return (

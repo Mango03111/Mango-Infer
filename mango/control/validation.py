@@ -136,6 +136,10 @@ def validate_plan(plan: SchedulePlan, state: SchedulingSnapshot) -> None:
             _require(end <= limits.context_length, "context length exceeded")
             if batch.phase == "prefill":
                 _require(
+                    item.num_tokens == request.prefill_count(item.num_tokens),
+                    "Prefill crosses a requested checkpoint",
+                )
+                _require(
                     request.cached_tokens < request.prompt_tokens,
                     "Prefill selected for a Decode request",
                 )

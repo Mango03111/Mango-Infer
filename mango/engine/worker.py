@@ -230,6 +230,14 @@ class SingleGPUWorker:
                 "recurrent_free_slots": recurrent.free_slots,
                 "recurrent_state_bytes": recurrent.nbytes,
             })
+        prefix = self.runtime._hybrid_prefix
+        if prefix is not None:
+            metrics.update({
+                "recurrent_snapshot_slots": recurrent.snapshot_slots,
+                "recurrent_snapshot_bytes": recurrent.snapshot_bytes,
+                "recurrent_cached_snapshots": prefix.cached_snapshots,
+                "recurrent_snapshot_evictions": prefix.snapshot_evictions,
+            })
         if self.parallel_state is not None:
             metrics.update({
                 "distributed_rank": self.parallel_state.rank,

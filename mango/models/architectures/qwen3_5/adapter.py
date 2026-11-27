@@ -25,8 +25,6 @@ class Qwen35Adapter:
             raise ValueError("Qwen3.5 native execution requires dense hybrid layers and default RoPE")
 
     def validate_runtime(self, options):
-        if options.prefix_backend != "none" or options.kv_policy != "reserved":
-            raise ValueError("Qwen3.5 requires prefix_backend=none and kv_policy=reserved")
         if options.async_decode:
             raise ValueError("Qwen3.5 requires synchronous decode")
 
