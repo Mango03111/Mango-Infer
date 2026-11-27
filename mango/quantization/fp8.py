@@ -90,6 +90,66 @@ def apply_linear(module: torch.nn.Module, inputs: torch.Tensor) -> torch.Tensor:
     )
 
 
+class MergedFP8Projections(torch.nn.Module):
+    """Merge projections that share an input and align on FP8 weight blocks."""
+
+    @torch.no_grad()
+    def __init__(self, *projections: torch.nn.Module) -> None:
+        super().__init__()
+        self.block_size = (128, 128)
+        block_n, block_k = self.block_size
+        in_features = projections[0].weight.shape[-1]
+        self.output_sizes = tuple(projection.weight.shape[0] for projection in projections)
+        scale_rows = tuple(size // block_n for size in self.output_sizes)
+        for projection, size, rows in zip(projections, self.output_sizes, scale_rows, strict=True):
+            if tuple(projection.block_size) != self.block_size:
+                raise ValueError("Merged FP8 projections require 128x128 weight blocks")
+            if getattr(projection, "activation_scheme", "dynamic") != "dynamic":
+                raise ValueError("Merged FP8 projections require dynamic activation scaling")
+            if (
+                projection.weight.shape != (size, in_features)
+                or size % block_n
+                or in_features % block_k
+            ):
+                raise ValueError("Merged FP8 projections require block-aligned weights with equal input width")
+            scales = projection.weight_scale_inv
+            if scales.shape != (rows, in_features // block_k) or scales.dtype != torch.float32:
+                raise ValueError("Merged FP8 projections require matching FP32 block scales")
+            if projection.bias is not None and projection.bias.shape != (size,):
+                raise ValueError("FP8 Q/K/V projection bias must match its output width")
+
+        # Concatenate the encoded bytes so no weights are dequantized or rounded.
+        weight = torch.cat([p.weight.contiguous().view(torch.uint8) for p in projections], dim=0)
+        self.register_buffer("weight", weight.view(torch.float8_e4m3fn), persistent=False)
+        self.register_buffer(
+            "weight_scale_inv",
+            torch.cat([p.weight_scale_inv for p in projections], dim=0),
+            persistent=False,
+        )
+        bias_reference = next((p.bias for p in projections if p.bias is not None), None)
+        bias = None
+        if bias_reference is not None:
+            bias = torch.cat([
+                p.bias if p.bias is not None else bias_reference.new_zeros(size)
+                for p, size in zip(projections, self.output_sizes, strict=True)
+            ])
+        self.register_buffer("bias", bias, persistent=False)
+
+        # Keep the checkpoint modules usable by the reference forward while
+        # sharing weight and scale storage with the native projection on the loaded device.
+        for projection, weight_slice, scale_slice in zip(
+            projections,
+            self.weight.split(self.output_sizes, dim=0),
+            self.weight_scale_inv.split(scale_rows, dim=0),
+            strict=True,
+        ):
+            projection.weight.set_(weight_slice)
+            projection.weight_scale_inv.set_(scale_slice)
+
+    def forward(self, inputs: torch.Tensor) -> tuple[torch.Tensor, ...]:
+        return apply_linear(self, inputs).split(self.output_sizes, dim=-1)
+
+
 def _fp8_linear_forward(module, inputs: torch.Tensor) -> torch.Tensor:
     return apply_linear(module, inputs)
 
