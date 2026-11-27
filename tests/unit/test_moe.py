@@ -8,7 +8,7 @@ from mango.compute.layers.moe import (
     dispatch_tokens,
     route_experts,
 )
-from mango.compute.models.qwen3_moe import Qwen3MoeSpec, is_sparse_layer
+from mango.models.architectures.qwen3.moe import Qwen3MoeSpec, is_sparse_layer
 
 
 def tiny_moe_config():

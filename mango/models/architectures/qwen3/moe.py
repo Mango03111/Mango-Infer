@@ -1,9 +1,4 @@
-"""Qwen3-MoE model metadata and layer construction helpers.
-
-The full paged-attention model adapter will be added after the MoE execution
-path is validated. This module keeps Qwen3-MoE-specific configuration rules
-out of the generic MoE layers.
-"""
+"""Qwen3-MoE metadata and sparse layer construction."""
 
 from __future__ import annotations
 

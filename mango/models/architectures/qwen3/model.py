@@ -6,6 +6,8 @@ adapter reuses its loaded parameters, but owns the inference attention and loop.
 
 from __future__ import annotations
 
+from functools import partial
+
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -21,9 +23,22 @@ from mango.compute.native_attention import fast_activation, fast_norm, paged_att
 from mango.distributed.communication import Communicator
 from mango.distributed.pp import PipelineCommunicator
 from mango.distributed.pp.stage import PipelineStage
+from mango.kv import KVLayout
 from mango.quantization import apply_linear, is_fp8_linear
 
 MOE_TRITON_DECODE_MAX_BATCH = 4
+
+
+def validate_qwen3_config(cfg):
+    if cfg.model_type not in {"qwen3", "qwen3_moe"} or getattr(
+        cfg, "use_sliding_window", False
+    ):
+        raise ValueError("native execution supports Qwen3 and Qwen3-MoE with full attention")
+    rope = getattr(cfg, "rope_parameters", None) or getattr(cfg, "rope_scaling", None) or {}
+    if rope.get("rope_type", rope.get("type", "default")) != "default":
+        raise ValueError("native execution currently supports default RoPE")
+    if getattr(cfg, "hidden_act", "silu") != "silu":
+        raise ValueError("native execution requires SiLU activation")
 
 
 class NativeQwen3(nn.Module):
@@ -33,15 +48,8 @@ class NativeQwen3(nn.Module):
     ) -> None:
         super().__init__()
         cfg = reference.config
-        if cfg.model_type not in {"qwen3", "qwen3_moe"} or getattr(
-            cfg, "use_sliding_window", False
-        ):
-            raise ValueError("native execution supports Qwen3 and Qwen3-MoE with full attention")
         rope = getattr(cfg, "rope_parameters", None) or getattr(cfg, "rope_scaling", None) or {}
-        if rope.get("rope_type", rope.get("type", "default")) != "default":
-            raise ValueError("native execution currently supports default RoPE")
-        if getattr(cfg, "hidden_act", "silu") != "silu":
-            raise ValueError("native execution requires SiLU activation")
+        self.num_layers = cfg.num_hidden_layers
         self.backbone = reference.model
         self.head = reference.lm_head
         self.pool = pool
@@ -103,6 +111,7 @@ class NativeQwen3(nn.Module):
         else:
             layer_start, layer_stop = pipeline_stage.first_layer, pipeline_stage.last_layer
         self.layer_start, self.layer_stop = layer_start, layer_stop
+        self.graph_batch_limit = MOE_TRITON_DECODE_MAX_BATCH if cfg.model_type == "qwen3_moe" else None
         for layer in self.backbone.layers[layer_start:layer_stop]:
             attn = layer.self_attn
             quantized_qkv = tuple(is_fp8_linear(proj) for proj in (attn.q_proj, attn.k_proj, attn.v_proj))
@@ -159,6 +168,25 @@ class NativeQwen3(nn.Module):
         self.register_buffer("cos", angles.cos(), persistent=False)
         self.register_buffer("sin", angles.sin(), persistent=False)
         self.eval()
+
+    def cache_layout(self, block_size: int) -> KVLayout:
+        num_layers = self.layer_stop - self.layer_start if self.weight_shard is not None else self.num_layers
+        return KVLayout(
+            num_layers, self.kv_heads, self.head_dim, block_size,
+            str(self.weight_dtype).removeprefix("torch."),
+        )
+
+    def bind_cache(self, pool):
+        self.pool = pool
+
+    def compile_prefill(self):
+        stage = self.pipeline_stage
+        pipeline_parallel = stage is not None and stage.state.pp_size > 1
+        compiled = torch.compile(
+            self.forward_stage if pipeline_parallel else self,
+            dynamic=True, fullgraph=True, options={"triton.cudagraphs": False},
+        )
+        return partial(self, stage_forward=compiled) if pipeline_parallel else compiled
 
     def norm(self, x, module):
         if self.fast_ops:

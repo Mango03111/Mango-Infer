@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from safetensors import safe_open
+from mango.models.loaders.safetensors import checkpoint_tensor_shapes
 
 _FUSED_EXPERT = re.compile(
     r"^model\.layers\.(?P<layer>\d+)\.mlp\.experts\.(?P<projection>gate_up_proj|down_proj)(?:\.weight)?$"
@@ -56,29 +56,6 @@ def parse_expert_tensor_name(name: str) -> ExpertTensor | None:
             fused=False,
         )
     return None
-
-
-def checkpoint_tensor_names(model_path: str | Path) -> tuple[str, ...]:
-    """Read tensor names from a local safetensors checkpoint without loading weights."""
-
-    path = Path(model_path)
-    names: set[str] = set()
-    for shard in sorted(path.glob("*.safetensors")):
-        with safe_open(shard, framework="pt", device="cpu") as handle:
-            names.update(handle.keys())
-    return tuple(sorted(names))
-
-
-def checkpoint_tensor_shapes(model_path: str | Path) -> dict[str, tuple[int, ...]]:
-    """Read safetensors shapes without materializing any tensor data."""
-
-    path = Path(model_path)
-    shapes: dict[str, tuple[int, ...]] = {}
-    for shard in sorted(path.glob("*.safetensors")):
-        with safe_open(shard, framework="pt", device="cpu") as handle:
-            for name in handle.keys():  # noqa: SIM118
-                shapes[name] = tuple(handle.get_slice(name).get_shape())
-    return shapes
 
 
 def validate_expert_tensor_names(

@@ -1,4 +1,4 @@
-"""Dense causal language model loading and generation."""
+"""Causal model loading and the Transformers reference inference path."""
 
 from __future__ import annotations
 
@@ -12,7 +12,8 @@ from transformers.cache_utils import Cache
 from transformers.modeling_outputs import CausalLMOutputWithPast
 
 from mango.distributed.process_group import ParallelState
-from mango.models import ModelConfig, Tokenizer
+from mango.models import ModelConfig, ModelRegistry, Tokenizer
+from mango.models.interfaces import ModelAdapter
 from mango.quantization import patch_fp8_linears, prepare_quantization
 from mango.quantization.fp8 import checkpoint_quantization
 
@@ -27,9 +28,9 @@ class GenerationResult:
 class ModelRunner:
     """Loads a causal model and exposes inference primitives.
 
-    The native runtime consumes Qwen3 and Qwen3-MoE decoders with its own
-    paged attention and execution loop. Dense TP/PP can load checkpoint shards
-    directly for the native Engine. Other loads go through Transformers.
+    The reference path runs through Transformers, with model-specific checkpoint
+    validation when available. The Engine also uses the adapter for sharding and
+    native execution.
     """
 
     def __init__(
@@ -39,8 +40,10 @@ class ModelRunner:
         device: str | torch.device | None = None,
         model: torch.nn.Module | None = None,
         parallel_state: ParallelState | None = None,
+        adapter: ModelAdapter | None = None,
     ) -> None:
         self.config = model_config
+        self._adapter = adapter
         self.parallel_state = parallel_state
         self.device = self._resolve_device(device)
         self.model = model
@@ -57,9 +60,10 @@ class ModelRunner:
         low_cpu_mem_usage: bool = True,
         rank_local: bool = False,
         parallel_state: ParallelState | None = None,
+        adapter: ModelAdapter | None = None,
     ) -> ModelRunner:
         model_config = model if isinstance(model, ModelConfig) else ModelConfig(model)
-        runner = cls(model_config, device=device, parallel_state=parallel_state)
+        runner = cls(model_config, device=device, parallel_state=parallel_state, adapter=adapter)
         runner.load(low_cpu_mem_usage=low_cpu_mem_usage, rank_local=rank_local)
         return runner
 
@@ -67,20 +71,26 @@ class ModelRunner:
         if self.model is not None:
             return
         state = self.parallel_state
+        if rank_local:
+            self.native_adapter()
+        elif self._adapter is None:
+            architecture = ModelRegistry().find_architecture(
+                self.config.model_type, self.config.architectures,
+            )
+            if architecture is not None:
+                self._adapter = architecture.load_adapter()
         if (
             rank_local and state is not None and (state.tp_size > 1 or state.pp_size > 1)
             and self.config.quantization != "fp8"
             and checkpoint_quantization(self.config.hf_config) is None
         ):
-            from mango.models.qwen3_shards import can_load_qwen3_shard, load_qwen3_shard
-
-            if can_load_qwen3_shard(self.config, state.config):
-                self.model = load_qwen3_shard(self.config, state, self.device, self._torch_dtype())
+            self.model = self.native_adapter().load_local_weights(
+                self.config, state, self.device, self._torch_dtype(),
+            )
+            if self.model is not None:
                 return
-        if self.config.is_moe:
-            from mango.models import validate_qwen3_moe_checkpoint
-
-            validate_qwen3_moe_checkpoint(self.config.model_path, self.config.hf_config)
+        if self._adapter is not None:
+            self._adapter.validate_checkpoint(self.config)
         kwargs: dict[str, object] = {
             "config": self.config.hf_config,
             "trust_remote_code": self.config.trust_remote_code,
@@ -99,9 +109,7 @@ class ModelRunner:
             kwargs["quantization_config"] = FineGrainedFP8Config(
                 activation_scheme="dynamic", weight_block_size=(128, 128)
             )
-        dtype = self._torch_dtype()
-        if dtype is not None:
-            kwargs["torch_dtype"] = dtype
+        kwargs["torch_dtype"] = self._torch_dtype()
         loaded, info = AutoModelForCausalLM.from_pretrained(
             self.config.model_path, output_loading_info=True, **kwargs
         )
@@ -113,14 +121,22 @@ class ModelRunner:
         self.model.to(self.device).eval()
         self._apply_parallelism()
 
-    def _apply_parallelism(self) -> None:
-        if self.parallel_state is None or self.parallel_state.tp_size == 1:
-            return
-        from mango.distributed.tp import apply_tensor_parallel
+    def eos_token_ids(self) -> set[int]:
+        eos = getattr(self.model.generation_config, "eos_token_id", None)
+        return set(eos if isinstance(eos, list) else [eos]) - {None}
 
-        apply_tensor_parallel(self.model, self.parallel_state)
-        self.model._mango_parallel_state = self.parallel_state
-        self.model.eval()
+    def native_adapter(self) -> ModelAdapter:
+        if self._adapter is None:
+            architecture = ModelRegistry().resolve_architecture(
+                self.config.model_type, self.config.architectures,
+            )
+            self._adapter = architecture.load_adapter()
+        return self._adapter
+
+    def _apply_parallelism(self) -> None:
+        state = self.parallel_state
+        if state is not None and state.tp_size > 1:
+            self.native_adapter().apply_tensor_parallel(self.model, state)
 
     def forward(
         self,
@@ -206,7 +222,7 @@ class ModelRunner:
 
     def _require_reference_model(self) -> None:
         if getattr(self.model, "_mango_weight_shard", None) is not None:
-            raise ValueError("rank-local Qwen3 execution requires the native Engine")
+            raise ValueError("rank-local model execution requires the native Engine")
 
     def _resolve_device(self, device: str | torch.device | None) -> torch.device:
         if device is None:
@@ -216,7 +232,7 @@ class ModelRunner:
             raise RuntimeError("CUDA device requested but CUDA is unavailable")
         return resolved
 
-    def _torch_dtype(self) -> torch.dtype | None:
+    def _torch_dtype(self) -> torch.dtype:
         if self.config.dtype == "auto":
             configured = getattr(self.config.hf_config, "torch_dtype", None)
             if configured in (torch.float16, torch.bfloat16, torch.float32):

@@ -14,7 +14,6 @@ from mango.control.request import Request, RequestValidationError
 from mango.control.scheduler import Scheduler
 from mango.distributed import DistributedConfig
 from mango.distributed.parallel_state import initialize_parallel_state, shutdown_parallel_state
-from mango.distributed.pp import PipelineStage
 from mango.engine.engine_args import EngineArgs
 from mango.engine.executor import WorkerResult
 from mango.engine.model_launch import runtime_config_from_args, validate_model_launch
@@ -58,20 +57,17 @@ class SingleGPUWorker:
             if parallel_config.is_distributed and requested_device.type == "cuda"
             else requested_device
         )
-        checkpoint_method = validate_model_launch(
+        adapter, checkpoint_method = validate_model_launch(
             config, model_config, (device,), distributed=parallel_config.is_distributed,
         )
         if parallel_config.is_distributed and checkpoint_method is None:
-            from mango.models.qwen3_shards import can_load_qwen3_shard, validate_qwen3_sharding
-
-            if can_load_qwen3_shard(model_config, parallel_config):
-                validate_qwen3_sharding(model_config, parallel_config)
+            adapter.validate_parallel(model_config, parallel_config)
         state = initialize_parallel_state(
             parallel_config, device_type=requested_device.type
         )
         try:
             runner = ModelRunner.from_pretrained(
-                model_config, device=device, parallel_state=state, rank_local=True
+                model_config, device=device, parallel_state=state, rank_local=True, adapter=adapter
             )
             tokenizer = Tokenizer.from_pretrained(
                 str(model_config.model_path), trust_remote_code=model_config.trust_remote_code
@@ -82,7 +78,7 @@ class SingleGPUWorker:
         except Exception:
             shutdown_parallel_state()
             raise
-        worker.pipeline_stage = PipelineStage.for_model(state, model_config.num_hidden_layers)
+        worker.pipeline_stage = worker.runtime.model.pipeline_stage
         logger = get_logger("worker")
         if logger.isEnabledFor(logging.INFO):
             device = runner.device
@@ -90,7 +86,7 @@ class SingleGPUWorker:
                 device = torch.device("cuda", torch.cuda.current_device())
             properties = torch.cuda.get_device_properties(device) if device.type == "cuda" else None
             uuid = getattr(properties, "uuid", None)
-            dtype = str(next(runner.model.parameters()).dtype).removeprefix("torch.")
+            dtype = str(worker.runtime.model.weight_dtype).removeprefix("torch.")
             num_blocks = worker.runtime.config.num_blocks
             log_fields(
                 logger, logging.INFO,

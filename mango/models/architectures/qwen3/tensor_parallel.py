@@ -1,4 +1,4 @@
-"""Apply tensor parallel wrappers to supported decoder layers."""
+"""Map Qwen3 decoder projections to generic tensor-parallel wrappers."""
 
 from __future__ import annotations
 
@@ -6,10 +6,6 @@ from torch import nn
 
 from mango.distributed.process_group import ParallelState
 from mango.distributed.tp.linear import ColumnParallelLinear, RowParallelLinear
-
-
-def _replace(parent: nn.Module, name: str, replacement: nn.Module) -> None:
-    setattr(parent, name, replacement)
 
 
 def apply_tensor_parallel(model: nn.Module, state: ParallelState) -> nn.Module:
@@ -29,12 +25,12 @@ def apply_tensor_parallel(model: nn.Module, state: ParallelState) -> nn.Module:
     for layer in layers:
         attention = layer.self_attn
         for name in ("q_proj", "k_proj", "v_proj"):
-            _replace(attention, name, ColumnParallelLinear(getattr(attention, name), state))
-        _replace(attention, "o_proj", RowParallelLinear(attention.o_proj, state))
+            setattr(attention, name, ColumnParallelLinear(getattr(attention, name), state))
+        attention.o_proj = RowParallelLinear(attention.o_proj, state)
         mlp = layer.mlp
         for name in ("gate_proj", "up_proj"):
             if hasattr(mlp, name):
-                _replace(mlp, name, ColumnParallelLinear(getattr(mlp, name), state))
+                setattr(mlp, name, ColumnParallelLinear(getattr(mlp, name), state))
         if hasattr(mlp, "down_proj"):
-            _replace(mlp, "down_proj", RowParallelLinear(mlp.down_proj, state))
+            mlp.down_proj = RowParallelLinear(mlp.down_proj, state)
     return model

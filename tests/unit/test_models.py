@@ -7,7 +7,6 @@ from mango.engine import EngineArgs, SingleGPUWorker
 from mango.engine.dp_engine import DataParallelEngine
 from mango.models import ModelConfig, ModelRegistry, Tokenizer
 
-
 MODEL_PATH = Path("/home/antl/llm_model/Qwen3-0.6B")
 
 
@@ -73,3 +72,21 @@ def test_tokenizer_uses_chat_template_for_generation_prompt() -> None:
     assert "<|im_start|>user" in rendered
     assert "<|im_start|>assistant" in rendered
     assert token_ids
+
+
+def test_unregistered_model_can_use_transformers_reference(tmp_path: Path) -> None:
+    import torch
+    from transformers import LlamaForCausalLM
+
+    from mango.compute.model_runner import ModelRunner
+    from mango.compute.runtime import SingleGPURuntime
+
+    config = LlamaConfig(
+        vocab_size=32, hidden_size=16, intermediate_size=24, num_hidden_layers=1,
+        num_attention_heads=2, num_key_value_heads=1,
+    )
+    LlamaForCausalLM(config).save_pretrained(tmp_path)
+    runner = ModelRunner.from_pretrained(tmp_path, device="cpu")
+    assert runner.forward(torch.tensor([[1, 2]])).logits.shape == (1, 2, 32)
+    with pytest.raises(ValueError, match="unsupported native model architecture.*LlamaForCausalLM"):
+        SingleGPURuntime(runner)

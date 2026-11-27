@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from importlib import import_module
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from mango.models.interfaces import ModelAdapter
 
 
 @dataclass(frozen=True, slots=True)
@@ -11,11 +16,16 @@ class ModelArchitecture:
     hf_architecture: str
     model_type: str
     supports_fp8: bool
+    adapter_module: str
+
+    def load_adapter(self) -> ModelAdapter:
+        return import_module(self.adapter_module).ADAPTER
 
 
+_QWEN3 = "mango.models.architectures.qwen3.adapter"
 _BUILTINS = (
-    ModelArchitecture("Qwen3ForCausalLM", "qwen3", supports_fp8=True),
-    ModelArchitecture("Qwen3MoeForCausalLM", "qwen3_moe", supports_fp8=False),
+    ModelArchitecture("Qwen3ForCausalLM", "qwen3", supports_fp8=True, adapter_module=_QWEN3),
+    ModelArchitecture("Qwen3MoeForCausalLM", "qwen3_moe", supports_fp8=False, adapter_module=_QWEN3),
 )
 _BY_ARCHITECTURE = {entry.hf_architecture: entry for entry in _BUILTINS}
 _BY_MODEL_TYPE = {entry.model_type: entry for entry in _BUILTINS}
@@ -32,16 +42,19 @@ class ModelRegistry:
             raise FileNotFoundError(f"model directory has no config.json: {path}")
         return path
 
-    def resolve_architecture(self, model_type: str, architectures: tuple[str, ...]) -> ModelArchitecture:
-        if architectures:
-            for name in architectures:
-                entry = _BY_ARCHITECTURE.get(name)
-                if entry is not None and entry.model_type == model_type:
-                    return entry
-        else:
-            entry = _BY_MODEL_TYPE.get(model_type)
-            if entry is not None:
+    def find_architecture(self, model_type: str, architectures: tuple[str, ...]) -> ModelArchitecture | None:
+        if not architectures:
+            return _BY_MODEL_TYPE.get(model_type)
+        for name in architectures:
+            entry = _BY_ARCHITECTURE.get(name)
+            if entry is not None and entry.model_type == model_type:
                 return entry
+        return None
+
+    def resolve_architecture(self, model_type: str, architectures: tuple[str, ...]) -> ModelArchitecture:
+        entry = self.find_architecture(model_type, architectures)
+        if entry is not None:
+            return entry
         supported = ", ".join(_BY_ARCHITECTURE)
         declared = ", ".join(architectures) or "none"
         raise ValueError(

@@ -110,13 +110,15 @@
 
 | 子阶段 | 实现范围 | 实机验收 | 状态 |
 |---|---|---|---|
-| 4.1 架构注册和启动校验 | 注册 Qwen3 Dense/MoE，按 `architectures` 和受控的 `model_type` 别名选择架构，区分 checkpoint 与文本配置。单卡 Worker 和在线 DP 共用部署校验，启动时拒绝不支持的架构、量化或并行组合。 | 真实 Qwen3 Dense BF16/FP8、MoE BF16、TP2、PP2 和在线 DP2。核对输出、加载时间、TTFT、TPOT、吞吐和显存，验证不支持的 checkpoint 在读权重前失败。 | 实机验收通过，待评审 |
-| 4.2 迁移现有 Qwen3 实现 | 将原生前向、MoE 权重校验、Qwen3 分片与 TP 模块名迁入适配器。通用 Safetensors 读取与模型映射分离。Runtime 经适配器取得前向、logits、可编译入口和 rank 本地缓存规格。独立保留 Transformers 对照路径。 | 实测 Dense BF16/FP8、MoE BF16、TP2、PP2 和在线 DP2。覆盖 eager、CUDA Graph、编译 Prefill 和适用的组合，核对逐 token、图回放及回退计数、KV 回收和性能。 | 待开发 |
+| 4.1 架构注册和启动校验 | 注册 Qwen3 Dense/MoE，按 `architectures` 和受控的 `model_type` 别名选择架构，区分 checkpoint 与文本配置。单卡 Worker 和在线 DP 共用部署校验，启动时拒绝不支持的架构、量化或并行组合。 | 真实 Qwen3 Dense BF16/FP8、MoE BF16、TP2、PP2 和在线 DP2。核对输出、加载时间、TTFT、TPOT、吞吐和显存，验证不支持的 checkpoint 在读权重前失败。 | 已合入 |
+| 4.2 迁移现有 Qwen3 实现 | 将原生前向、MoE 权重校验、Qwen3 分片与 TP 模块名迁入适配器。通用 Safetensors 读取与模型映射分离。Runtime 经适配器取得前向、logits、可编译入口和 rank 本地缓存规格。独立保留 Transformers 对照路径。 | 实测 Dense BF16/FP8、MoE BF16、TP2、PP2 和在线 DP2。覆盖 eager、CUDA Graph、编译 Prefill 和适用的组合，核对逐 token、图回放及回退计数、KV 回收和性能。 | 实机验证完成，待审阅 |
 | 4.3 接入第二个全注意力家族 | 使用小型 Llama checkpoint 验证架构注册、加载、现有 Paged KV 和 HTTP 链路。模型差异集中在适配器及注册项。 | 实机比较 Transformers 的 logits 和 greedy token，检查多请求、流式输出、长短输入以及 KV 释放，同时复测已支持的 Qwen3。 | 待开发 |
 | 4.4 接入小型混合模型 | 接入小型稠密 Qwen3.5 的单卡纯文本 eager 路径。按层类型分配 Paged KV、卷积状态和递归状态。以固定状态槽位约束并发。 | 实机对照整段与分块 Prefill、逐步 Decode、长输出、并发和取消，检查不同请求的状态隔离和显存回收。同时复测已有模型。 | 待开发 |
 | 4.5 完善混合缓存生命周期 | 接入前缀复用、抢占重计算和动态容量。前缀命中须同时恢复 KV 页和同一 token 边界的递归快照。Scheduler 只接受 CPU 容量与命中元数据。 | 实机比较冷启动、前缀命中和抢占恢复的输出、TTFT 与吞吐。验证快照逐出与状态不足时的重计算、取消和资源回收。同时复测已有模型。 | 待开发 |
 
 4.1 对应 [PR #38](https://github.com/Mango03111/Mango-Infer/pull/38)，实现和实机配置见[阶段验证记录](pull_requests/0038-model-architecture-registry.md)。
+
+4.2 对应 [PR #39](https://github.com/Mango03111/Mango-Infer/pull/39)，实现、实机负载和基线对照见[阶段验证记录](pull_requests/0039-qwen3-model-adapter.md)。
 
 4.2 依赖 4.1。4.3 和 4.4 都依赖 4.2，可独立推进。4.5 依赖 4.4。小模型验收通过后，再为真实 Qwen3.8-27B-FP8 的多卡权重分片，以及 Qwen3.6-35B-A3B-FP8 的路由、共享专家和 FP8 专家执行分别安排验收。视觉输入、MTP、工具调用各自跟踪。
 
