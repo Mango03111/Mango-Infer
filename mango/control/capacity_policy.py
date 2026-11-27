@@ -82,7 +82,10 @@ def dynamic_plan(policy, state):
         original = request.original_prompt_tokens or request.prompt_tokens
         replay = original <= request.cached_tokens < request.prompt_tokens
         phase = "prefill" if need > 0 and not replay else "decode"
-        count = min(need, budget, original - request.cached_tokens) if phase == "prefill" else 1
+        count = (
+            request.prefill_count(min(need, budget, original - request.cached_tokens))
+            if phase == "prefill" else 1
+        )
         extra = request if is_waiting else None
         # If there is room for one token, chunk to fit rather than evicting a peer.
         while usage(extra, _item(request, 1, limits.block_size)) > limits.num_blocks:

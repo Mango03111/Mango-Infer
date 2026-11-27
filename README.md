@@ -37,7 +37,7 @@ Mango-Infer 当前提供单卡 Qwen3 和 Qwen3.5 文本推理、连续 batching�
 | 领域 | 当前能力 | 状态说明 |
 |---|---|---|
 | 单卡推理 | Qwen3 dense、Prefill/Decode、连续 batching、Paged KV | 已实现并有 GPU 测试 |
-| 混合架构 | Qwen3.5 文本推理，Paged KV 与 Gated DeltaNet 状态 | Qwen3.5-0.8B 单卡 eager、CUDA Graph Decode 和编译 Prefill 已在 RTX 4090 与 A100 验证 |
+| 混合架构 | Qwen3.5 文本推理，Paged KV 与 Gated DeltaNet 状态 | Qwen3.5-0.8B 单卡 eager、CUDA Graph Decode、编译 Prefill、[前缀复用与抢占恢复](docs/guides/hybrid-cache.md)已实机验证 |
 | 调度与 KV | CPU Scheduler、Hash/Radix 前缀缓存、容量管理、抢占和重计算 | 已实现；收益依负载而异 |
 | 执行优化 | FlashAttention、FlashInfer fast ops、CUDA Graph、compiled Prefill、异步 Decode | 需要匹配的 CUDA、PyTorch 与 GPU 软件栈 |
 | 服务 | 原生流式接口、文本生成 API、OpenAI 风格文本接口、Prometheus 指标 | 工具调用尚未实现 |

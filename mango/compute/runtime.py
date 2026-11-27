@@ -25,7 +25,8 @@ from mango.control.validation import validate_plan
 from mango.distributed.communication import Communicator
 from mango.kv import PagedKVCache
 from mango.kv.capacity import KVCapacityError, estimate_capacity, validate_capacity_options
-from mango.kv.recurrent_state import RecurrentStatePool
+from mango.kv.hybrid_prefix import HybridPrefixCache
+from mango.kv.recurrent_state import RecurrentStatePool, snapshot_capacity
 from mango.models.interfaces import ExecutionOptions, NativeModel, RecurrentModel
 from mango.sampling import SamplingParams, resolve_sampling
 
@@ -199,8 +200,13 @@ class SingleGPURuntime:
                     config.max_batch_size, self._graph_batch_limit or config.max_batch_size,
                 )
                 self._recurrent_decode = model.forward_decode
+            recurrent_layout = model.recurrent_layout()
+            snapshots = (
+                snapshot_capacity(recurrent_layout, model.weight_dtype)
+                if config.prefix_backend != "none" else 0
+            )
             self._recurrent = RecurrentStatePool(
-                model.recurrent_layout(), config.max_batch_size,
+                recurrent_layout, config.max_batch_size, snapshot_slots=snapshots,
                 device=self.device, dtype=model.weight_dtype, scratch_slots=scratch_slots,
             )
             model.bind_recurrent_state(self._recurrent)
@@ -259,7 +265,10 @@ class SingleGPURuntime:
             dtype=self.model.weight_dtype,
             prefix_backend=config.prefix_backend,
             scratch_blocks=scratch_slots,
+            recurrent=self._recurrent if config.prefix_backend != "none" else None,
         )
+        prefix = self.pool.prefix
+        self._hybrid_prefix = prefix if isinstance(prefix, HybridPrefixCache) else None
         self.model.bind_cache(self.pool)
         self.prefill_forward = (
             self.model.compile_prefill() if config.compile_prefill
@@ -429,6 +438,10 @@ class SingleGPURuntime:
                 else (self.pool.table(request.request_id) if allocated else ()),
                 len(request.prompt_ids),
                 expired,
+                prefill_checkpoint=(
+                    (len(request.prompt_ids) - 1) // self.config.block_size * self.config.block_size
+                    if self._hybrid_prefix is not None else 0
+                ),
             )
 
         config = self.config
@@ -458,9 +471,12 @@ class SingleGPURuntime:
     def _apply_admissions(self, plan):
         for admission in plan.admissions:
             request = self.requests[admission.request_id]
-            if self._recurrent is not None:
-                request.recurrent_slot = self._recurrent.acquire(request.request_id)
             self.pool.attach_prefix(request.request_id, admission.prefix_blocks)
+            if self._recurrent is not None:
+                restore = self._hybrid_prefix is not None and bool(admission.prefix_blocks)
+                request.recurrent_slot = self._recurrent.acquire(request.request_id, zero=not restore)
+                if restore:
+                    self._hybrid_prefix.restore(admission.prefix_blocks, request.recurrent_slot)
             request.cached_tokens = admission.cached_tokens
             request.prefix_hit_tokens = admission.cached_tokens
             elapsed = time.perf_counter() - request.queued_at
@@ -493,10 +509,7 @@ class SingleGPURuntime:
         req.finish_reason = reason
         req.finished_at = time.perf_counter()
         self.stats["kv_released_references"] += self.pool.allocated_blocks(req.request_id)
-        self.pool.release(req.request_id)
-        if self._recurrent is not None:
-            self._recurrent.release(req.request_id)
-            req.recurrent_slot = None
+        self._release_cache(req)
         if req in self.active:
             self.active.remove(req)
             self._reserved -= self._pages(req) if self.config.kv_policy == "reserved" else 0
@@ -527,12 +540,18 @@ class SingleGPURuntime:
             ] += 1
             self._retire(request, terminal.reason)
 
+    def _release_cache(self, req):
+        self.pool.release(req.request_id)
+        if self._recurrent is not None:
+            self._recurrent.release(req.request_id)
+            req.recurrent_slot = None
+
     def _preempt(self, request_id):
         self._decode_metadata = None
         self._device_samples = None
         req = self.requests[request_id]
         self.stats["kv_released_references"] += self.pool.allocated_blocks(request_id)
-        self.pool.release(request_id)
+        self._release_cache(req)
         self.active.remove(req)
         req.recompute_until = max(req.recompute_until, req.cached_tokens)
         req.cached_tokens = 0
@@ -720,6 +739,16 @@ class SingleGPURuntime:
 
     def _execute(self, seqs, counts, *, prefill, gpu_ids=None):
         tensors, max_query, max_key = self._metadata(seqs, counts, gpu_ids)
+        # Historical tokens and unfinished Prefill chunks are inputs only.
+        # Checkpoint cuts and preemption must not advance the request's RNG.
+        emit_rows = None
+        if self._recurrent is not None and (
+            prefill or any(req.cached_tokens < req.prefill_end for req in seqs)
+        ):
+            ready = [i for i, (req, count) in enumerate(zip(seqs, counts))
+                     if req.cached_tokens + count >= req.prefill_end]
+            if len(ready) != len(seqs):
+                emit_rows = ready
         if not prefill and self._can_replay_decode_graph(len(seqs)):
             if self._recurrent_decode is None:
                 logits = self._decode_graph(tensors, max_key)
@@ -739,8 +768,11 @@ class SingleGPURuntime:
                     *tensors, prefill, max_query, max_key,
                     state_slots=tuple(req.recurrent_slot for req in seqs), counts=tuple(counts),
                 )
-            last = tensors[-1][1:].long() - 1
-            logits = self.model.logits(hidden[last])
+            if emit_rows != []:
+                last = tensors[-1][1:].long() - 1
+                if emit_rows is not None:
+                    last = last[emit_rows]
+                logits = self.model.logits(hidden[last])
         for req, count in zip(seqs, counts):
             self.stats["recomputed_tokens"] += max(
                 0, min(req.cached_tokens + count, req.recompute_until) - req.cached_tokens
@@ -749,14 +781,29 @@ class SingleGPURuntime:
         self.stats["prefill_tokens" if prefill else "decode_tokens"] += sum(counts)
         if prefill and self.config.compile_prefill:
             self.stats["compiled_prefills"] += 1
-        samples = self._sample(logits, seqs)
+        if emit_rows is None:
+            samples = self._sample(logits, seqs)
+        elif emit_rows:
+            if not prefill and self._can_replay_decode_graph(len(seqs)):
+                logits = logits[emit_rows]
+            sampled = self._sample(logits, [seqs[i] for i in emit_rows])
+            samples = sampled.new_zeros(len(seqs))
+            samples[emit_rows] = sampled
+        else:
+            samples = torch.zeros(len(seqs), dtype=torch.long)
         if self.config.gpu_metadata and self.config.cuda_graph:
-            self._device_samples = (tuple(r.request_id for r in seqs), samples)
+            self._device_samples = (
+                (tuple(r.request_id for r in seqs), samples) if emit_rows is None else None
+            )
         if prefill and self.config.prefix_backend != "none":
             for req in seqs:
-                self.pool.prefix.publish(
-                    req.prompt_ids, self.pool.table(req.request_id), req.cached_tokens
-                )
+                table = self.pool.table(req.request_id)
+                if self._hybrid_prefix is not None:
+                    self._hybrid_prefix.publish(
+                        req.prompt_ids, table, req.cached_tokens, req.recurrent_slot,
+                    )
+                else:
+                    self.pool.prefix.publish(req.prompt_ids, table, req.cached_tokens)
         return samples
 
     def _consume(self, seqs, tokens):

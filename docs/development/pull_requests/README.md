@@ -28,4 +28,5 @@
 | [#37](https://github.com/Mango03111/Mango-Infer/pull/37) | Terminate the model list response with a newline | Validated, awaiting review | [Raw response and terminal validation](0037-model-list-newline.md) |
 | [#38](https://github.com/Mango03111/Mango-Infer/pull/38) | Select and validate native model architectures before loading weights | GPU validation | [Architecture registry and hardware comparisons](0038-model-architecture-registry.md) |
 | [#39](https://github.com/Mango03111/Mango-Infer/pull/39) | Qwen3 native model adapters and checkpoint loading | Hardware validation | [Implementation and benchmark](0039-qwen3-model-adapter.md) |
-| [#40](https://github.com/Mango03111/Mango-Infer/pull/40) | Single-GPU Qwen3.5 text inference, CUDA Graph Decode and compiled Prefill | Hardware validation, awaiting review | [Numerical comparison, serving and benchmarks](0040-qwen35-hybrid-text.md) |
+| [#40](https://github.com/Mango03111/Mango-Infer/pull/40) | Single-GPU Qwen3.5 text inference, CUDA Graph Decode and compiled Prefill | Merged | [Numerical comparison, serving and benchmarks](0040-qwen35-hybrid-text.md) |
+| [#41](https://github.com/Mango03111/Mango-Infer/pull/41) | Qwen3.5 hybrid prefix reuse, dynamic KV capacity and preemption recovery | Hardware validation, awaiting review | [Cache lifecycle and benchmarks](0041-hybrid-cache-lifecycle.md) |

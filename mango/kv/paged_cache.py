@@ -7,8 +7,10 @@ from collections.abc import Sequence
 import torch
 
 from mango.kv.cache_manager import KVManager
+from mango.kv.hybrid_prefix import HybridPrefixCache
 from mango.kv.kv_layout import KVLayout
 from mango.kv.prefix import PrefixCache
+from mango.kv.recurrent_state import RecurrentStatePool
 
 
 class PagedKVCache:
@@ -23,6 +25,7 @@ class PagedKVCache:
         dtype: torch.dtype = torch.float16,
         prefix_backend: str = "none",
         scratch_blocks: int = 0,
+        recurrent: RecurrentStatePool | None = None,
     ) -> None:
         if num_blocks <= 0:
             raise ValueError("num_blocks must be positive")
@@ -30,7 +33,11 @@ class PagedKVCache:
         self.device = torch.device(device)
         self.dtype = dtype
         self.manager = KVManager(num_blocks=num_blocks, block_size=layout.block_size)
-        self.prefix = PrefixCache(self.manager, prefix_backend)
+        self.prefix = (
+            HybridPrefixCache(self.manager, recurrent)
+            if recurrent is not None and prefix_backend in {"hash", "radix"}
+            else PrefixCache(self.manager, prefix_backend)
+        )
         self._tables: dict[str, list[int]] = {}
         # Scratch blocks are addressable by graph capture only, outside KVManager.
         shape = (

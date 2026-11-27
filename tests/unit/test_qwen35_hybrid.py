@@ -7,6 +7,7 @@ from mango.compute.model_runner import ModelRunner
 from mango.compute.runtime import RuntimeConfig, SingleGPURuntime
 from mango.engine.model_launch import validate_model_launch
 from mango.models import ModelConfig
+from mango.sampling import SamplingParams
 
 
 @pytest.fixture
@@ -86,9 +87,88 @@ def test_hybrid_logits_and_mixed_chunked_batches(checkpoint, monkeypatch):
         runtime.close()
 
 
-@pytest.mark.parametrize("options", [{"prefix_backend": "hash"}, {"kv_policy": "dynamic"},
-                                     {"async_decode": True}])
-def test_hybrid_unsupported_modes_fail_at_launch(checkpoint, options):
+def test_hybrid_unsupported_modes_fail_at_launch(checkpoint):
+    options = {"async_decode": True}
     config, _ = checkpoint
     with pytest.raises(ValueError, match="Qwen3.5 requires"):
         validate_model_launch(RuntimeConfig(context_length=32, **options), config, (torch.device("cpu"),))
+
+
+def _runtime(config, **options):
+    return SingleGPURuntime(
+        ModelRunner.from_pretrained(config, device="cpu", rank_local=True),
+        RuntimeConfig(context_length=32, block_size=4, **options),
+    )
+
+
+@pytest.mark.parametrize("backend", ["hash", "radix"])
+def test_hybrid_prefix_restores_both_states_and_keeps_active_request_on_clear(checkpoint, backend):
+    config, _ = checkpoint
+    runtime = _runtime(config, prefix_backend=backend, token_budget=7, max_batch_size=2)
+    runtime.eos.clear()
+    prompt = list(range(2, 14))
+    try:
+        cold = runtime.add_request(prompt, max_new_tokens=6)
+        runtime.run()
+        assert runtime._hybrid_prefix.cached_snapshots == 2
+        short = runtime.add_request(prompt, max_new_tokens=6)
+        runtime.step()
+        assert short.prefix_hit_tokens == 8
+        runtime.clear_prefix_cache()
+        runtime.run()
+        assert short.generated_ids == cold.generated_ids
+        assert runtime._recurrent.free_slots == 2
+        assert runtime.pool.manager.free_blocks == runtime.config.num_blocks
+        runtime.add_request(prompt, max_new_tokens=2)
+        runtime.run()
+        longer = runtime.add_request(prompt + [17, 18], max_new_tokens=4)
+        other = runtime.add_request(prompt[:8] + [31, 30, 29], max_new_tokens=4)
+        runtime.run()
+        assert (longer.prefix_hit_tokens, other.prefix_hit_tokens) == (12, 8)
+        runtime.clear_prefix_cache()
+        for previous in (longer, other):
+            replay = runtime.add_request(previous.prompt_ids, max_new_tokens=4)
+            runtime.run()
+            assert replay.prefix_hit_tokens == 0
+            assert replay.generated_ids == previous.generated_ids
+            runtime.clear_prefix_cache()
+    finally:
+        runtime.close()
+
+
+@pytest.mark.parametrize("backend,clear_before_resume", [("radix", False), ("hash", True),
+                                                        ("none", False)])
+def test_hybrid_dynamic_preemption_replays_history_and_preserves_sampling(
+    checkpoint, backend, clear_before_resume,
+):
+    config, _ = checkpoint
+    runtime = _runtime(config, prefix_backend=backend, kv_policy="dynamic", num_blocks=8,
+                       max_batch_size=1, token_budget=16)
+    runtime.eos.clear()
+    prompt = list(range(2, 11))
+    kwargs = {"sampling_params": SamplingParams(max_new_tokens=10, temperature=0.8, seed=123)}
+    try:
+        reference = runtime.add_request(prompt, **kwargs)
+        runtime.run()
+        runtime.clear_prefix_cache()
+        low = runtime.add_request(prompt, **kwargs)
+        while len(low.generated_ids) < 4:
+            runtime.step()
+        high = runtime.add_request([20, 21, 22], max_new_tokens=2, priority=2)
+        runtime.step()
+        assert low.recurrent_slot is None
+        assert low.preemptions == 1
+        assert high.recurrent_slot is not None
+        while not high.finished:
+            runtime.step()
+        if clear_before_resume:
+            runtime.clear_prefix_cache()
+        runtime.run()
+        assert low.generated_ids == reference.generated_ids
+        assert low.prefix_hit_tokens == (8 if backend == "radix" else 0)
+        assert runtime.stats["recomputed_tokens"] == 12 - low.prefix_hit_tokens
+        assert runtime._recurrent.free_slots == 1
+        runtime.clear_prefix_cache()
+        assert runtime.pool.manager.free_blocks == 8
+    finally:
+        runtime.close()

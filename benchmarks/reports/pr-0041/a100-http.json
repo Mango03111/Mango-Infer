@@ -1,0 +1,38 @@
+{
+  "gpu": "A100 80GB PCIe",
+  "prompt_tokens": 823,
+  "cold": {
+    "prefix_hit_tokens": 0,
+    "recurrent_total_slots": 2,
+    "recurrent_free_slots": 2,
+    "recurrent_cached_snapshots": 2,
+    "recurrent_snapshot_bytes": 58613760,
+    "recurrent_snapshot_evictions": 0,
+    "cancelled_requests": 0,
+    "kv_active_blocks": 0,
+    "graph_replays": 14
+  },
+  "warm": {
+    "prefix_hit_tokens": 768,
+    "recurrent_total_slots": 2,
+    "recurrent_free_slots": 2,
+    "recurrent_cached_snapshots": 2,
+    "recurrent_snapshot_bytes": 58613760,
+    "recurrent_snapshot_evictions": 0,
+    "cancelled_requests": 0,
+    "kv_active_blocks": 0,
+    "graph_replays": 28
+  },
+  "disconnected": {
+    "prefix_hit_tokens": 768,
+    "recurrent_total_slots": 2,
+    "recurrent_free_slots": 2,
+    "recurrent_cached_snapshots": 2,
+    "recurrent_snapshot_bytes": 58613760,
+    "recurrent_snapshot_evictions": 0,
+    "cancelled_requests": 1,
+    "kv_active_blocks": 0,
+    "graph_replays": 29
+  },
+  "same_stream_text": true
+}
