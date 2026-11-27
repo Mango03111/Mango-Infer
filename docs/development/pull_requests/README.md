@@ -26,3 +26,4 @@
 | [#35](https://github.com/Mango03111/Mango-Infer/pull/35) | Rank-local TP and PP weights and KV cache | Merged | [Sharding, memory and generation](0035-rank-local-sharding.md) |
 | [#36](https://github.com/Mango03111/Mango-Infer/pull/36) | Route online requests to data parallel replicas | Validated, awaiting review | [Routing, fault handling and HTTP performance](0036-online-dp-routing.md) |
 | [#37](https://github.com/Mango03111/Mango-Infer/pull/37) | Terminate the model list response with a newline | Validated, awaiting review | [Raw response and terminal validation](0037-model-list-newline.md) |
+| [#38](https://github.com/Mango03111/Mango-Infer/pull/38) | Select and validate native model architectures before loading weights | GPU validation | [Architecture registry and hardware comparisons](0038-model-architecture-registry.md) |

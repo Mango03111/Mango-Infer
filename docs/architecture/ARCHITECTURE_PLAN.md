@@ -31,7 +31,7 @@ mango/
 │   └── models/        Qwen3-MoE 模型执行适配
 ├── kv/                KV 页面、Paged Cache、前缀索引、布局与容量
 ├── distributed/      torch.distributed 通信及 TP、PP、DP 组件
-├── models/            模型配置、注册、tokenizer 与权重加载
+├── models/            模型配置、原生架构注册、tokenizer 与权重加载
 ├── quantization/      dense fine-grained FP8 加载和 Triton Linear 路径
 ├── observability/     在线服务统计与 Prometheus 指标
 ├── transport/         Local KV transport 抽象和本地实现
@@ -64,6 +64,7 @@ docs/
 | `engine` | 接收生成请求，协调请求生命周期、执行器和结果保留 | 对外接口不应直接管理 CUDA kernel 或物理 KV 页面 |
 | `control` | 从 tensor-free snapshot 生成不可变计划，并验证调度决策 | 不持有模型权重、CUDA tensor 或具体算子实现 |
 | `compute` | 加载和执行 Qwen3，运行 Prefill/Decode、Attention 和采样 | 当前主路径面向 Qwen3；优化后端需要匹配的软件依赖 |
+| `models` | 解析 checkpoint 和文本配置，匹配原生架构，提供 tokenizer 与权重工具 | 原生注册项为稠密 Qwen3 和 Qwen3-MoE。Worker 与在线 DP 在启动时调用统一部署校验 |
 | `kv` | 管理页面分配、引用、前缀命中、回收和容量策略 | 前缀复用限于本地 Runtime；不是跨进程 KV 传输 |
 | `distributed` | 通过 PyTorch distributed 提供 TP、PP、DP 的阶段性执行能力 | 稠密 Qwen3 的 TP/PP 本地权重与 KV 分片已验证。在线 DP 在本机通过独立进程提供副本路由，四卡 NCCL 组合仍待验证 |
 | `quantization` | dense Qwen3 fine-grained FP8 checkpoint 与在线量化执行 | 单 GPU；吞吐低于 BF16；MoE FP8 和多卡 FP8 不支持；NVFP4 暂缓 |
@@ -86,7 +87,38 @@ pd        → 未来协调 Prefill、传输与 Decode；当前未接入执行链
 
 控制面通过计划描述要运行的工作，Runtime 持有设备执行和 KV 生命周期。KV 元数据管理与 KV 数据传输保持分离，避免 Scheduler 与特定通信后端耦合。
 
-## 后续目标架构
+## 模型扩展目标架构
+
+启动顺序为 `Checkpoint → ModelConfig → ModelRegistry → 部署校验 → 加载权重 → Runtime`。配置保留 checkpoint 顶层元数据和内部 `text_config`。注册表依据 `architectures` 和对应的 `model_type` 匹配。旧配置缺少 `architectures` 时可以使用明确注册的类型。`engine/model_launch.py` 供 Worker 与在线 DP 共用，在加载权重和启动副本前校验架构、量化与部署配置。后续阶段再接入模型执行适配器。
+
+```text
+mango/
+├── models/
+│   ├── config.py、registry.py、tokenizer.py
+│   ├── interfaces.py                # 模型执行与支持能力的接口
+│   ├── loaders/                     # Safetensors 索引、张量与切片读取
+│   └── architectures/
+│       ├── qwen3/                   # 稠密/MoE 前向，权重映射与分片规则
+│       ├── llama/                   # 第二个全注意力模型家族
+│       └── qwen3_5/                 # 混合层执行与状态规格
+├── compute/
+│   ├── runtime.py                   # 批次、采样与设备执行
+│   └── layers/                      # 可复用注意力、MoE、Gated DeltaNet 算子
+├── kv/
+│   ├── paged_cache.py、kv_layout.py
+│   ├── recurrent_state.py           # 请求的卷积及递归状态
+│   └── coordinator.py               # 状态容量、生命周期与前缀恢复
+├── distributed/                     # 进程组、通信和并行原语
+└── quantization/                    # 量化格式与算子
+```
+
+适配器负责模型模块路径、权重键名、融合映射、并行切分和本 rank 的缓存规格。Runtime 接收统一执行对象，协调前向、logits、可编译入口、采样和图回放。通用权重读取与模型张量映射各自可测。Transformers 对照路径用于数值验证。
+
+全注意力模型沿用 Paged KV。混合模型同时持有全注意力层的 KV 页和 Gated DeltaNet 层的卷积及递归状态。缓存协调器统一容量判断、分配、释放和恢复。前缀命中以各类状态均可恢复的 token 边界为准。`control/` 读取 CPU 容量和命中元数据，物理张量由设备执行层持有。
+
+上述目录按阶段落地。每步都要对现有模型做实机 A/B 测试，并在修复可复现的性能退化后提交验收。阶段范围和依赖见 [Roadmap 第四阶段](../development/ROADMAP.md#第四阶段模型架构扩展与执行解耦)。
+
+## PD 分离与传输目标架构
 
 PD 分离之前，优先补足已有单卡、多卡、服务和量化功能的正确性与性能，不为未来硬件提前增加无实际使用者的抽象。PD 阶段再逐步形成：
 
@@ -122,6 +154,7 @@ Local simulation → GPU P2P / NCCL → RDMA → optical-switch adapter
 |---|---|---|
 | 已完成基线 | 单卡 Qwen3、调度、Paged KV、服务、MoE、多卡基础和 dense FP8 | 已有实现；能力缺口见 Roadmap 和 PR 记录 |
 | PD 前完善 | A100/MoE 验证、工具调用、多卡分片与 DP 服务路由、FP8 profiling 与优化、文档和接口问题 | 进行中，按开放 Issue 拆分 |
+| 模型架构扩展 | 注册与部署校验、Qwen3 适配器、第二个全注意力模型、混合状态与缓存生命周期 | 按 Roadmap 第四阶段推进 |
 | PD 执行 | Prefill/Decode worker、请求协调、传输队列和 KV manifest | 未实现 |
 | KV 传输 | GPU P2P/NCCL、异步生命周期、传输/计算重叠、错误恢复 | 未实现 |
 | 网络感知调度 | 带宽/时延/拓扑建模和网络选择接口 | 未实现 |
