@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections import defaultdict
 
 import torch
-from safetensors import safe_open
 from torch import nn
 from transformers import GenerationConfig, Qwen3ForCausalLM
 
@@ -13,6 +12,7 @@ from mango.distributed.config import DistributedConfig
 from mango.distributed.process_group import ParallelState
 from mango.distributed.topology import ParallelTopology
 from mango.models.config import ModelConfig
+from mango.models.loaders.safetensors import checkpoint_tensor_files, open_shard, read_tensor
 
 _COLUMN = {"q_proj", "k_proj", "v_proj", "gate_proj", "up_proj", "embed_tokens", "lm_head"}
 _ROW = {"o_proj", "down_proj"}
@@ -42,21 +42,18 @@ def _source_name(local_name: str, first_layer: int) -> str:
     return local_name
 
 
-def _read_parameter(handle, name, local_name, shape, state):
-    window = handle.get_slice(name)
-    if tuple(window.get_shape()) != tuple(shape):
-        raise ValueError(f"checkpoint shape mismatch for {name}: {window.get_shape()} != {tuple(shape)}")
+def _parameter_slice(local_name, shape, state):
     projection, parameter = local_name.split(".")[-2:]
     if state.tp_size > 1:
         if projection in _COLUMN:
             width = shape[0] // state.tp_size
             start = state.tensor_rank * width
-            return window[start:start + width]
+            return slice(start, start + width)
         if projection in _ROW and parameter == "weight":
             width = shape[1] // state.tp_size
             start = state.tensor_rank * width
-            return window[:, start:start + width]
-    return handle.get_tensor(name)
+            return slice(None), slice(start, start + width)
+    return None
 
 
 def load_qwen3_shard(config: ModelConfig, state: ParallelState, device, dtype) -> nn.Module:
@@ -74,13 +71,7 @@ def load_qwen3_shard(config: ModelConfig, state: ParallelState, device, dtype) -
 
     # Headers can be read for the whole checkpoint. Materialize only the local
     # layers and the needed TP slices of linear and vocabulary weights.
-    by_name = {}
-    for path in sorted(config.model_path.glob("*.safetensors")):
-        with safe_open(path, framework="pt", device="cpu") as handle:
-            for name in handle.keys():  # noqa: SIM118
-                if name in by_name:
-                    raise ValueError(f"duplicate checkpoint parameter: {name}")
-                by_name[name] = path
+    by_name = checkpoint_tensor_files(config.model_path)
     operations = defaultdict(list)
     tied = cfg.tie_word_embeddings
     aliases = ("model.embed_tokens.weight", "lm_head.weight")
@@ -96,9 +87,10 @@ def load_qwen3_shard(config: ModelConfig, state: ParallelState, device, dtype) -
             raise ValueError(f"checkpoint is missing required parameter: {source_name}")
         operations[path].append((local_name, source_name, parameter.shape))
     for path, parameters in operations.items():
-        with safe_open(path, framework="pt", device="cpu") as handle:
+        with open_shard(path) as handle:
             for local_name, source_name, shape in parameters:
-                value = _read_parameter(handle, source_name, local_name, shape, state)
+                selection = _parameter_slice(local_name, shape, state)
+                value = read_tensor(handle, source_name, shape, selection)
                 parent, name = local_name.rsplit(".", 1)
                 module = model.get_submodule(parent)
                 weight = nn.Parameter(value.to(device=device, dtype=dtype), requires_grad=False)

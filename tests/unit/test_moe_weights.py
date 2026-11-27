@@ -1,15 +1,23 @@
 from pathlib import Path
 
 import pytest
+from transformers import Qwen3MoeConfig
 
+from mango.compute import ModelRunner
 from mango.models import ModelConfig
-from mango.models.weight_loader import (
+from mango.models.architectures.qwen3.moe_checkpoint import (
     parse_expert_tensor_name,
     validate_expert_tensor_names,
     validate_qwen3_moe_checkpoint,
 )
 
 MODEL_PATH = Path("/home/antl/llm_model/Qwen3-30B-A3B")
+
+
+def test_reference_runner_validates_qwen3_moe_weights(tmp_path):
+    Qwen3MoeConfig(num_hidden_layers=2, num_experts=4, head_dim=8).save_pretrained(tmp_path)
+    with pytest.raises(ValueError, match="checkpoint is missing .* expected tensors"):
+        ModelRunner.from_pretrained(tmp_path, device="cpu")
 
 
 def test_parse_fused_qwen3_moe_expert_weights():

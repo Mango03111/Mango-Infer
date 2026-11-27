@@ -26,12 +26,13 @@ mango/
 ├── entrypoints/       CLI、HTTP 服务、OpenAI 风格协议和流式编码
 ├── engine/            Engine API、请求协调、Executor、Worker 和输出
 ├── control/           请求状态、调度策略、执行计划和容量准入
-├── compute/           模型加载、Qwen3 前向、Runtime、Attention、融合与采样
-│   ├── layers/moe/    MoE 路由、专家执行和 token dispatch
-│   └── models/        Qwen3-MoE 模型执行适配
+├── compute/           Runtime、Transformers 对照、Attention、融合与采样
+│   └── layers/moe/    MoE 路由、专家执行和 token dispatch
 ├── kv/                KV 页面、Paged Cache、前缀索引、布局与容量
 ├── distributed/      torch.distributed 通信及 TP、PP、DP 组件
-├── models/            模型配置、原生架构注册、tokenizer 与权重加载
+├── models/            模型配置、注册、tokenizer 与执行接口
+│   ├── loaders/       通用 Safetensors 表头和切片读取
+│   └── architectures/qwen3/  稠密与 MoE 前向、权重验证和分片规则
 ├── quantization/      dense fine-grained FP8 加载和 Triton Linear 路径
 ├── observability/     在线服务统计与 Prometheus 指标
 ├── transport/         Local KV transport 抽象和本地实现
@@ -63,7 +64,7 @@ docs/
 | `entrypoints` | 解析 CLI/配置，提供原生和 OpenAI 风格 HTTP 接口、流式返回 | Chat Completions 工具调用尚未实现 |
 | `engine` | 接收生成请求，协调请求生命周期、执行器和结果保留 | 对外接口不应直接管理 CUDA kernel 或物理 KV 页面 |
 | `control` | 从 tensor-free snapshot 生成不可变计划，并验证调度决策 | 不持有模型权重、CUDA tensor 或具体算子实现 |
-| `compute` | 加载和执行 Qwen3，运行 Prefill/Decode、Attention 和采样 | 当前主路径面向 Qwen3；优化后端需要匹配的软件依赖 |
+| `compute` | 通过接口调度模型 Prefill/Decode，管理图回放、采样与 KV | 模型前向与分片由适配器提供，优化后端需要匹配的软件依赖 |
 | `models` | 解析 checkpoint 和文本配置，匹配原生架构，提供 tokenizer 与权重工具 | 原生注册项为稠密 Qwen3 和 Qwen3-MoE。Worker 与在线 DP 在启动时调用统一部署校验 |
 | `kv` | 管理页面分配、引用、前缀命中、回收和容量策略 | 前缀复用限于本地 Runtime；不是跨进程 KV 传输 |
 | `distributed` | 通过 PyTorch distributed 提供 TP、PP、DP 的阶段性执行能力 | 稠密 Qwen3 的 TP/PP 本地权重与 KV 分片已验证。在线 DP 在本机通过独立进程提供副本路由，四卡 NCCL 组合仍待验证 |
@@ -89,7 +90,7 @@ pd        → 未来协调 Prefill、传输与 Decode；当前未接入执行链
 
 ## 模型扩展目标架构
 
-启动顺序为 `Checkpoint → ModelConfig → ModelRegistry → 部署校验 → 加载权重 → Runtime`。配置保留 checkpoint 顶层元数据和内部 `text_config`。注册表依据 `architectures` 和对应的 `model_type` 匹配。旧配置缺少 `architectures` 时可以使用明确注册的类型。`engine/model_launch.py` 供 Worker 与在线 DP 共用，在加载权重和启动副本前校验架构、量化与部署配置。后续阶段再接入模型执行适配器。
+启动顺序为 `Checkpoint → ModelConfig → ModelRegistry → 部署校验 → 加载权重 → Runtime`。配置保留 checkpoint 顶层元数据和内部 `text_config`。注册表依据 `architectures` 和对应的 `model_type` 匹配。旧配置缺少 `architectures` 时可以使用明确注册的类型。`engine/model_launch.py` 供 Worker 与在线 DP 共用，在加载权重和启动副本前校验架构、量化与部署配置。注册表按需加载适配器。Worker 在启动时解析适配器，并将它交给 ModelRunner 和 Runtime。
 
 ```text
 mango/
@@ -99,9 +100,10 @@ mango/
 │   ├── loaders/                     # Safetensors 索引、张量与切片读取
 │   └── architectures/
 │       ├── qwen3/                   # 稠密/MoE 前向，权重映射与分片规则
-│       ├── llama/                   # 第二个全注意力模型家族
-│       └── qwen3_5/                 # 混合层执行与状态规格
+│       ├── llama/                   # 4.3，第二个全注意力模型家族
+│       └── qwen3_5/                 # 4.4，混合层执行与状态规格
 ├── compute/
+│   ├── model_runner.py              # 模型加载与 Transformers 对照
 │   ├── runtime.py                   # 批次、采样与设备执行
 │   └── layers/                      # 可复用注意力、MoE、Gated DeltaNet 算子
 ├── kv/
@@ -112,7 +114,7 @@ mango/
 └── quantization/                    # 量化格式与算子
 ```
 
-适配器负责模型模块路径、权重键名、融合映射、并行切分和本 rank 的缓存规格。Runtime 接收统一执行对象，协调前向、logits、可编译入口、采样和图回放。通用权重读取与模型张量映射各自可测。Transformers 对照路径用于数值验证。
+`interfaces.py` 定义 `ModelAdapter` 与 `NativeModel`。Qwen3 适配器负责 checkpoint 验证、模型模块路径、并行切分与融合映射。通用 Safetensors 读取器负责打开分片、查找键名、核对形状和读取切片。Runtime 按执行对象给出的 rank 本地布局分配 Paged KV，再通过同一个对象调用前向、logits 和可编译的 Prefill。图回放的批量边界也由执行对象提供。Transformers 对照路径可以加载未进入原生注册表的 checkpoint，用于接入新架构时对比数值。
 
 全注意力模型沿用 Paged KV。混合模型同时持有全注意力层的 KV 页和 Gated DeltaNet 层的卷积及递归状态。缓存协调器统一容量判断、分配、释放和恢复。前缀命中以各类状态均可恢复的 token 边界为准。`control/` 读取 CPU 容量和命中元数据，物理张量由设备执行层持有。
 

@@ -7,6 +7,7 @@ import torch
 from mango.compute.runtime import RuntimeConfig
 from mango.engine.engine_args import EngineArgs
 from mango.models import ModelConfig, ModelRegistry
+from mango.models.interfaces import ModelAdapter
 from mango.quantization.fp8 import (
     checkpoint_quantization,
     resolve_quantization,
@@ -48,7 +49,7 @@ def validate_model_launch(
     *,
     distributed: bool = False,
     online_dp: bool = False,
-) -> str | None:
+) -> tuple[ModelAdapter, str | None]:
     architecture = ModelRegistry().resolve_architecture(model.model_type, model.architectures)
     if config.context_length > model.max_position_embeddings:
         raise ValueError("context_length exceeds model maximum")
@@ -62,12 +63,17 @@ def validate_model_launch(
     if method == "fp8" and distributed:
         raise ValueError("quantized execution currently supports single-GPU mode only")
 
+    adapter = architecture.load_adapter()
+    adapter.validate_config(model)
     for device in devices:
         validate_quantization_device(method, device)
-        config.resolve_moe_decode_backend(model, device, distributed=distributed)
+        adapter.resolve_decode_backend(
+            model, device, backend=config.moe_decode_backend,
+            cuda_graph=config.cuda_graph, distributed=distributed,
+        )
         if device.type != "cuda":
             if config.attention_backend == "flash":
                 raise ValueError("FlashAttention requires CUDA")
             if config.async_decode or config.fast_ops:
                 raise ValueError("graph, async decode and fast ops require CUDA")
-    return checkpoint_method
+    return adapter, checkpoint_method
