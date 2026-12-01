@@ -25,6 +25,7 @@ from mango.distributed.pp import PipelineCommunicator
 from mango.distributed.pp.stage import PipelineStage
 from mango.kv import KVLayout
 from mango.quantization import apply_linear, is_fp8_linear
+from mango.quantization.fp8 import MergedFP8Projections
 
 MOE_TRITON_DECODE_MAX_BATCH = 4
 
@@ -45,6 +46,7 @@ class NativeQwen3(nn.Module):
     def __init__(
         self, reference: nn.Module, pool, *, backend: str, fast_ops: bool, context_length: int,
         pipeline_stage: PipelineStage | None = None, moe_decode_backend: str = "torch",
+        experimental_fp8: bool = False,
     ) -> None:
         super().__init__()
         cfg = reference.config
@@ -57,6 +59,7 @@ class NativeQwen3(nn.Module):
         self.pipeline_stage = pipeline_stage
         self._pipeline = PipelineCommunicator(pipeline_stage.state) if pipeline_stage else None
         self.fast_ops = fast_ops
+        self.experimental_fp8 = experimental_fp8
         self._decode_experts = None
         if moe_decode_backend == "triton":
             from mango.compute.layers.moe.triton_decode import decode_experts
@@ -88,9 +91,9 @@ class NativeQwen3(nn.Module):
         self.kv_size = self.kv_heads * self.head_dim
         self.qkv_weights = nn.ParameterList()
         self.qkv_biases = nn.ParameterList()
-        self.qkv_layers: list[tuple[nn.Module, nn.Module, nn.Module] | None] = []
+        self.qkv_fp8 = nn.ModuleList()
         self.gate_up_weights = nn.ParameterList()
-        self.gate_up_layers: list[tuple[nn.Module, nn.Module] | None] = []
+        self.gate_up_fp8 = nn.ModuleList()
         self.moe_layers: list[object | None] = []
         def full_weight(module, *, dim: int) -> torch.Tensor:
             weight = module.weight
@@ -114,29 +117,31 @@ class NativeQwen3(nn.Module):
         self.graph_batch_limit = MOE_TRITON_DECODE_MAX_BATCH if cfg.model_type == "qwen3_moe" else None
         for layer in self.backbone.layers[layer_start:layer_stop]:
             attn = layer.self_attn
-            quantized_qkv = tuple(is_fp8_linear(proj) for proj in (attn.q_proj, attn.k_proj, attn.v_proj))
+            projections = (attn.q_proj, attn.k_proj, attn.v_proj)
+            quantized_qkv = tuple(is_fp8_linear(projection) for projection in projections)
             if any(quantized_qkv) and not all(quantized_qkv):
                 raise ValueError("Qwen3 Q/K/V projections must use the same quantization backend")
             if all(quantized_qkv):
-                self.qkv_layers.append((attn.q_proj, attn.k_proj, attn.v_proj))
-                self.qkv_weights.append(nn.Parameter(torch.empty(0, device=attn.q_proj.weight.device), requires_grad=False))
+                self.qkv_fp8.append(MergedFP8Projections(*projections))
+                self.qkv_weights.append(None)
+                self.qkv_biases.append(None)
             else:
-                self.qkv_layers.append(None)
+                self.qkv_fp8.append(None)
                 self.qkv_weights.append(
                     nn.Parameter(
-                        torch.cat([
-                            full_weight(attn.q_proj, dim=0),
-                            full_weight(attn.k_proj, dim=0),
-                            full_weight(attn.v_proj, dim=0),
-                        ]),
+                        torch.cat([full_weight(projection, dim=0) for projection in projections]),
                         requires_grad=False,
                     )
                 )
-            biases = [full_bias(attn.q_proj), full_bias(attn.k_proj), full_bias(attn.v_proj)]
-            if any(b is not None for b in biases):
-                self.qkv_biases.append(nn.Parameter(torch.cat(biases), requires_grad=False))
+                biases = [full_bias(projection) for projection in projections]
+                bias = None
+                if any(b is not None for b in biases):
+                    bias = nn.Parameter(torch.cat(biases), requires_grad=False)
+                self.qkv_biases.append(bias)
             if hasattr(layer.mlp, "experts") and hasattr(layer.mlp, "gate"):
                 self.moe_layers.append(layer.mlp)
+                self.gate_up_fp8.append(None)
+                self.gate_up_weights.append(None)
             else:
                 self.moe_layers.append(None)
                 mlp = layer.mlp
@@ -144,12 +149,10 @@ class NativeQwen3(nn.Module):
                 if any(quantized_gate_up) and not all(quantized_gate_up):
                     raise ValueError("Qwen3 gate/up projections must use the same quantization backend")
                 if all(quantized_gate_up):
-                    self.gate_up_layers.append((mlp.gate_proj, mlp.up_proj))
-                    self.gate_up_weights.append(
-                        nn.Parameter(torch.empty(0, device=mlp.gate_proj.weight.device), requires_grad=False)
-                    )
+                    self.gate_up_fp8.append(MergedFP8Projections(mlp.gate_proj, mlp.up_proj))
+                    self.gate_up_weights.append(None)
                 else:
-                    self.gate_up_layers.append(None)
+                    self.gate_up_fp8.append(None)
                     self.gate_up_weights.append(
                         nn.Parameter(
                             torch.cat([
@@ -274,14 +277,13 @@ class NativeQwen3(nn.Module):
             else:
                 residual = h
                 h = self.norm(h, layer.input_layernorm)
-            bias = self.qkv_biases[i] if len(self.qkv_biases) else None
-            qkv_layers = self.qkv_layers[i]
-            if qkv_layers is None:
-                q, k, v = F.linear(h, self.qkv_weights[i], bias).split(
+            qkv_fp8 = self.qkv_fp8[i]
+            if qkv_fp8 is None:
+                q, k, v = F.linear(h, self.qkv_weights[i], self.qkv_biases[i]).split(
                     (self.q_size, self.kv_size, self.kv_size), dim=-1
                 )
             else:
-                q, k, v = (apply_linear(projection, h) for projection in qkv_layers)
+                q, k, v = qkv_fp8(h, optimized=self.experimental_fp8)
             q = q.reshape(-1, self.q_heads, self.head_dim)
             k = k.reshape(-1, self.kv_heads, self.head_dim)
             if self.fused_norm_rope:
@@ -319,7 +321,13 @@ class NativeQwen3(nn.Module):
                 i,
             )
             h = self._output_projection(layer.self_attn.o_proj, attended.flatten(1))
-            if self.fused_add_norm:
+            gate_up_fp8 = self.gate_up_fp8[i]
+            gate_up = None
+            if self.experimental_fp8 and gate_up_fp8 is not None:
+                gate_up, residual = gate_up_fp8.after_add_norm(
+                    h, residual, layer.post_attention_layernorm,
+                )
+            elif self.fused_add_norm:
                 h, residual = self._add_norm(
                     h,
                     residual,
@@ -355,13 +363,14 @@ class NativeQwen3(nn.Module):
                     )
                 h = combine_tokens(expert_output, plan)
             else:
-                gate_up_layers = self.gate_up_layers[i]
-                if gate_up_layers is None:
+                if gate_up_fp8 is None:
                     projected = F.linear(h, self.gate_up_weights[i])
                     gate, up = projected.chunk(2, dim=-1)
+                elif gate_up is not None:
+                    gate, up = gate_up
                 else:
-                    gate, up = (apply_linear(projection, h) for projection in gate_up_layers)
-                if self.fast_ops and gate_up_layers is None:
+                    gate, up = gate_up_fp8(h)
+                if self.fast_ops and gate_up_fp8 is None:
                     activated = fast_activation(projected)
                 else:
                     activated = F.silu(gate) * up
@@ -384,7 +393,7 @@ class NativeQwen3(nn.Module):
 
     def _output_projection(self, projection, hidden):
         if self._tensor_comm is None:
-            return apply_linear(projection, hidden)
+            return apply_linear(projection, hidden, optimized=self.experimental_fp8)
         partial = F.linear(hidden, projection.weight)
         output = self._tensor_comm.all_reduce(partial)
         return output if projection.bias is None else output + projection.bias

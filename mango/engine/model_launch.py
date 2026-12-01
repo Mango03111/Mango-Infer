@@ -30,6 +30,7 @@ def runtime_config_from_args(args: EngineArgs) -> RuntimeConfig:
         compile_prefill=args.compile_prefill,
         cuda_graph=args.cuda_graph,
         moe_decode_backend=args.moe_decode_backend,
+        experimental_fp8=args.experimental_fp8,
         async_decode=args.async_decode,
         max_completed_requests=args.max_completed_requests,
         prefix_backend=args.prefix_backend,
@@ -63,12 +64,16 @@ def validate_model_launch(
         raise ValueError(f"fine-grained FP8 {detail} is not implemented yet")
     if method == "fp8" and distributed:
         raise ValueError("quantized execution currently supports single-GPU mode only")
+    if config.experimental_fp8 and (method != "fp8" or model.model_type != "qwen3"):
+        raise ValueError("experimental FP8 requires a dense Qwen3 model using FP8")
 
     adapter = architecture.load_adapter()
     adapter.validate_config(model)
     adapter.validate_runtime(config)
     for device in devices:
         validate_quantization_device(method, device)
+        if config.experimental_fp8 and torch.cuda.get_device_capability(device) != (8, 9):
+            raise ValueError("experimental FP8 requires an SM89 CUDA device")
         adapter.resolve_decode_backend(
             model, device, backend=config.moe_decode_backend,
             cuda_graph=config.cuda_graph, distributed=distributed,
