@@ -28,6 +28,7 @@ class ExecutionOptions:
     fused_norm_rope: bool
     fused_add_norm: bool
     moe_decode_backend: str
+    experimental_fp8: bool = False
 
 
 class NativeModel(Protocol):

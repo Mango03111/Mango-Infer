@@ -55,6 +55,7 @@ class RuntimeConfig:
     max_wait_seconds: float | None = None
     request_timeout_seconds: float | None = None
     moe_decode_backend: str = "auto"
+    experimental_fp8: bool = False
 
     def __post_init__(self):
         for name in (
@@ -81,6 +82,8 @@ class RuntimeConfig:
             raise ValueError("attention_backend must be sdpa or flash")
         if self.moe_decode_backend not in {"auto", "torch", "triton"}:
             raise ValueError("moe_decode_backend must be auto, torch or triton")
+        if self.experimental_fp8 and self.fast_ops:
+            raise ValueError("experimental FP8 cannot be combined with shared fast ops")
         if self.compile_prefill and self.attention_backend != "flash":
             raise ValueError("compiled prefill requires paged FlashAttention")
         if self.cuda_graph and self.attention_backend != "flash":
@@ -185,6 +188,7 @@ class SingleGPURuntime:
                 fused_norm_rope=config.fused_norm_rope,
                 fused_add_norm=config.fused_add_norm,
                 moe_decode_backend=self.moe_decode_backend,
+                experimental_fp8=config.experimental_fp8,
             ),
         )
         self._graph_batch_limit = self.model.graph_batch_limit

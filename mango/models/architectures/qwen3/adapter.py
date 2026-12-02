@@ -74,6 +74,7 @@ class Qwen3Adapter:
             model, None, backend=options.attention_backend, fast_ops=options.fast_ops,
             context_length=options.context_length, pipeline_stage=pipeline_stage,
             moe_decode_backend=options.moe_decode_backend,
+            experimental_fp8=options.experimental_fp8,
         )
         native.fused_norm_rope = options.fast_ops and options.fused_norm_rope
         native.fused_add_norm = options.fast_ops and options.fused_add_norm

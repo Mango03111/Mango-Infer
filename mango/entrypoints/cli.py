@@ -30,6 +30,10 @@ def build_parser() -> LaunchParser:
         "--quantization", choices=["auto", "none", "fp8", "nvfp4"], default="auto",
         help="quantization backend; auto reads checkpoint metadata",
     )
+    parser.add_argument(
+        "--experimental-fp8", action="store_true",
+        help="enable the experimental SM89 Qwen3 FP8 projection kernels",
+    )
     parser.add_argument("--prompt", default="请用一句话解释 KV Cache。")
     parser.add_argument("--max-new-tokens", type=int, default=64)
     parser.add_argument("--temperature", type=float, default=0.0)
@@ -85,6 +89,7 @@ def _engine_args(args: argparse.Namespace) -> EngineArgs:
         device=args.device,
         dtype=args.dtype,
         quantization=args.quantization,
+        experimental_fp8=args.experimental_fp8,
         max_batch_size=args.max_batch_size,
         context_length=args.context_length,
         block_size=args.block_size,

@@ -41,6 +41,7 @@ class EngineArgs:
     master_addr: str | None = None
     master_port: int | None = None
     moe_decode_backend: str = "auto"
+    experimental_fp8: bool = False
 
     def __post_init__(self) -> None:
         if not self.model:
